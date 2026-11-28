@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { LegalAccept, needsLegal } from './lib/legal.jsx'
-import { AI_BUILT, ZEPP_BUILT, CHECKIN_BUILT, WEBDAV_BUILT } from './lib/habcore-off.js'
+import { AI_BUILT, ZEPP_BUILT, CHECKIN_BUILT, WEBDAV_BUILT, INTEGRATIONS_FULL } from './lib/habcore-off.js'
 import { DEMO } from './lib/demo.js'
 import { useDailyWebdav } from './lib/use-daily-webdav.js'
 import { offlineBuild } from './lib/build-caps.js'
@@ -460,7 +460,7 @@ function Shell() {
       {isOn(S, 'body') && <Route path="/measurements" element={<Measurements />} />}
       {isOn(S, 'body') && <Route path="/cialo" element={<Body />} />}
       {/* The MCP connector's consent screen (api/oauth.js): an assistant sent the browser here. */}
-      <Route path="/connect/:id" element={<Connect />} />
+      {(AI_BUILT || INTEGRATIONS_FULL) && <Route path="/connect/:id" element={<Connect />} />}
       {/* Use your subscription: Habcore Gym as a connector in Claude, ChatGPT or Gemini (sub-connect-146). */}
       {AI_BUILT && <Route path="/assistants" element={<Assistants />} />}
       <Route path="/settings" element={<SettingsRoute />} />

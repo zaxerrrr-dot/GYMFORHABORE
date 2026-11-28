@@ -3770,7 +3770,7 @@ describe('the workout screen chrome (v1.3.11)', () => {
     expect(finishWorkoutSheet).toHaveBeenCalledOnce()
     finishWorkoutSheet.mock.calls[0][0].onDiscard()
     expect(mocks.confirmSheet.mock.calls.at(-1)[0].title).toBe('Discard workout?')
-    await click(container.querySelector('button[aria-label="Minimize"]'))
+    await click(container.querySelector('button[aria-label="Minimize workout"]'))
     expect(mocks.nav).toHaveBeenCalledWith('/home')
     expect(mocks.S.active).not.toBeNull()
   })
@@ -3785,7 +3785,7 @@ describe('the workout screen chrome (v1.3.11)', () => {
     expect(finishWorkout).toHaveBeenCalledOnce()           // the editor saves at once
     expect(finishWorkoutSheet).not.toHaveBeenCalled()
     expect(container.querySelector('button[aria-label="Close editor"]')).toBeTruthy()
-    expect(container.querySelector('button[aria-label="Minimize"]')).toBeNull()
+    expect(container.querySelector('button[aria-label="Minimize workout"]')).toBeNull()
   })
 
   it('leads the workout menu with Workout settings, which opens its sheet', async () => {

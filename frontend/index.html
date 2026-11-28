@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -11,17 +11,34 @@
     var s = JSON.parse(localStorage.getItem('gym_state_v1') || '{}');
     var browserLang = (navigator.language || '').slice(0, 2).toLowerCase();
     var l = s.lang || (browserLang === 'ar' || browserLang === 'fa' ? browserLang : 'en');
+    // Habcore Gym (kl22): a copy that never picked a language is Polish where the gym's default
+    // (as last seen, lib/default-lang.js) or the browser says so; the boot message below follows.
+    var auto = !s.lang || s.langAuto === true;
+    var seen = auto ? String(localStorage.getItem('gym_default_lang') || '').slice(0, 2).toLowerCase() : '';
+    var bootPl = (auto ? (/^[a-z]{2}$/.test(seen) ? seen : browserLang || 'pl') : String(s.lang).slice(0, 2)) === 'pl';
+    if (auto && bootPl) l = 'pl';
     document.documentElement.lang = l;
     document.documentElement.dir = l === 'ar' || l === 'fa' ? 'rtl' : 'ltr';
-  } catch (e) {}
+  } catch (e) { var bootPl = /^pl/i.test(navigator.language || 'pl'); }
   // Boot watchdog. A chunk this browser cannot parse (1.4.2's regex lookbehind on iOS 15.5 to
   // 16.3) kills the module graph before any of the app runs, and the logo lifted forever. Here,
   // outside the bundle and in plain old syntax, so it still runs then: a script that fails to
   // load or parse, or no app after 10 s, puts the reason and a Reload button where the logo was.
-  // English only, as the packs are in the bundle that did not load. lib/boot.js removes #boot
+  // The packs are in the bundle that did not load, so its few sentences are here, in English and
+  // (Habcore Gym, kl22) in Polish for a Polish copy or browser. lib/boot.js removes #boot
   // (message included) once the app draws, so a slow start that gets there still gets there.
   (function () {
     var shown = false, last = '';
+    var PL = {
+      'Habcore Gym could not start on this browser.': 'Nie udało się uruchomić Habcore Gym w tej przeglądarce.',
+      'Habcore Gym is taking too long to start.': 'Habcore Gym uruchamia się zbyt długo.',
+      'Reloading often helps. If it keeps happening, please send us this:': 'Często pomaga ponowne załadowanie. Jeśli problem wraca, wyślij nam to:',
+      'No error, it just never finished loading.': 'Brak błędu, aplikacja po prostu się nie załadowała.',
+      'Could not load ': 'Nie udało się wczytać: ',
+      'a script': 'skrypt',
+      'Reload': 'Załaduj ponownie'
+    };
+    function T(en) { return (bootPl && PL[en]) || en; }
     function fail(title, detail) {
       var b = document.getElementById('boot');
       // Too early for the boot screen (a script in <head>): say it once the page is there.
@@ -35,20 +52,20 @@
       b.innerHTML = '';
       var box = document.createElement('div'), h = document.createElement('p'), p = document.createElement('p');
       h.className = 'h';
-      h.textContent = title;
-      p.textContent = 'Reloading often helps. If it keeps happening, please send us this:';
+      h.textContent = T(title);
+      p.textContent = T('Reloading often helps. If it keeps happening, please send us this:');
       var c = document.createElement('code');
-      c.textContent = (detail || 'No error, it just never finished loading.') + ' (' + navigator.userAgent + ')';
+      c.textContent = (detail || T('No error, it just never finished loading.')) + ' (' + navigator.userAgent + ')';
       var r = document.createElement('button');
       r.type = 'button';
-      r.textContent = 'Reload';
+      r.textContent = T('Reload');
       r.onclick = function () { location.reload(); };
       box.appendChild(h); box.appendChild(p); box.appendChild(c); box.appendChild(r);
       b.appendChild(box);
     }
     window.addEventListener('error', function (e) {
       var t = e && e.target;
-      if (t && t.tagName === 'SCRIPT') return fail('Habcore Gym could not start on this browser.', 'Could not load ' + (t.src || 'a script'));
+      if (t && t.tagName === 'SCRIPT') return fail('Habcore Gym could not start on this browser.', T('Could not load ') + (t.src || T('a script')));
       if (!e || !e.message) return;
       last = e.message + (e.filename ? ' at ' + e.filename.split('/').pop() + ':' + e.lineno : '');
       if (/SyntaxError|Unexpected|Invalid regular expression/i.test(e.message)) fail('Habcore Gym could not start on this browser.', last);
@@ -63,7 +80,7 @@
   })();
 </script>
 <title>Habcore Gym</title>
-<meta name="description" content="Personal gym & body weight tracker">
+<meta name="description" content="Dziennik treningów i masy ciała">
 <meta name="theme-color" content="#0c0e12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">

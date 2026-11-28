@@ -197,7 +197,7 @@ export const SESS_PAST_DAYS = 30;
 export const SESS_AHEAD_DAYS = 180;
 export const CANCEL_SHOWN_MS = 2 * 86400000;
 const SESS_COPY = {
-  pl: { with: 'Trening z trenerem {0} – Habcore Gym', alone: 'Trening – Habcore Gym', cancelled: 'Odwołany: ', plan: 'Plan: {0}', note: 'Notatka: {0}', trainer: 'Prowadzi: {0}',
+  pl: { with: 'Trening · prowadzi {0} – Habcore Gym', alone: 'Trening – Habcore Gym', cancelled: 'Odwołany: ', plan: 'Plan: {0}', note: 'Notatka: {0}', trainer: 'Prowadzi: {0}',
     client: 'Trening: {0} – Habcore Gym', clientPlan: 'Trening: {0} · {1} – Habcore Gym', cal: 'Habcore Gym · grafik: {0}' },
   en: { with: 'Workout with {0} – Habcore Gym', alone: 'Workout – Habcore Gym', cancelled: 'Cancelled: ', plan: 'Plan: {0}', note: 'Note: {0}', trainer: 'Trainer: {0}',
     client: 'Session: {0} – Habcore Gym', clientPlan: 'Session: {0} · {1} – Habcore Gym', cal: 'Habcore Gym · {0}’s schedule' },

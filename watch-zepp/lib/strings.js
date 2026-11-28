@@ -900,7 +900,7 @@ export const STRINGS = {
   "rest_day": "Dziś nic w planie. Ty wybierasz.",
   "rest_over": "Koniec przerwy. Następna seria!",
   "right": "Prawa",
-  "routines": "Plany treningowe",
+  "routines": "Plany",
   "save": "Zapisz",
   "save_and_start": "Zapisz i zacznij trening",
   "set_of": "Seria {0} z {1}",

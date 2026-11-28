@@ -13,6 +13,7 @@ import {
   BODY_FIELDS, LB_PER_KG, ageOf, profileMissing, bmiCategory, bodyRows, rowValue, changes,
   bodyCSV, bodyJSON, cleanBody, cleanBodyMeta,
 } from '../lib/body.js'
+import { pickedWeightGoal, weightGoalOf, weightDeltaTone } from '../lib/weight-goal.js'
 import LineChart from '../components/LineChart.jsx'
 import StatsTabs from '../components/StatsTabs.jsx'
 import Icon from '../components/Icon.jsx'
@@ -45,9 +46,11 @@ function shown(key, v, unit) {
   if (mass) return fmtNum(Math.round((unit === 'lb' ? v * LB_PER_KG : v) * 10) / 10) + ' ' + unit
   if (key === 'fat' || f?.kind === 'percent') return fmtNum(v) + ' %'
   if (f?.kind === 'kcal') return fmtNum(v) + ' kcal'
-  if (f?.kind === 'years') return t('{0} yrs', fmtNum(v))
+  if (f?.kind === 'years') return t('{0} yrs', Number.isInteger(v) ? v : fmtNum(v))   // a number picks the plural form (kl22)
   return fmtNum(v)
 }
+// kl22 (owner's decision 4): the weight goal of the body profile, in the weekly rate's words.
+const GOALS = () => [{ value: 'lose', label: t('Lose') }, { value: 'gain', label: t('Gain') }, { value: 'hold', label: t('Hold') }, { value: '', label: t('None') }]
 const signed = (key, d, unit) => (d == null || d === 0 ? (d === 0 ? '±0' : null) : (d > 0 ? '+' : '−') + shown(key, Math.abs(d), unit))
 
 /* ---------- the profile: sex, date of birth, height ---------- */
@@ -57,11 +60,17 @@ export function BodyProfileForm({ close }) {
   const [sex, setSex] = useState(S.sex === 'male' || S.sex === 'female' ? S.sex : null)
   const [birth, setBirth] = useState(S.birthDate || (Number(S.birthYear) > 1900 ? S.birthYear + '-01-01' : ''))
   const [height, setHeight] = useState(Number(S.heightCm) > 0 ? Number(S.heightCm) : null)
+  const [goal, setGoal] = useState(pickedWeightGoal(S) || '')
+  // With no goal picked the colours still follow a target weight or a weekly rate set elsewhere.
+  const derived = !goal && weightGoalOf({ ...S, weightGoal: null }, (S.bodyweight || []).at(-1)?.w)
   const save = () => {
     if (!sex) { toast(t('Pick your sex.')); return }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(birth) || birth > todayISO() || birth < '1900-01-01') { toast(t('Enter your date of birth.')); return }
     if (!(height >= 50 && height <= 260)) { toast(t('Enter your height in cm (50–260).')); return }
-    update(s => { s.sex = sex; s.birthDate = birth; s.birthYear = +birth.slice(0, 4); s.heightCm = Math.round(height * 10) / 10 })
+    update(s => { s.sex = sex; s.birthDate = birth; s.birthYear = +birth.slice(0, 4); s.heightCm = Math.round(height * 10) / 10
+      // null, never a deleted key: the server puts back a key a writer left out (api/sync-stamps.js keepKeys)
+      if (goal) s.weightGoal = goal; else if (s.weightGoal != null) s.weightGoal = null
+    })
     close?.()
   }
   return <div data-body-profile>
@@ -75,6 +84,10 @@ export function BodyProfileForm({ close }) {
     </label>
     <label className="small" style={{ fontWeight: 600, display: 'block', marginTop: 12, marginBottom: 6 }}>{t('Height (cm)')}</label>
     <NumberField className="input" value={height} nullable onChange={setHeight} data-testid="body-height" />
+    <div className="small" id="body-goal-l" style={{ fontWeight: 600, marginTop: 12, marginBottom: 6 }}>{t('Goal')}</div>
+    <div data-body-goal><Segmented value={goal} onChange={setGoal} ariaLabelledby="body-goal-l" options={GOALS()} /></div>
+    <div className="muted small" style={{ marginTop: 6 }}>{t('The goal sets the colour of weight changes: green is towards the goal.')}
+      {derived ? ' ' + t('With no goal picked, the colour follows your target weight or weekly rate.') : ''}</div>
     <div style={{ height: 14 }} />
     <Button variant="primary" onClick={save} data-testid="body-profile-save">{t('Save')}</Button>
   </div>
@@ -177,6 +190,7 @@ export default function Body() {
   })
   const add = () => (missing.length ? bodyProfileSheet() : bodyMeasurementSheet())
   const cat = latest?.bmi != null ? bmiCategory(latest.bmi) : null
+  const picked = pickedWeightGoal(S)
   return <div className="narrow body-page" data-body-page>
     <StatsTabs current="/cialo" />
     <div className="row between" style={{ alignItems: 'center' }}>
@@ -191,7 +205,7 @@ export default function Body() {
     </div>}
 
     {missing.length === 0 && <div className="body-prof small muted">
-      {S.sex === 'female' ? t('Female') : t('Male')} · {t('{0} yrs', age)} · {fmtNum(S.heightCm)} cm
+      {S.sex === 'female' ? t('Female') : t('Male')} · {t('{0} yrs', age)} · {fmtNum(S.heightCm)} cm{picked ? ' · ' + t('Goal') + ': ' + GOALS().find(g => g.value === picked).label : ''}
       <button type="button" className="linkbtn" onClick={bodyProfileSheet} style={{ marginInlineStart: 8 }}>{t('Edit')}</button>
     </div>}
 
@@ -222,10 +236,12 @@ export default function Body() {
 
     <Section title={t('History')}>
       {rows.map((r, i) => { const prev = rows.slice(i + 1).find(x => x.w != null); const dw = r.w != null && prev ? Math.round((r.w - prev.w) * 10) / 10 : null
+        // kl22: neutral without a goal, green towards it, red away from it (lib/weight-goal.js)
+        const tone = dw ? weightDeltaTone(dw, weightGoalOf(S, prev.w), prev.w) : 'neutral'
         return <div key={r.d} className="body-row" data-body-row={r.d}>
         <div className="grow body-row-main">
           <div className="body-row-top"><span style={{ fontWeight: 600 }}>{fmtDate(r.d, true)}{r.at ? ' · ' + r.at : ''}</span>
-            {dw != null && dw !== 0 && <span className={'body-delta ' + (dw < 0 ? 'down' : 'up')} data-body-delta>{signed('w', dw, unit)}</span>}</div>
+            {dw != null && dw !== 0 && <span className={'body-delta ' + (dw < 0 ? 'down' : 'up') + (tone === 'neutral' ? '' : ' ' + tone)} data-body-delta={tone}>{signed('w', dw, unit)}</span>}</div>
           <div className="small muted">{[r.w != null && shown('w', r.w, unit), r.bmi != null && 'BMI ' + fmtNum(r.bmi), r.fat != null && t('Body fat') + ' ' + fmtNum(r.fat) + ' %'].filter(Boolean).join(' · ') || t('Measurements')}</div>
           <div className="small dim">{[r.src !== 'manual' && SOURCES().find(x => x.value === r.src)?.label, r.by && t('Added by {0} (trainer)', r.by.name || '?'), r.note].filter(Boolean).join(' · ')}</div>
         </div>

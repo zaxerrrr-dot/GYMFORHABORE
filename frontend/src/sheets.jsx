@@ -129,6 +129,7 @@ import { stampWorkout } from './lib/sync-merge.js'
 import { WorkoutVisibility } from './components/WorkoutVisibility.jsx'
 import { hrLabel } from './lib/heart-rate.js'
 import { weeklyWeights } from './lib/bodyweight.js'
+import { weightGoalOf, weightDeltaTone } from './lib/weight-goal.js'
 import { workoutText } from './lib/workout-text.js'
 import ShareWorkout from './components/ShareWorkout.jsx'
 import { streakInfo } from './lib/streak.js'
@@ -148,6 +149,7 @@ import { sleepHoursOn } from './lib/vitals.js'
 import DailyCheckin from './components/DailyCheckin.jsx'
 import { DaySessions } from './components/Sessions.jsx'
 import { plannedSessionDays } from './lib/sessions-core.js'
+import { AI_BUILT } from './lib/habcore-off.js'
 
 const S = () => useStore.getState().S
 const update = (...a) => useStore.getState().update(...a)
@@ -947,9 +949,10 @@ function HevyImportSheet({ close }) {
 /* ============================ target weight ============================ */
 export function bwDeltaColor(delta, currentW) {
   if (!delta) return 'var(--label-2)'
-  if (!S().targetW) return 'var(--label)'
-  const up = S().targetW > currentW
-  return (delta > 0) === up ? 'var(--acc-ink)' : 'var(--red-ink)'
+  // kl22: one rule with the Body history (lib/weight-goal.js): the goal picked in the body profile,
+  // else the target weight, else the weekly rate's direction; neutral without any of them.
+  const tone = weightDeltaTone(delta, weightGoalOf(S(), currentW), currentW - delta)
+  return tone === 'good' ? 'var(--acc-ink)' : tone === 'bad' ? 'var(--red-ink)' : 'var(--label)'
 }
 function GoalSheet({ close }) {
   const st = S()
@@ -1369,7 +1372,7 @@ function DumbbellInventorySheet({ close }) {
     {/* An empty list means "any weight", not "none", so owning none is its own switch (Discord,
         deamondo). On, the list has nothing to say and steps aside; it is kept for the day you buy a pair. */}
     <div className="list menu-list" style={{ marginBottom: 12 }}>
-      <Row icon="dumbbell" title={t('I own no dumbbells')} subtitle={t('Dumbbell lifts stay out of the library, the picker and the Coach’s plans.')}>
+      <Row icon="dumbbell" title={t('I own no dumbbells')} subtitle={AI_BUILT ? t('Dumbbell lifts stay out of the library, the picker and the Coach’s plans.') : t('Dumbbell lifts stay out of the library and the picker.')}>
         <Switch checked={none} onChange={setNone} />
       </Row>
     </div>
@@ -3471,7 +3474,7 @@ function DayOverride({ iso, close }) {
       </div>}
     </div>}
     {coach.length > 0 && <>
-      <h4 className="sec" style={{ marginTop: 0 }}>{ownLoop ? t('Your loop') : t('Coach week')}</h4>
+      <h4 className="sec" style={{ marginTop: 0 }}>{ownLoop ? t('Your loop') : AI_BUILT ? t('Coach week') : t('Planned week')}</h4>
       <div className="list" style={{ marginBottom: 8 }}>{coach.map(row)}</div>
     </>}
     <div className="list">

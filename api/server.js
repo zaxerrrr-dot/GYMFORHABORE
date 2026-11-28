@@ -3889,7 +3889,7 @@ coachJobs.recoverOnBoot();
 // change" stay silent on purpose (FR-38/E4).
 coachJobs.setProposalHook((uid, pending) => {
   const n = (pending?.changes || []).length;
-  if (!n) return;
+  if (!n || !AI_COACH) return;
   sendPush(uid, {
     title: 'Your Coach has been reading',
     body: n === 1 ? '1 suggestion after this week' : `${n} suggestions after this week`,

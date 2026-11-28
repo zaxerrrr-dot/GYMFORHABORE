@@ -5,7 +5,7 @@
 // it is never changed again by the original, and stays when the original stops being shared.
 //
 // Idea and first version of sharing custom exercises with everyone on a server: davoloko (#441).
-import { t } from './i18n.js'
+import { t, tn } from './i18n.js'
 import { uid } from './format.js'
 import { normalizeMediaRef } from './media-refs.js'
 import { soundsOf, addSound, SOUNDS_MAX } from './user-sounds.js'
@@ -252,7 +252,7 @@ export function cardLine(item) {
   switch (item.type) {
     case 'plan': {
       const n = item.summary?.routines?.length ?? (p.bundle?.routines || []).length
-      return n === 1 ? t('1 routine') : t('{0} routines', n)
+      return tn('{0} routine', '{0} routines', n)
     }
     case 'tip': return p.exName || ''
     case 'measures': return (p.fields || []).map(f => f.name).slice(0, 4).join(', ')

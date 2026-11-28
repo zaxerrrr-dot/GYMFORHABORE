@@ -50,6 +50,22 @@ describe('boot watchdog', () => {
     expect(b.textContent).not.toContain('—')
   })
 
+  // Habcore Gym (kl22): the same screen in Polish for a Polish copy or browser.
+  it('speaks Polish when the app or the browser does', () => {
+    for (const [type, fn, opts] of added) window.removeEventListener(type, fn, opts)
+    added = []
+    localStorage.setItem('gym_state_v1', JSON.stringify({ lang: 'pl' }))
+    try {
+      document.body.innerHTML = bootMarkup + '<div id="root"></div>'
+      for (const body of inline) new Function(body)()
+      expect(document.documentElement.lang).toBe('pl')
+      vi.advanceTimersByTime(10000)
+      expect(boot().textContent).toContain('Habcore Gym uruchamia się zbyt długo.')
+      expect(boot().textContent).toContain('Brak błędu, aplikacja po prostu się nie załadowała.')
+      expect(boot().querySelector('button').textContent).toBe('Załaduj ponownie')
+    } finally { localStorage.removeItem('gym_state_v1') }
+  })
+
   it('says which script could not be loaded', () => {
     const s = document.createElement('script')
     s.type = 'text/plain'   // happy-dom would try to fetch it otherwise; the event is the same

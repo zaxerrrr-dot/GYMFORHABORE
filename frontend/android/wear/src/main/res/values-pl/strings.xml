@@ -84,7 +84,7 @@
     <string name="rest_day">Dziś nic w planie. Ty wybierasz.</string>
     <string name="rest_over">Koniec przerwy. Następna seria!</string>
     <string name="right">Prawa</string>
-    <string name="routines">Plany treningowe</string>
+    <string name="routines">Plany</string>
     <string name="save">Zapisz</string>
     <string name="save_and_start">Zapisz i zacznij trening</string>
     <string name="set_of">Seria %1$d z %2$d</string>

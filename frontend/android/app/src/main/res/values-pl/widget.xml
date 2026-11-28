@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Habcore Gym (kl22): the widget picker's words and the configure screen's fallbacks in Polish
+     (values/widget.xml has the English ones and the colours). -->
+<resources>
+    <string name="widget_desc">Passa, waga docelowa, tydzień, następny trening, rekordy albo objętość. Ty wybierasz.</string>
+    <string name="widget_what">Co pokazać</string>
+    <string name="widget_beside">A obok (szeroki widżet)</string>
+    <string name="widget_done">Gotowe</string>
+    <string name="widget_kind_streak">Passa</string>
+    <string name="widget_kind_weight">Waga docelowa</string>
+    <string name="widget_kind_week">Ten tydzień</string>
+    <string name="widget_kind_next">Następny trening</string>
+    <string name="widget_kind_records">Rekordy</string>
+    <string name="widget_kind_volume">Objętość</string>
+    <string name="widget_kind_challenges">Wyzwania</string>
+    <string name="widget_empty">Otwórz raz Habcore Gym, żeby to uzupełnić.</string>
+</resources>

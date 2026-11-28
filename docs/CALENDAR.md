@@ -58,7 +58,7 @@ A trainer can plan a session for a client at a time of day (gym panel → client
   Outlook subscriptions have misread before. `X-WR-TIMEZONE:Europe/Warsaw` names the calendar's zone.
 - Every occurrence has its own `UID` (`sess-<id>-c-<user>@habcore-gym`) that never changes;
   `SEQUENCE` counts its changes and `LAST-MODIFIED` says when it last changed.
-- Title: "Trening z trenerem {trener} – Habcore Gym" (English: "Workout with {trainer} – Habcore Gym"); the
+- Title: "Trening · prowadzi {trener} – Habcore Gym" (English: "Workout with {trainer} – Habcore Gym"); the
   description has the plan, the trainer and the trainer's note; `LOCATION` is
   "Habcore, ul. Mickiewicza 25J, 42-360 Poraj".
 - A cancelled session stays for two days as `STATUS:CANCELLED` ("Odwołany: …"), then leaves the feed.

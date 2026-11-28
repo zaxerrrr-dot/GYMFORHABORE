@@ -31,6 +31,7 @@ import { useMediaUrl, CustomThumb } from './CustomMedia.jsx'
 import { Button, Row, Switch } from './ui.jsx'
 import Icon from './Icon.jsx'
 import { isOn } from '../lib/modules.js'
+import { AI_BUILT } from '../lib/habcore-off.js'
 
 const toast = m => useUI.getState().toast(m)
 const openSheet = (render, opts) => useUI.getState().openSheet(render, opts)
@@ -106,7 +107,7 @@ function FilmSetSheet({ at, title, close }) {
     {serverLacks && <div className="small dim fv-note">{t('Your server doesn’t keep set videos, so this one stays on this phone.')}</div>}
     {warning && <div className="small dim fv-note">{warning}</div>}
     {note && !serverLacks && <div className="small dim fv-note">{note}</div>}
-    <div className="small dim fv-note fv-private"><Icon name="lock" /><span>{t('Only for you. Your videos never go to the Coach, MCP, share cards, Wrapped or PDFs.')}</span></div>
+    <div className="small dim fv-note fv-private"><Icon name="lock" /><span>{AI_BUILT ? t('Only for you. Your videos never go to the Coach, MCP, share cards, Wrapped or PDFs.') : t('Only for you. Your videos never go to share cards, Wrapped or PDFs.')}</span></div>
   </div>
 }
 

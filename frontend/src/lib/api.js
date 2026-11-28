@@ -1,5 +1,6 @@
 // Backend + WebAuthn helpers (ported from the vanilla app).
 import { t } from './i18n-core.js'
+import { apiErrorText } from './api-errors.js'
 import { MOBILE } from './mobile.js'
 import { appBase } from './app-base.js'
 import { nativeFetch, inAndroidApp } from './capacitor-fetch.js'
@@ -66,7 +67,9 @@ const failure = (message, code, status) => Object.assign(new Error(message), { c
 // what to change. The answer names ORIGIN, so the sentence can too (api/verify-error.js).
 function refusal(status, body) {
   if (body && body.code === 'origin-mismatch') return t('This server only takes changes made at {0}. If you opened Habcore Gym at another address, whoever runs the server can set ORIGIN and RP_ID to match it (the self-hosting guide shows how).', String(body.expected || '?'))
-  return (body && body.error) || ('HTTP ' + status)
+  // Habcore Gym (kl22): the server's English sentence in the app's language where it is a known
+  // one (lib/api-errors.js); anything else as it came. `data.error` keeps the server's own words.
+  return apiErrorText(body && body.error) || ('HTTP ' + status)
 }
 
 export async function api(path, opts) {

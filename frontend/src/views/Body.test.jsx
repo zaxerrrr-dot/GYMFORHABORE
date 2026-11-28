@@ -42,11 +42,44 @@ describe('Body (kl13)', () => {
     const row = page.querySelector('[data-body-row="2026-11-20"]')
     expect(row.querySelector('[data-body-delta]').textContent).toBe('−2 kg')
     expect(row.querySelector('[data-body-delta]').classList.contains('down')).toBe(true)
+    // kl22 (owner): without a goal the change is neutral, neither green nor red
+    expect(row.querySelector('[data-body-delta]').dataset.bodyDelta).toBe('neutral')
+    expect(row.querySelector('[data-body-delta]').classList.contains('good')).toBe(false)
+    expect(row.querySelector('[data-body-delta]').classList.contains('bad')).toBe(false)
     expect(row.querySelectorAll('.body-row-acts .iconbtn')).toHaveLength(2)
     expect(page.querySelector('[data-body-row="2026-11-01"] [data-body-delta]')).toBeNull()
     // the chart switch is a segmented control, not loose chips
     expect(page.querySelector('.body-seg-wrap .seg')).toBeTruthy()
     expect(page.querySelector('.body-chips')).toBeNull()
+  })
+
+  it('kl22: the change is coloured by the goal: towards it good, away from it bad, hold neutral within 1 %', () => {
+    const base = { sex: 'male', birthDate: '1990-01-01', heightCm: 180, bodyweight: [{ d: '2026-11-01', w: 84 }, { d: '2026-11-10', w: 82 }, { d: '2026-11-20', w: 82.5 }] }
+    const tones = patch => { setS({ ...base, ...patch }); const page = mount(<Body />); return ['2026-11-10', '2026-11-20'].map(d => page.querySelector(`[data-body-row="${d}"] [data-body-delta]`).className.replace('body-delta ', '')) }
+    expect(tones({})).toEqual(['down', 'up'])
+    expect(tones({ weightGoal: 'lose' })).toEqual(['down good', 'up bad'])
+    expect(tones({ weightGoal: 'gain' })).toEqual(['down bad', 'up good'])
+    expect(tones({ weightGoal: 'hold' })).toEqual(['down bad', 'up'])
+    // no goal picked: the target weight gives the direction, as on the weight cards
+    expect(tones({ targetW: 78 })).toEqual(['down good', 'up bad'])
+    // the picked goal wins over the target weight
+    expect(tones({ targetW: 78, weightGoal: 'gain' })).toEqual(['down bad', 'up good'])
+  })
+
+  it('kl22: the profile form sets and clears the goal, also for a trainer leading the client', () => {
+    setS({ sex: 'male', birthDate: '1990-01-01', heightCm: 180 })
+    useStore.setState({ user: { id: 'c1', name: 'Klient', acting: { by: { id: 'tr1', name: 'Tomek' } } } })
+    const pick = label => { const f = mount(<BodyProfileForm close={() => {}} />); act(() => [...f.querySelectorAll('[data-body-goal] button')].find(b => b.textContent === label).click()); act(() => f.querySelector('[data-testid=body-profile-save]').click()) }
+    const f0 = mount(<BodyProfileForm close={() => {}} />)
+    expect([...f0.querySelectorAll('[data-body-goal] button')].map(b => b.textContent)).toEqual(['Lose', 'Gain', 'Hold', 'None'])
+    expect(f0.querySelector('[data-body-goal] button.on').textContent).toBe('None')
+    pick('Lose')
+    expect(useStore.getState().S.weightGoal).toBe('lose')
+    expect(useStore.getState().S.edited.weightGoal).toBeGreaterThan(0)
+    expect(mount(<Body />).querySelector('.body-prof').textContent).toMatch(/Goal: Lose/)
+    pick('None')
+    expect(useStore.getState().S.weightGoal).toBe(null)
+    useStore.setState({ user: null })
   })
 
   it('under 18 says the adult ranges do not apply', () => {

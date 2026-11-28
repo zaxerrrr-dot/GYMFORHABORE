@@ -153,7 +153,7 @@ test('calendar feed: timed events in UTC, stable UID, SEQUENCE and LAST-MODIFIED
   assert.match(ics, /X-PUBLISHED-TTL:PT1H\r\nREFRESH-INTERVAL;VALUE=DURATION:PT1H/);
   assert.match(ics, /DTSTART:20270322T170000Z\r\nDTEND:20270322T180000Z/, 'winter: 18:00 is 17:00Z');
   assert.match(ics, /DTSTART:20270329T160000Z\r\nDTEND:20270329T170000Z/, 'summer: 18:00 is 16:00Z');
-  assert.match(ics, /SUMMARY:Trening z trenerem Tomasz – Habcore Gym/);
+  assert.match(ics, /SUMMARY:Trening · prowadzi Tomasz – Habcore Gym/);
   assert.match(ics, /LOCATION:Habcore\\, ul\. Mickiewicza 25J\\, 42-360 Poraj/);
   assert.match(ics, /DESCRIPTION:Plan: Upper\\; full\\, body\\nProwadzi: Tomasz\\nNotatka: Bez kofeiny\\nwi/);
   const uid = id => new RegExp('UID:sess-' + id + '-c-CLI@habcore-gym');
@@ -190,7 +190,7 @@ test('pushes: a series is one message; the reminder an hour before, once', () =>
   assert.equal(remindersDue(S, start - 58 * 60000, new Set([due[0].key])).length, 0, 'once');
   assert.equal(remindersDue({ ...S, reminder: { sessBefore: 0 } }, start - 59 * 60000, new Set()).length, 0, 'off');
   assert.equal(remindersDue({ ...S, reminder: { sessBefore: 15 } }, start - 14 * 60000, new Set()).length, 1);
-  assert.equal(remindPush('pl', list[0]).title, 'Trening z trenerem Tomasz o 18:00');
+  assert.equal(remindPush('pl', list[0]).title, 'Trening o 18:00 · prowadzi Tomasz');
 });
 
 test('routes: a trainer plans for a client of the gym; the client sees them; feeds; who may not', async t => {
@@ -240,7 +240,7 @@ test('routes: a trainer plans for a client of the gym; the client sees them; fee
   // The feeds: the client's has the note, the trainer's only the first name and the plan.
   const cf = (await h.req('POST', '/api/calendar', { jar: cli, body: {} })).body;
   const cics = unfold(await (await fetch(h.api + new URL(cf.url).pathname)).text());
-  assert.match(cics, /SUMMARY:Trening z trenerem Tomasz – Habcore Gym/); assert.match(cics, /Rozgrzewka/); assert.match(cics, /STATUS:CANCELLED/);
+  assert.match(cics, /SUMMARY:Trening · prowadzi Tomasz – Habcore Gym/); assert.match(cics, /Rozgrzewka/); assert.match(cics, /STATUS:CANCELLED/);
   assert.equal((await h.req('POST', '/api/calendar', { jar: cli, body: { feed: 'trainer' } })).status, 403, 'a client has no trainer feed');
   const tf = (await h.req('POST', '/api/calendar', { jar: tr, body: { feed: 'trainer' } })).body;
   assert.ok(tf.on && tf.url && tf.url !== cf.url, JSON.stringify(tf));

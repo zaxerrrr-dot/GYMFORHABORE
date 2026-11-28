@@ -123,7 +123,7 @@ import { offlineBuild } from '../lib/build-caps.js'
 import NetworkLogPage, { NetworkLogRow } from './NetworkLog.jsx'
 import LicensesPage, { licT } from './Licenses.jsx'
 import { legalUrl } from '../lib/legal.jsx'
-import { AI_BUILT, WEBDAV_BUILT } from '../lib/habcore-off.js'
+import { AI_BUILT, WEBDAV_BUILT, SELF_HOST_COPY } from '../lib/habcore-off.js'
 import ReminderSounds from '../components/ReminderSounds.jsx'
 import DisplayRows from '../components/DisplayRows.jsx'
 import { remindBefore, REMIND_CHOICES } from '../lib/sessions-core.js'
@@ -1361,8 +1361,8 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           <Row icon="info" iconTint="var(--acc)" title={t('You’re in the demo')} subtitle={t('Example data, stored only in this browser. Go wild and change anything you like.')} />
           <Row icon="reset" iconTint="var(--blue)" title={t('Reset demo data')} accessory="chevron"
             onClick={() => confirmSheet({ title: t('Reset demo data?'), message: t('Puts the example plan, workouts and weigh-ins back the way they started.'), confirmText: t('Reset'), onConfirm: () => { resetDemo(); nav('/home'); toast(t('Demo data reset')) } })} />
-          <Row icon="rocket" iconTint="var(--indigo)" title={t('Self-host Habcore Gym')} subtitle={t('Passkey sign-in, sync across your devices, your own data.')} accessory="chevron"
-            onClick={() => window.open(REPO, '_blank', 'noopener')} />
+          {SELF_HOST_COPY && <Row icon="rocket" iconTint="var(--indigo)" title={t('Self-host Habcore Gym')} subtitle={t('Passkey sign-in, sync across your devices, your own data.')} accessory="chevron"
+            onClick={() => window.open(REPO, '_blank', 'noopener')} />}
         </> : user ? <>
           {community && <Row icon="globe" iconTint="var(--blue)" title={t('Community')} subtitle={t('What people on this server shared')} accessory="chevron" onClick={() => nav('/community')} />}
           {/* Habcore Gym (kl20): the gym's own Community (views/Social.jsx). */}
@@ -2019,7 +2019,7 @@ function EquipmentCard({ S, update }) {
     <SelectRow icon="bench" iconTint="var(--purple)" title={t('Bench')} sheetTitle={t('Bench')} value={benchKindOf(S)} onChange={setBench}
       options={[
         { value: 'adjustable', label: t('Adjustable'), subtitle: t('Flat, incline and decline. Everything goes.') },
-        { value: 'flat', label: t('Flat only'), subtitle: t('No incline or decline work in the library or the Coach’s picks.') },
+        { value: 'flat', label: t('Flat only'), subtitle: AI_BUILT ? t('No incline or decline work in the library or the Coach’s picks.') : t('No incline or decline work in the library.') },
         { value: 'none', label: t('No bench'), subtitle: t('Bench work stays out of the library until you get one.') },
       ]} />
     {profiles.length > 0 && <Row icon="kettlebell" iconTint="var(--acc)" title={t('Filter by equipment')}>

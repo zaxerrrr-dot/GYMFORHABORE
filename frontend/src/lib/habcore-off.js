@@ -21,6 +21,9 @@ export const WEBDAV_BUILT = INTEGRATIONS_FULL
 //                 personal API tokens (the server's API_TOKENS is off). The health stores, Hevy and
 //                 file import, the CSV export and the calendar feed stay; so does the "Works with" list.
 export const HABCORE_OFF_CARDS = [...(INTEGRATIONS_FULL ? [] : ['strava', 'webdav', 'webhook', 'mcp', 'opennutrition']), ...(AI_BUILT ? [] : ['coach'])]
+//   Self-hosting (kl22): the gym runs the one server, so nothing tells a client or a trainer to
+//                 "run your own server", to "connect to my server", or links the source's hosting guide.
+export const SELF_HOST_COPY = INTEGRATIONS_FULL
 /** Settings search rows of the parts above (views/settings-pages.js SEARCH titles). */
 export const HABCORE_OFF_SEARCH = [...(INTEGRATIONS_FULL ? [] : ['Back up to WebDAV', 'WebDAV backup', 'Webhooks', 'MCP server', 'Strava', 'openNutrition']), ...(AI_BUILT ? [] : ['AI Coach'])]
 /** Modules (lib/modules.js) this build does not have at all. */

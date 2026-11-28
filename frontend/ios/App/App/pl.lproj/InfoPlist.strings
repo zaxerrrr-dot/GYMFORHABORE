@@ -1,0 +1,11 @@
+"NSCameraUsageDescription" = "Habcore Gym używa aparatu, żeby robić zdjęcia postępów, zdjęcia i filmy własnych ćwiczeń, nagrywać serie do sprawdzenia techniki i skanować kody QR.";
+"NSMicrophoneUsageDescription" = "Habcore Gym używa mikrofonu, żeby nagrać dźwięk do filmu z ćwiczenia lub serii i twoje komunikaty głosowe do minutnika przerw.";
+"NSPhotoLibraryAddUsageDescription" = "Habcore Gym zapisuje w Zdjęciach obrazy, które tworzysz w aplikacji, np. kartę treningu albo porównanie postępów. Może tylko dodawać obrazy – nie widzi twojej biblioteki.";
+"NSLocalNetworkUsageDescription" = "Habcore Gym łączy się z urządzeniami w twojej sieci lokalnej tylko wtedy, gdy to włączysz.";
+"NSHealthShareUsageDescription" = "Habcore Gym pokazuje tętno podczas treningu (z Apple Watch lub słuchawek AirPods) i – jeśli to włączysz – dodaje do dziennika tętno, ważenia, tkankę tłuszczową i beztłuszczową masę ciała z innych aplikacji, pokazuje sen, tętno spoczynkowe, zmienność rytmu serca i kroki obok treningów, pokazuje biegi, jazdy i mecze z innych aplikacji w kalendarzu i regeneracji, pobiera kalorie zmierzone przez zegarek i używa daty urodzenia do stref tętna.";
+"NSHealthUpdateUsageDescription" = "Habcore Gym zapisuje w Apple Zdrowie ukończone treningi (z tętnem i szacowanymi kaloriami) oraz ważenia, jeśli to włączysz.";
+"NSLocationWhenInUseUsageDescription" = "Habcore Gym używa lokalizacji, żeby zaznaczyć siłownię na mapie tam, gdzie jesteś – na potrzeby przypomnienia o siłowni. Twoja lokalizacja zostaje na tym iPhonie.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Dzięki temu przypomnienie o siłowni zauważy, że jesteś w dodanej siłowni, nawet gdy Habcore Gym jest zamknięty. iOS obserwuje tylko te miejsca, a twoja lokalizacja nie opuszcza tego iPhone’a.";
+"NSBluetoothAlwaysUsageDescription" = "Habcore Gym używa Bluetooth, żeby łączyć się z wybranym zegarkiem Garmin: trening widać na nadgarstku, a serie zapisane na zegarku trafiają na iPhone’a.";
+"NSBluetoothPeripheralUsageDescription" = "Habcore Gym używa Bluetooth, żeby łączyć się z wybranym zegarkiem Garmin: trening widać na nadgarstku, a serie zapisane na zegarku trafiają na iPhone’a.";
+"NSFaceIDUsageDescription" = "Habcore Gym używa Face ID, żeby potwierdzić, że to ty, zanim usunie konto.";

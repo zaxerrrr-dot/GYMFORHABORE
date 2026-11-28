@@ -224,7 +224,7 @@ export const STRINGS = {
   'Week streak: %d. This week already counts.': {
     de: 'Wochen-Serie: %d. Diese Woche zählt schon.', fr: 'Série : %d semaines. Cette semaine compte déjà.', es: 'Racha: %d semanas. Esta semana ya cuenta.',
     it: 'Serie: %d settimane. Questa settimana conta già.', 'pt-PT': 'Sequência: %d semanas. Esta semana já conta.', 'pt-BR': 'Sequência: %d semanas. Esta semana já conta.',
-    pl: 'Passa w tygodniach: %d. Ten tydzień już się liczy.', hu: 'Heti sorozat: %d. Ez a hét már megvan.', tr: 'Haftalık seri: %d. Bu hafta zaten sayılıyor.',
+    pl: 'Tygodnie z rzędu: %d. Ten tydzień już się liczy.', hu: 'Heti sorozat: %d. Ez a hét már megvan.', tr: 'Haftalık seri: %d. Bu hafta zaten sayılıyor.',
     ru: 'Серия недель: %d. Эта неделя уже засчитана.', uk: 'Серія тижнів: %d. Цей тиждень уже зараховано.', ar: 'سلسلة الأسابيع: %d. هذا الأسبوع محسوب بالفعل.',
     hi: 'हफ़्तों की स्ट्रीक: %d। यह हफ़्ता पहले ही गिना जा चुका है।', bn: 'সপ্তাহের স্ট্রিক: %d। এই সপ্তাহ আগেই গোনা হয়ে গেছে।',
     th: 'สัปดาห์ต่อเนื่อง: %d สัปดาห์นี้นับแล้ว', ko: '주간 연속 기록: %d. 이번 주는 이미 채웠어요.', 'zh-Hans': '每周连续纪录：%d。本周已经算上了。',
@@ -234,7 +234,7 @@ export const STRINGS = {
     de: 'Wochen-Serie: %d. Ein Training diese Woche hält sie am Laufen.', fr: 'Série : %d semaines. Une séance cette semaine la prolonge.',
     es: 'Racha: %d semanas. Un entreno esta semana la mantiene.', it: 'Serie: %d settimane. Un allenamento questa settimana la tiene viva.',
     'pt-PT': 'Sequência: %d semanas. Um treino esta semana mantém-na.', 'pt-BR': 'Sequência: %d semanas. Um treino nesta semana mantém ela viva.',
-    pl: 'Passa w tygodniach: %d. Jeden trening w tym tygodniu ją podtrzyma.', hu: 'Heti sorozat: %d. Egy edzés ezen a héten életben tartja.',
+    pl: 'Tygodnie z rzędu: %d. Jeden trening w tym tygodniu ją podtrzyma.', hu: 'Heti sorozat: %d. Egy edzés ezen a héten életben tartja.',
     tr: 'Haftalık seri: %d. Bu hafta bir antrenman seriyi sürdürür.', ru: 'Серия недель: %d. Одна тренировка на этой неделе её продлит.',
     uk: 'Серія тижнів: %d. Одне тренування цього тижня її продовжить.', ar: 'سلسلة الأسابيع: %d. تمرين واحد هذا الأسبوع يحافظ عليها.',
     hi: 'हफ़्तों की स्ट्रीक: %d। इस हफ़्ते एक वर्कआउट इसे जारी रखेगा।', bn: 'সপ্তাহের স্ট্রিক: %d। এই সপ্তাহে একটা ওয়ার্কআউটে এটা চালু থাকবে।',

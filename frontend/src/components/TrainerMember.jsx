@@ -148,7 +148,7 @@ function Plan({ d, onAssign, onRemove, levels }) {
           const ids = [].concat(p.week?.[day] || [])
           return <div key={day} className={'tr-day' + (ids.length ? ' on' : '')}>
             <span className="tr-day-n">{weekdayName(day).slice(0, 3)}</span>
-            <span className="tr-day-r">{ids.map(name).filter(Boolean).join(', ') || t('Rest')}</span>
+            <span className="tr-day-r">{ids.map(name).filter(Boolean).join(', ') || t('Rest day')}</span>
           </div>
         })}
       </div>

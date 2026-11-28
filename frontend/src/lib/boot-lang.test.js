@@ -28,6 +28,13 @@ describe('direction before the app loads', () => {
     expect(firstPaint({ lang: 'en' }, 'fa-IR')).toEqual({ lang: 'en', dir: 'ltr' })
   })
 
+  // Habcore Gym (kl22): a copy nobody picked a language for is Polish on a Polish browser.
+  it('starts in Polish on a Polish browser, and keeps a picked language', () => {
+    expect(firstPaint({}, 'pl-PL')).toEqual({ lang: 'pl', dir: 'ltr' })
+    expect(firstPaint({ lang: 'en', langAuto: true }, 'pl-PL')).toEqual({ lang: 'pl', dir: 'ltr' })
+    expect(firstPaint({ lang: 'en' }, 'pl-PL')).toEqual({ lang: 'en', dir: 'ltr' })
+  })
+
   it('uses LTR for other browsers', () => {
     expect(firstPaint({}, 'de-DE')).toEqual({ lang: 'en', dir: 'ltr' })
   })

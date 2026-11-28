@@ -15,6 +15,7 @@ import { openDeviceLinkRedeem } from '../components/Passkeys.jsx'
 import { openLostAccess } from '../components/LostAccess.jsx'
 import { oidcOn, oidcOnly, oidcLabel, startWebSignIn, oidcArrival, clearOidcArrival, oidcErrorText } from '../lib/oidc.js'
 import { LegalChecks, LegalLinks, legalOn, legalBody, legalMissing } from '../lib/legal.jsx'
+import { SELF_HOST_COPY } from '../lib/habcore-off.js'
 
 function RegisterSheet({ close }) {
   const { setUser, pushState, pullState, loadConfig } = useStore()
@@ -125,9 +126,9 @@ export default function Login() {
       <div className="card small muted" style={{ textAlign: 'start', marginTop: 16 }}>
         {t('This demo runs entirely in your browser on example data. Nothing is sent anywhere. Passkey sign-in and sync across your devices come with the Habcore Gym server, which you get by self-hosting it.')}
       </div>
-      <div className="dim small" style={{ marginTop: 22, lineHeight: 1.6 }}>
+      {SELF_HOST_COPY && <div className="dim small" style={{ marginTop: 22, lineHeight: 1.6 }}>
         <a href={REPO} target="_blank" rel="noopener">{t('Self-host it in a minute →')}</a>
-      </div>
+      </div>}
     </div>
   )
 

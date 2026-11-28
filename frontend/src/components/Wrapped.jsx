@@ -197,7 +197,7 @@ export default function Wrapped() {
     const enCard = inCardEnglish(() => (month ? monthCards(st, S, extras) : wrappedCards(st, S))).find(x => x.id === c.id) || c
     const enLabel = inCardEnglish(() => (month ? monthLabel(month) : String(year)))
     useUI.getState().openSheet(closeSheet => <ShareCardSheet title={t('Share this card')} close={closeSheet} toast={m => useUI.getState().toast(m)}
-      name={`habcore-gym-${month || year}-${c.id}.png`} shareTitle={t('Your {0} in Habcore Gym', month ? monthLabel(month) : String(year))}
+      name={`habcore-gym-${month || year}-${c.id}.png`} shareTitle={month ? t('Your month in Habcore Gym') + ': ' + monthLabel(month) : t('Your {0} in Habcore Gym', String(year))}
       render={pref => wrappedCardImage(enCard, { ...pref, year: enLabel, body })} />)
   }
   const hideBody = () => update(s => { s.wrappedBody = false })

@@ -5075,8 +5075,9 @@ html:lang(pl) .com-main .ss.capitalize { text-transform: none; }
 .body-row-main{min-width:0}
 .body-row-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .body-delta{font-size:var(--fs-footnote);font-weight:600;font-variant-numeric:tabular-nums}
-.body-delta.down{color:var(--green)}
-.body-delta.up{color:var(--red)}
+.body-delta{color:var(--label-2)}
+.body-delta.good{color:var(--green)}
+.body-delta.bad{color:var(--red)}
 .body-row-acts{flex:none;display:flex;gap:2px;margin-inline-start:auto}
 .body-row-acts .iconbtn{min-width:44px;min-height:44px}
 /* The chart switch: a segmented control inside the card with its own margin; sideways scroll when wide. */

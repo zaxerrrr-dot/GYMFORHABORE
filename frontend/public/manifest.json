@@ -1,7 +1,8 @@
 {
   "name": "Habcore Gym",
   "short_name": "Habcore Gym",
-  "description": "Personal gym & body weight tracker",
+  "description": "Dziennik treningów i masy ciała",
+  "lang": "pl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -4,6 +4,7 @@ import { fmtDate } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
 import { sequenceOf, isSimpleSequence } from '../lib/rotation.js'
 import Icon from './Icon.jsx'
+import { AI_BUILT } from '../lib/habcore-off.js'
 
 // Home's progress row for a coach week (S.queue) — it stands in for the seven weekday dots
 // while a planner-written queue runs the week, because its sessions have no weekday: they are done in
@@ -26,7 +27,7 @@ export default function QueueRow({ S, today, onStart, managed }) {
   const shownToday = !!next && effectiveRoutineIds(S, today, today).includes(next.id)
   // A pass this app manages refills itself (lib/rotation.js) — "ask the coach" and naming a
   // whole week are a planner's copy, wrong for a pass with no coach and no week shape at all.
-  const status = v.complete ? (managed ? t('Round complete') : t('Week complete, ask the coach'))
+  const status = v.complete ? (managed ? t('Round complete') : AI_BUILT ? t('Week complete, ask the coach') : t('Week complete'))
     // A loop with rest days (#536) waits out a rest the same way a new round waits for its day.
     : v.waiting ? (managed ? (isSimpleSequence(sequenceOf(S)) ? t('Next round starts {0}.', fmtDate(v.startsOn, true)) : t('Rest day. The loop goes on {0}.', fmtDate(v.startsOn, true))) : t('Next week starts {0}', fmtDate(v.startsOn, true)))
     : shownToday ? t('Next: {0}, today', next.name)

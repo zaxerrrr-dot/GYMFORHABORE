@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rest_countdown_channel_name">Odliczanie przerwy</string>
+    <string name="rest_channel_name">Minutnik przerwy</string>
+    <string name="rest_quiet_channel_name">Minutnik przerwy bez wibracji</string>
+    <string name="rest_channel_desc">Przerwa między seriami, w obszarze powiadomień. Na ekranie blokady widać ją tylko wtedy, gdy powiadomienia są tam dozwolone.</string>
+    <string name="workout_channel_name">Trening w toku</string>
+    <string name="workout_channel_desc">Trening, który właśnie robisz: następna seria, przerwa i „Zapisz serię” – bez otwierania aplikacji.</string>
+</resources>

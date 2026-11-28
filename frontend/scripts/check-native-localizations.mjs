@@ -61,7 +61,8 @@ function readIosStrings(locale) {
   for (const key of usageKeys) {
     if (!entries.get(key)?.trim()) fail(`${locale}: missing or empty iOS ${key}`)
   }
-  if ([...entries.keys()].some(key => !usageKeys.includes(key))) fail(`${locale}: unexpected iOS usage description key`)
+  // Habcore Gym (kl22): Polish carries every permission prompt of Info.plist, not just these three.
+  if (locale !== 'pl' && [...entries.keys()].some(key => !usageKeys.includes(key))) fail(`${locale}: unexpected iOS usage description key`)
   return entries
 }
 
@@ -85,11 +86,25 @@ for (const key of usageKeys) {
   if (englishIos.get(key) === italianIos.get(key)) fail(`${key}: Italian must have localized copy`)
 }
 
-const project = readFileSync(join(frontend, 'ios/App/App.xcodeproj/project.pbxproj'), 'utf8')
-for (const locale of ['en', 'it']) {
-  if (!project.includes(`${locale}.lproj/InfoPlist.strings`)) fail(`Xcode project does not include ${locale}.lproj/InfoPlist.strings`)
+// Habcore Gym (kl22): the gym is Polish, so pl.lproj answers every NS…UsageDescription Info.plist
+// has: a prompt added there without its Polish sentence would show in English.
+const polishIos = readIosStrings('pl')
+const plistUsageKeys = [...plist.matchAll(/<key>(NS\w+UsageDescription)<\/key>/g)].map(m => m[1])
+for (const key of plistUsageKeys) {
+  if (!polishIos.get(key)?.trim()) fail(`${key}: missing in pl.lproj/InfoPlist.strings`)
+  const m = plist.match(new RegExp(`<key>${key}</key>\\s*<string>([^<]*)</string>`))
+  if (m && polishIos.get(key) === m[1]) fail(`${key}: Polish must have localized copy`)
 }
-if (/\w+(?:-\w+)?\.lproj\/InfoPlist\.strings/.test(project.replace(/(?:en|it)\.lproj\/InfoPlist\.strings/g, ''))) {
+for (const key of polishIos.keys()) {
+  if (!plistUsageKeys.includes(key)) fail(`${key}: in pl.lproj/InfoPlist.strings but not in Info.plist`)
+}
+
+const project = readFileSync(join(frontend, 'ios/App/App.xcodeproj/project.pbxproj'), 'utf8')
+for (const locale of ['en', 'it', 'pl']) {
+  if (!project.includes(`${locale}.lproj/InfoPlist.strings`)) fail(`Xcode project does not include ${locale}.lproj/InfoPlist.strings`)
+  if (!new RegExp(`/\\* ${locale} in Resources \\*/,`).test(project)) fail(`Xcode project does not copy ${locale}.lproj/InfoPlist.strings into the app`)
+}
+if (/\w+(?:-\w+)?\.lproj\/InfoPlist\.strings/.test(project.replace(/(?:en|it|pl)\.lproj\/InfoPlist\.strings/g, ''))) {
   fail('Xcode project includes an unexpected localized InfoPlist.strings resource')
 }
 
@@ -97,5 +112,5 @@ if (errors.length) {
   console.error(errors.map(error => `✗ ${error}`).join('\n'))
   process.exitCode = 1
 } else {
-  console.log('Native localization resources cover English fallback and Italian.')
+  console.log('Native localization resources cover English fallback, Italian and Polish.')
 }

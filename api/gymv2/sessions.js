@@ -7,7 +7,7 @@ const COPY = {
   pl: {
     added: '{0}: nowy zaplanowany trening', addedN: '{0}: zaplanowane treningi ({1})',
     changed: '{0}: zmiana terminu treningu', cancelled: '{0}: odwołany trening',
-    remind: 'Trening o {0}', remindWith: 'Trening z trenerem {1} o {0}', remindBody: 'Habcore, ul. Mickiewicza 25J, Poraj',
+    remind: 'Trening o {0}', remindWith: 'Trening o {0} · prowadzi {1}', remindBody: 'Habcore, ul. Mickiewicza 25J, Poraj',
   },
   en: {
     added: '{0} planned a workout', addedN: '{0} planned {1} workouts',
