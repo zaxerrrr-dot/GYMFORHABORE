@@ -101,6 +101,7 @@ import IntegrationsPage from './Integrations.jsx'
 import ApiTokensPage from './ApiTokens.jsx'
 import MyTrainerPage from './MyTrainer.jsx'
 import { libraryOn } from '../lib/shared-api.js'
+import { socialOn } from '../lib/social.js'
 import ZeppSettingsPage from './ZeppSettings.jsx'
 import ModulesPage from './Modules.jsx'
 import { isOn, presetOf } from '../lib/modules.js'
@@ -1364,6 +1365,8 @@ export default function Settings({ page = null, find = null, via = null, entryKe
             onClick={() => window.open(REPO, '_blank', 'noopener')} />
         </> : user ? <>
           {community && <Row icon="globe" iconTint="var(--blue)" title={t('Community')} subtitle={t('What people on this server shared')} accessory="chevron" onClick={() => nav('/community')} />}
+          {/* Habcore Gym (kl20): the gym's own Community (views/Social.jsx). */}
+          {socialOn(config, user) && <Row icon="people" iconTint="var(--acc)" title={t('Community')} subtitle={t('The wall, people and your privacy in the gym’s Community')} accessory="chevron" onClick={() => nav('/spolecznosc')} />}
           {user.admin && <Row icon="crown" iconTint="var(--indigo)" title={t('Admin dashboard')} accessory="chevron" onClick={() => nav('/admin')} />}
           {!gymv2On && pageVisible('trainer', ctx) && <Row icon="personCircle" iconTint="var(--acc)" title={t('Trainer & gym')} subtitle={t('Who sees what of your training')} accessory="chevron" onClick={() => nav('/settings/trainer')} />}
           {!gymv2On && pageVisible('trainer', ctx) && showsDashboard(config) && <Row icon="clipboard" iconTint="var(--orange)" title={t('Trainer dashboard')} subtitle={t('The people you train, and how they are doing')} accessory="chevron" onClick={() => nav('/trainer')} />}
@@ -1697,6 +1700,7 @@ function MobileReminderCard({ S, update, toast }) {
       )}
       {S.reminder?.on && <NudgeRows S={S} setReminder={setReminder} />}
       <SessionReminderRow S={S} update={update} />
+      <SocialNotifyRows S={S} update={update} />
       <CheckinReminderRow />
       <WrappedNotifyRow S={S} update={update} />
     </Section>
@@ -1712,6 +1716,24 @@ function SessionReminderRow({ S, update }) {
   return <SelectRow icon="clock" iconTint="var(--blue)" title={t('Before a session with your trainer')} value={v}
     onChange={m => update(s => { s.reminder = { ...(s.reminder || DEF.reminder), sessBefore: Number(m), tz: localTZ() } })}
     options={REMIND_CHOICES.map(m => ({ value: m, label: beforeLabel(m) }))} />
+}
+
+// Habcore Gym (kl20): the Community's notifications (api/gymv2/social.js), each with its own switch:
+// a new follower, a like, a comment under one's workout, a reply to one's comment. On unless
+// switched off; the server reads them from the profile (reminder.social) before it sends a push.
+// The list inside the Community shows them either way.
+function SocialNotifyRows({ S, update }) {
+  const on = useStore(st => socialOn(st.config, st.user))
+  if (!on) return null
+  const cur = S.reminder?.social || {}
+  const row = (k, title) => <Row key={k} icon="people" iconTint="var(--acc)" title={title}>
+    <Switch aria-label={title} checked={cur[k] !== false} onChange={v => update(s => { s.reminder = { ...(s.reminder || DEF.reminder), social: { ...(s.reminder?.social || {}), [k]: v } } })} /></Row>
+  return <>
+    {row('follow', t('Community: a new follower'))}
+    {row('like', t('Community: a like on your workout'))}
+    {row('comment', t('Community: a comment on your workout'))}
+    {row('reply', t('Community: a reply to your comment'))}
+  </>
 }
 
 // Your year in Habcore Gym (lib/wrapped.js): one notification on Dec 1, on unless switched off here.
@@ -1813,6 +1835,7 @@ function PushCard({ S, update, toast }) {
         <NudgeRows S={S} setReminder={patch => update(s => { s.reminder = { ...(s.reminder || DEF.reminder), ...patch, tz: localTZ() } })} />
       )}
       {on && <SessionReminderRow S={S} update={update} />}
+      {on && <SocialNotifyRows S={S} update={update} />}
       {on && <CheckinReminderRow />}
       {on && <WrappedNotifyRow S={S} update={update} />}
     </Section>

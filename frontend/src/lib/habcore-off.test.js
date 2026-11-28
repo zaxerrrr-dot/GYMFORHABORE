@@ -9,7 +9,7 @@ describe('a Habcore build without AI, Zepp and check-in', () => {
     vi.stubEnv('VITE_AI_COACH', ''); vi.stubEnv('VITE_ZEPP', ''); vi.stubEnv('VITE_CHECKIN', ''); vi.stubEnv('VITE_INTEGRATIONS_FULL', '')
     vi.resetModules()
     const off = await import('./habcore-off.js')
-    expect(off.HABCORE_OFF_MODULES).toEqual(['coach', 'checkin'])
+    expect(off.HABCORE_OFF_MODULES).toEqual(['coach', 'checkin', 'community'])
     const { isOn, moduleBuilt, setUnavailableModules } = await import('./modules.js')
     for (const id of ['coach', 'checkin']) { expect(isOn({ modules: { [id]: true } }, id)).toBe(false); expect(moduleBuilt(id)).toBe(false) }
     setUnavailableModules([])   // the offline switch going off never brings them back

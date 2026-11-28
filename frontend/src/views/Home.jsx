@@ -44,6 +44,7 @@ import { ChallengesCard } from '../components/Challenges.jsx'
 import { isOn } from '../lib/modules.js'
 import { UpcomingSessions } from '../components/Sessions.jsx'
 import { plannedSessionDays } from '../lib/sessions-core.js'
+import { SocialHomeCard } from '../components/Social.jsx'
 
 // Home = what to do now + a quick glance. Deep charts & history live in Stats.
 export default function Home() {
@@ -254,6 +255,9 @@ export default function Home() {
       </div>
       <WorkoutCard w={lastW} S={S} nameOf={feedNameOf} body={S.body} onOpen={x => workoutDetailSheet(x)} />
     </div>}
+
+    {/* Habcore Gym (kl20): the way into the gym's Community (views/Social.jsx). */}
+    <SocialHomeCard onOpen={() => nav('/spolecznosc')} />
 
     {/* Monday: Your week; the 1st: Your month (lib/recap.js). Off in Settings → Look & Home. */}
     <RecapHomeCard S={S} />

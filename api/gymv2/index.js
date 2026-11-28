@@ -19,6 +19,7 @@ import { createLive, liveRoutes } from './live.js';
 import { addedNotes, trainersOf, notePush, applyNote } from './notes.js';
 import { changePushes } from './sessions.js';
 import { sessionsOf, applySessionOp, sessionChanges, overlapping, validDay } from '../sessions-core.js';
+import { socialRoutes } from './social.js';
 
 export const ACT_TTL_MS = 12 * 3600 * 1000;
 export const INVITE_TTL_MS = 7 * 86400 * 1000;
@@ -117,7 +118,9 @@ export function gymV2({
   // Habcore Gym (patch 0013, api/legal.js): with LEGAL=on the client accepts the Terms at take-over.
   legal = null,
   // Habcore Gym (kl14, gymv2/notes.js): a push about a new note on a workout.
-  sendPush = null, langOf = () => 'en'
+  sendPush = null, langOf = () => 'en',
+  // Habcore Gym (kl20, gymv2/social.js): the gym's Community. SOCIAL=off leaves it out.
+  social: socialOn = true, avatarFile = null, sendFile = null
 }) {
   const users = () => db().users;
   const userById = id => users().find(u => u.id === id) || null;
@@ -1129,6 +1132,12 @@ export function gymV2({
     };
   }
 
+  // The Community (kl20): its own file and routes; nothing of it is reachable while leading a client.
+  const social = on && socialOn ? socialRoutes({
+    file: path.join(dataDir, 'social.json'), json, readBody, me, users, isStaff, isMember, isAdmin, isTrainer,
+    readStateCached, audit, sendPush, langOf, avatarFile, sendFile
+  }) : null;
+  if (social) Object.assign(routes, social.routes);
   return {
     on: !!on,
     live,
@@ -1179,6 +1188,8 @@ export function gymV2({
       d.invites = d.invites.filter(i => i.userId !== uid);
       store.save();
       try { fs.unlinkSync(logFile(uid)); } catch { /* none */ }
-    }
+      try { social?.removeUser(uid); } catch (e) { console.error('social: could not remove', uid, e.message); }
+    },
+    social: !!social
   };
 }

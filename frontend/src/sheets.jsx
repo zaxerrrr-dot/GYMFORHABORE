@@ -125,6 +125,7 @@ import { workoutsOn, backfillStart, backfillEnd, completeBackfill, historyAsOf, 
 import { moveWorkout, sameWorkout, startTimeOf, durationMinOf, setWorkoutDuration, rebuildPrHistory, MAX_DURATION_MIN, endsInFuture } from './lib/workout-date.js'
 import { editCompletedSession, editLeftEmpty, editedRecord, editChangesNothing } from './lib/session-edit.js'
 import { stampWorkout } from './lib/sync-merge.js'
+import { WorkoutVisibility } from './components/WorkoutVisibility.jsx'
 import { hrLabel } from './lib/heart-rate.js'
 import { weeklyWeights } from './lib/bodyweight.js'
 import { workoutText } from './lib/workout-text.js'
@@ -3847,6 +3848,8 @@ function WorkoutDetail({ w, close }) {
     <CompareBlock cmp={cmp} S={st} nameOf={id => (EXIDX[id] ? exerciseNameFor(EXIDX[id]) : id)} onOpenPrev={() => { flushNote(); close(); workoutDetailSheet(cmp.prev) }} />
     {/* Progress photos and form-check videos: added and removed right here, on the saved record. */}
     <WorkoutMediaSection w={w} />
+    {/* Habcore Gym (kl20): who sees this workout in the gym's Community; written on the workout itself. */}
+    {!user?.acting && <WorkoutVisibility w={rec0} onSet={v => update(s => { const rec = s.workouts.find(x => sameWorkout(x, w)); if (rec && rec.vis !== v) { rec.vis = v; stampWorkout(rec) } })} />}
     <NotesThread w={rec0} me={by.id} owner={owner} draft={note} setDraft={setNote} textareaRef={noteRef} onFocus={onNoteFocus}
       onAdd={text => { latest.current = ''; addThreadNote(text) }}
       onEdit={(id, text) => writeNotes(rec => editNote(rec, id, text, { owner }))}
