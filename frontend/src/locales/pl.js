@@ -6152,7 +6152,7 @@ export default {
   "My public workouts": "Moje publiczne treningi",
   "Never shown: your notes with your trainer, photos, heart rate. Body data (weight, BMI, composition) only if you switch it on yourself.": "Nigdy nie pokazujemy notatek z trenerem, zdjęć ani tętna. Dane o ciele (waga, BMI, skład) – tylko gdy włączysz je osobno.",
   "New follower, like, comment, reply": "Nowy obserwujący, polubienie, komentarz, odpowiedź",
-  "New workouts": "Nowe treningi",
+  "New workouts": "Nowy trening",
   "No comments yet. Be the first to say something nice.": "Nie ma jeszcze komentarzy. Napisz pierwszy – coś miłego.",
   "No open reports.": "Nie ma otwartych zgłoszeń.",
   "No public workouts yet. Finish a workout and it will land here.": "Nie ma jeszcze publicznych treningów. Skończ trening, a pojawi się tutaj.",

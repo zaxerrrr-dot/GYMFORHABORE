@@ -420,9 +420,9 @@ function SettingsSheet({ me, close, onChange, onLeft, nav }) {
   return <div data-testid="soc-settings">
     <h3>{t('Community settings')}</h3>
     <Section title={t('Who sees what')}>
-      <SelectRow icon="person" title={t('Who can see my profile')} value={s.vis} stackedValue onChange={v => save({ vis: v })}
+      <SelectRow title={t('Who can see my profile')} value={s.vis} stackedValue onChange={v => save({ vis: v })}
         options={[{ value: 'all', label: t('Everyone in the Community') }, { value: 'following', label: t('Only people I follow') }]} />
-      <SelectRow icon="clock" title={t('New workouts')} value={s.def} stackedValue onChange={v => save({ def: v })}
+      <SelectRow title={t('New workouts')} value={s.def} stackedValue onChange={v => save({ def: v })}
         options={[{ value: 'gym', label: t('Public in the gym') }, { value: 'me', label: t('Only me and my trainer') }]} />
     </Section>
     <p className="small dim" style={{ margin: '-4px 4px 12px' }}>{t('You change a single workout in its summary: “Public in the gym” or “Only me and my trainer”.')}</p>
