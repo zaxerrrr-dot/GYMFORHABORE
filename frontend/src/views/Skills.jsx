@@ -56,7 +56,7 @@ export default function Skills() {
   }, [S.workouts, S.customEx])
   return <>
     <div className="hdr"><button className="iconbtn" data-back="/library" onClick={() => nav('/library')} aria-label={t('Exercises')}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('Skills')}</h1>
+      <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('Calisthenics')}</h1>
         <div className="sub">{t('{0} of {1} skills', all.done, all.total)} · <span className="skt-open-count">{t('{0} to go for', all.open)}</span></div></div></div>
     <Segmented className="skt-modes" value={mode} onChange={setMode} options={[
       { value: 'summary', label: t('Summary') }, { value: 'list', label: t('List') },

@@ -3328,7 +3328,8 @@ export default {
   "Also takes back the {0} after it": "Odebere i {0} po ní",
   "Train this branch": "Trénovat tuto větev",
   "Three holds, from {0}s up to {1}s. Every one at {1}s and the next rung is yours.": "Tři výdrže, od {0} s do {1} s. Všechny na {1} s a další příčka je tvoje.",
-  "See every skill as a tree": "Zobrazit všechny dovednosti jako strom",
+  "Calisthenics": "Kalistenika",
+  "See calisthenics as a tree": "Zobrazit kalisteniku jako strom",
   "Tree view": "Strom",
   "You have {0} ladders of your own, the most there can be. Remove one to add this branch.": "Už máš {0} vlastních žebříků, víc nejde. Smaž jeden, abys přidal tuto větev.",
   // Skill trees: the families and the tiers (lib/skill-tree-data.js, lib/skill-tree.js)

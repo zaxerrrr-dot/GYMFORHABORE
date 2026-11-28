@@ -3347,7 +3347,8 @@ export default {
   "Also takes back the {0} after it": {"one": "Cofa też {0} kolejną umiejętność", "few": "Cofa też {0} kolejne umiejętności", "many": "Cofa też {0} kolejnych umiejętności", "other": "Cofa też {0} kolejnej umiejętności"},
   "Train this branch": "Trenuj tę gałąź jako drabinkę",
   "Three holds, from {0}s up to {1}s. Every one at {1}s and the next rung is yours.": "Trzy utrzymania, od {0} s do {1} s. Gdy każde potrwa {1} s, kolejny szczebel jest twój.",
-  "See every skill as a tree": "Zobacz wszystkie umiejętności jako drzewo",
+  "Calisthenics": "Kalistenika",
+  "See calisthenics as a tree": "Zobacz kalistenikę jako drzewo",
   "Tree view": "Drzewo",
   "You have {0} ladders of your own, the most there can be. Remove one to add this branch.": "Masz już maksymalną liczbę własnych drabinek ({0}). Usuń jedną, żeby dodać tę gałąź.",
   // Skill trees: the families and the tiers (lib/skill-tree-data.js, lib/skill-tree.js)

@@ -104,9 +104,9 @@ language-model assistance. They are not copied from a separate Portuguese
 dataset. Their review status and translation policy are documented alongside
 the source files.
 
-## Skill trees (Exercises → Skills)
+## Calisthenics skill trees (Exercises → Calisthenics)
 
-Drzewo umiejętności: pascalplr (fork openGym), AGPL-3.0.
+Kalistenika (drzewo umiejętności): pascalplr (fork openGym), AGPL-3.0.
 
 The skill trees and their link with the skill ladders (`frontend/src/lib/skill-tree.js`,
 `skill-tree-data.js`, `skill-ladder.js`, `frontend/src/views/Skills.jsx`, `Skills.css` and their

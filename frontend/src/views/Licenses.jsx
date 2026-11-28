@@ -24,7 +24,7 @@ const T = {
   foot: ['Pełny kod źródłowy wersji, której używasz, ze wszystkimi zmianami, jest publicznie dostępny na tej samej licencji.', 'The complete source code of the version you are using, with every change, is public under the same licence.'],
   notices: ['Informacje o prawach autorskich', 'Notices'],
   // kl21: the skill trees' author, named where the licences are (NOTICE.md "Skill trees").
-  skills: ['Drzewo umiejętności: pascalplr (fork openGym), AGPL-3.0', 'Skill trees: pascalplr (openGym fork), AGPL-3.0'],
+  skills: ['Kalistenika (drzewo umiejętności): pascalplr (fork openGym), AGPL-3.0', 'Calisthenics (skill trees): pascalplr (openGym fork), AGPL-3.0'],
 }
 export const SKILLS_URL = 'https://github.com/pascalplr/openGym'
 export const licT = k => (String(getLang() || '').toLowerCase().startsWith('pl') ? T[k][0] : T[k][1])

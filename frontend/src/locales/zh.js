@@ -3347,7 +3347,8 @@ export default {
   "Also takes back the {0} after it": "也会取消后面的 {0} 个",
   "Train this branch": "练这条分支",
   "Three holds, from {0}s up to {1}s. Every one at {1}s and the next rung is yours.": "三次静止，从 {0} 秒到 {1} 秒。每次都到 {1} 秒，下一级就是你的。",
-  "See every skill as a tree": "以树状图查看全部技能",
+  "Calisthenics": "徒手健身",
+  "See calisthenics as a tree": "以树状图查看徒手健身",
   "Tree view": "树状图",
   "You have {0} ladders of your own, the most there can be. Remove one to add this branch.": "你已有 {0} 个自己的阶梯，已达上限。删除一个才能添加这条分支。",
   // Skill trees: the families and the tiers (lib/skill-tree-data.js, lib/skill-tree.js)

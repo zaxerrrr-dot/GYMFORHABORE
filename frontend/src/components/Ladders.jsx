@@ -148,7 +148,7 @@ export function LaddersSheet ({ close }) {
     <h3 style={{ marginBottom: 2 }}>{t('Skill ladders')}</h3>
     <div className="muted small" style={{ marginBottom: 14 }}>{t('Bodyweight moves from easier to harder. Own every set at the top of the range and the next rung is yours.')}</div>
     {/* Every progression at once, as trees (views/Skills.jsx): a branch there becomes a ladder here. */}
-    <Button variant="plain" icon="trophy" onClick={() => closeThenNav(close, '/skills')}>{t('See every skill as a tree')}</Button>
+    <Button variant="plain" icon="trophy" onClick={() => closeThenNav(close, '/skills')}>{t('See calisthenics as a tree')}</Button>
     {allLadders(S).map(l => <LadderCard key={(l.own ? 'own:' : '') + l.id} S={S} ladder={l} onEdit={edit} />)}
     <Button variant="tinted" icon="plus" onClick={() => edit(null)}>{t('Make your own ladder')}</Button>
   </div>

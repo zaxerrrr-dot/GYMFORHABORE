@@ -3327,7 +3327,8 @@ export default {
   "Also takes back the {0} after it": "{0} بعدی را هم برمی‌گرداند",
   "Train this branch": "تمرین این شاخه",
   "Three holds, from {0}s up to {1}s. Every one at {1}s and the next rung is yours.": "سه نگه‌داشتن، از {0} تا {1} ثانیه. همه به {1} ثانیه برسند و پله بعدی مال توست.",
-  "See every skill as a tree": "دیدن همه مهارت‌ها به شکل درخت",
+  "Calisthenics": "کالیستنیکس",
+  "See calisthenics as a tree": "نمایش کالیستنیکس به‌صورت درخت",
   "Tree view": "درخت",
   "You have {0} ladders of your own, the most there can be. Remove one to add this branch.": "از قبل {0} نردبان خودت را داری که حداکثر است. یکی را حذف کن تا این شاخه اضافه شود.",
   // Skill trees: the families and the tiers (lib/skill-tree-data.js, lib/skill-tree.js)

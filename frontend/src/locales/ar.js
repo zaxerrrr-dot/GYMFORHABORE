@@ -3401,7 +3401,8 @@ export default {
   "Also takes back the {0} after it": "يلغي أيضًا المهارات الـ{0} التالية",
   "Train this branch": "تدرّب على هذا الفرع",
   "Three holds, from {0}s up to {1}s. Every one at {1}s and the next rung is yours.": "ثلاث ثباتات، من {0} ث إلى {1} ث. كلها عند {1} ث والدرجة التالية لك.",
-  "See every skill as a tree": "عرض كل المهارات كشجرة",
+  "Calisthenics": "الكاليستينكس",
+  "See calisthenics as a tree": "اعرض الكاليستينكس كشجرة",
   "Tree view": "شجرة",
   "You have {0} ladders of your own, the most there can be. Remove one to add this branch.": "لديك بالفعل {0} سلالم خاصة بك، وهذا الحد الأقصى. احذف واحدًا لإضافة هذا الفرع.",
   // Skill trees: the families and the tiers (lib/skill-tree-data.js, lib/skill-tree.js)
