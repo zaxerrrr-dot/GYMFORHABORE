@@ -1,3 +1,34 @@
+# Habcore Gym – nowe wydanie zbiorcze (kl15–kl22), 28.11.2026
+
+Najnowsze wydanie `habcore-NN` w GYMFORHABORE → Releases. Zawiera wszystko z poprzedniego wydania
+(niżej, kl10–kl14 + liczenie powtórzeń) i doszło:
+
+- **Planowanie treningów przez trenera** (godziny, powtarzanie, „Mój grafik”, kalendarz trenera) i karta
+  „Zaplanowane z trenerem” (3 najbliższe + „Pokaż więcej”), kropki zaplanowanych dni w kalendarzach.
+- **Kalendarz Google / Apple / Outlook:** odbyte treningi „✓ Nazwa” w godzinach treningu, plan tylko
+  na przyszłe dni, terminy „Trening · prowadzi {imię}”, wszystko po polsku.
+- **Polski w całej aplikacji:** nazwy ćwiczeń „Polska nazwa (English Name)” po dwóch przeglądach,
+  własne polskie wybieraki daty i godziny (24 h, tydzień od poniedziałku), dni Passy po polsku,
+  polskie okna uprawnień iPhone'a, zegarek („Wskaźniki”), Siri („Tygodnie z rzędu”).
+- **Społeczność** (dobrowolna, ze zgodą): tablica treningów siłowni, obserwowanie, polubienia, komentarze,
+  profile, podsumowanie tygodnia, zgłaszanie, blokowanie, moderacja trenerów.
+- **Kalistenika** (Ćwiczenia → Kalistenika): 244 umiejętności z filmami, odblokowywanie z treningów,
+  trenowanie gałęzi jako drabinki.
+- **Ciało:** cel (redukcja / masa / utrzymanie) i kolor różnicy wagi według celu, poprawiona historia
+  i przełącznik wykresów.
+- Integracje zawsze włączone, przypomnienia z instrukcją dodania do ekranu głównego, brak „przełożono”
+  przy zwykłym wyborze treningu, „Plany”, „Style”, „Samopoczucie”; bez asystenta AI.
+
+**Budowa w Xcode – tak samo jak poprzednio** (kroki niżej): nowy folder z `HabcoreGym-xcode.zip`,
+`ustaw-identyfikator.command` z **tym samym identyfikatorem co ostatnio**, ten sam Personal Team dla App
+i OpenGymWatch, Clean Build Folder, Run, instalacja na starą wersję (nie usuwaj aplikacji).
+
+**Android:** plik `HabcoreGym-debug.apk` z tego wydania. Jeśli Android odmówi instalacji na poprzednią
+wersję („konflikt podpisu”), odinstaluj starą aplikację Habcore Gym Test i zainstaluj nową – dane są na
+serwerze, po zalogowaniu wrócą (dane tylko z telefonu, niezsynchronizowane, przepadną).
+
+---
+
 # Habcore Gym – wydanie zbiorcze na iPhone'a i Apple Watch (kl10–kl14 + liczenie powtórzeń)
 
 Jedno wydanie `habcore-NN` z GitHub Actions (GYMFORHABORE → Releases, najnowsze). Zawiera wszystko,
