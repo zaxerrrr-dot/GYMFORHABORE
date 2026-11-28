@@ -104,6 +104,18 @@ language-model assistance. They are not copied from a separate Portuguese
 dataset. Their review status and translation policy are documented alongside
 the source files.
 
+## Skill trees (Exercises → Skills)
+
+Drzewo umiejętności: pascalplr (fork openGym), AGPL-3.0.
+
+The skill trees and their link with the skill ladders (`frontend/src/lib/skill-tree.js`,
+`skill-tree-data.js`, `skill-ladder.js`, `frontend/src/views/Skills.jsx`, `Skills.css` and their
+tests) come from the openGym fork by **pascalplr** (Pascal Paillocher),
+[github.com/pascalplr/openGym](https://github.com/pascalplr/openGym), branch `plr/skill-trees-pr`
+(openGym issue #223), Copyright (C) 2026 Pascal Paillocher, licensed under the **GNU AGPL v3.0**
+like the rest of openGym. Habcore Gym added the Polish and spelt-out English names
+(`frontend/src/lib/skill-names.js`) and fitted it to this app; modifications under the same licence.
+
 ## Interface typeface: Geist
 
 The app's text is set in [**Geist**](https://github.com/vercel/geist-font), Copyright 2024 The Geist

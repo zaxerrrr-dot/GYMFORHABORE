@@ -23,7 +23,10 @@ const T = {
   license: ['Tekst licencji (GNU AGPL-3.0)', 'Licence text (GNU AGPL-3.0)'],
   foot: ['Pełny kod źródłowy wersji, której używasz, ze wszystkimi zmianami, jest publicznie dostępny na tej samej licencji.', 'The complete source code of the version you are using, with every change, is public under the same licence.'],
   notices: ['Informacje o prawach autorskich', 'Notices'],
+  // kl21: the skill trees' author, named where the licences are (NOTICE.md "Skill trees").
+  skills: ['Drzewo umiejętności: pascalplr (fork openGym), AGPL-3.0', 'Skill trees: pascalplr (openGym fork), AGPL-3.0'],
 }
+export const SKILLS_URL = 'https://github.com/pascalplr/openGym'
 export const licT = k => (String(getLang() || '').toLowerCase().startsWith('pl') ? T[k][0] : T[k][1])
 
 const ext = url => () => window.open(url, '_blank', 'noopener')
@@ -34,6 +37,7 @@ export default function LicensesPage() {
       <Row icon="info" iconTint="var(--grey)" title={licT('based')} />
       <Row icon="download" iconTint="var(--green)" title={licT('source')} subtitle={SOURCE_URL.replace(/^https:\/\//, '')} accessory="chevron" onClick={ext(SOURCE_URL)} />
       <Row icon="info" iconTint="var(--grey)" title={licT('license')} accessory="chevron" onClick={ext(LICENSE_URL)} />
+      <Row icon="trophy" iconTint="var(--orange)" title={licT('skills')} subtitle={SKILLS_URL.replace(/^https:\/\//, '')} accessory="chevron" onClick={ext(SKILLS_URL)} />
     </Section>
     {/* Legal notices: kept in English, as the copyright holders wrote them. */}
     <Section title={licT('notices')}>
