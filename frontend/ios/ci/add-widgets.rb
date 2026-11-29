@@ -11,16 +11,22 @@
 # App Store Connect needs, before a signed build: the bundle id pl.habcore.gym.widgets with the
 # App Group group.pl.habcore.gym, and an App Store provisioning profile for it, which the release
 # script signs the extension with (scripts/ios/finish-ipa.sh, WIDGETS_PROFILE).
+#
+# Habcore Gym (kl26): LIVE_ONLY=1 builds the extension for a free Apple ID (Personal Team): the
+# workout's Live Activity and Dynamic Island only (HABCORE_LIVE_ONLY in OpenGymWidgets.swift), no
+# entitlements (no App Group), bundle id = the app's + ".widgets" (ustaw-identyfikator.command
+# changes all three). One more App ID than iPhone + watch (3 of the free account's 10 a week).
 require 'xcodeproj'
 
 NAME = 'OpenGymWidgets'
-BUNDLE_ID = 'pl.habcore.gym.widgets'
+LIVE_ONLY = ENV['LIVE_ONLY'] == '1'
 SHARED = %w[WorkoutActivity.swift WidgetViews.swift].freeze
 
 dir = File.expand_path('../App', __dir__)
 proj = Xcodeproj::Project.open(File.join(dir, 'App.xcodeproj'))
 app = proj.targets.find { |t| t.name == 'App' }
 abort 'no App target' unless app
+BUNDLE_ID = app.build_configurations.first.build_settings['PRODUCT_BUNDLE_IDENTIFIER'] + '.widgets'
 if proj.targets.any? { |t| t.name == NAME }
   puts "#{NAME} is already in the project"
   exit 0
@@ -42,7 +48,7 @@ shared = SHARED.map do |f|
 end
 ext.add_file_references(shared)
 group.new_file('Info.plist')
-group.new_file("#{NAME}.entitlements")
+group.new_file("#{NAME}.entitlements") unless LIVE_ONLY
 # The gallery's words in every language the app speaks (ios/ci/widget-strings.mjs).
 Dir.children(File.join(dir, NAME)).select { |f| f.end_with?('.lproj') }.sort.each do |lproj|
   ref = group.new_file(lproj)
@@ -57,7 +63,8 @@ ext.build_configurations.each do |c|
   s['PRODUCT_BUNDLE_IDENTIFIER'] = BUNDLE_ID
   s['INFOPLIST_FILE'] = "#{NAME}/Info.plist"
   s['GENERATE_INFOPLIST_FILE'] = 'NO'
-  s['CODE_SIGN_ENTITLEMENTS'] = "#{NAME}/#{NAME}.entitlements"
+  s['CODE_SIGN_ENTITLEMENTS'] = "#{NAME}/#{NAME}.entitlements" unless LIVE_ONLY
+  s['SWIFT_ACTIVE_COMPILATION_CONDITIONS'] = '$(inherited) HABCORE_LIVE_ONLY' if LIVE_ONLY
   s['CODE_SIGN_STYLE'] = 'Automatic'
   s['SWIFT_VERSION'] = '5.0'
   s['IPHONEOS_DEPLOYMENT_TARGET'] = '17.0'
@@ -78,4 +85,4 @@ file = embed.add_file_reference(ext.product_reference, true)
 file.settings = { 'ATTRIBUTES' => ['RemoveHeadersOnCopy'] }
 
 proj.save
-puts "added #{NAME} (#{BUNDLE_ID}), embedded in App"
+puts "added #{NAME} (#{BUNDLE_ID}#{LIVE_ONLY ? ', Live Activity only, no App Group' : ''}), embedded in App"

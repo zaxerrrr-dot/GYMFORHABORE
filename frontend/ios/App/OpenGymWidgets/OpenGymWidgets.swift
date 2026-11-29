@@ -14,10 +14,17 @@ import WidgetKit
 @main
 struct OpenGymWidgets: WidgetBundle {
     var body: some Widget {
+        #if HABCORE_LIVE_ONLY
+        // Habcore Gym (kl26), a free Apple ID: the Live Activity (Lock Screen, Dynamic Island) only.
+        // It needs no App Group (the app hands it everything in its ContentState); the Home Screen
+        // widgets read the app's snapshot from the App Group and would stay empty without it.
+        WorkoutLiveActivity()
+        #else
         TodayWidget()
         StreakWidget()
         ConfigurableWidget()
         WorkoutLiveActivity()
+        #endif
     }
 }
 

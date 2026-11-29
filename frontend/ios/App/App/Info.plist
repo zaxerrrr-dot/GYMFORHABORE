@@ -116,6 +116,8 @@
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>pl.habcore.gym.nudge-check</string>
+		<!-- Habcore Gym (kl26): notices of what other people did (InboxCheckPlugin.swift). -->
+		<string>pl.habcore.gym.inbox-check</string>
 	</array>
 	<!-- processing: as in Apple's iPhone workout sample ("Building a workout app for iPhone and
 	     iPad", WWDC25 322) for the iPhone's own workout session (#818, AirPods heart rate, iOS 26).

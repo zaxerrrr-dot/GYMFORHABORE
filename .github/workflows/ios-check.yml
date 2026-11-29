@@ -12,6 +12,7 @@ on:
       - 'frontend/ios/App/App/**'
       - 'frontend/ios/App/Watch/**'
       - 'frontend/ios/App/WatchCore/**'
+      - 'frontend/ios/App/OpenGymWidgets/**'
       - 'frontend/ios/ci/**'
       - '.github/workflows/ios-check.yml'
   workflow_dispatch:
@@ -51,6 +52,12 @@ jobs:
         env:
           NO_WATCH_WIDGETS: '1'
         run: ruby ios/ci/add-watch-app.rb
+      # Habcore Gym (kl26): the workout's Live Activity / Dynamic Island (widget extension, no App Group).
+      - name: Add the Live Activity extension
+        working-directory: frontend
+        env:
+          LIVE_ONLY: '1'
+        run: ruby ios/ci/add-widgets.rb
       - name: Build iPhone + watch app (unsigned)
         working-directory: frontend/ios/App
         run: |
@@ -65,7 +72,8 @@ jobs:
           if [ $st -ne 0 ]; then grep -E "error:" build-ios.log | sort -u | head -40 | sed 's/^/::error::xcodebuild: /' || true; tail -80 build-ios.log; exit 1; fi
           app=$(find build/dd/Build/Products -maxdepth 2 -name App.app -type d | head -1)
           test -d "$app/Watch/OpenGymWatch.app" || { echo "::error::no watch app in App.app/Watch"; exit 1; }
-          echo "App.app with the watch app: ok"
+          test -d "$app/PlugIns/OpenGymWidgets.appex" || { echo "::error::no Live Activity extension in App.app/PlugIns"; exit 1; }
+          echo "App.app with the watch app and the Live Activity extension: ok"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:

@@ -8,10 +8,13 @@ Co jest w zipie
                                      (App/public/exercise-media, nota licencyjna: NOTICE.md obok),
                                      Pods juz zainstalowane (folder Pods)
 - frontend/node_modules/...          tylko wtyczki Capacitora, do ktorych odwoluja sie Pods (nie usuwaj)
-- ustaw-identyfikator.command        zmienia identyfikator aplikacji naraz w iPhonie i w zegarku (krok 4)
+- ustaw-identyfikator.command        zmienia identyfikator aplikacji naraz w iPhonie, zegarku i Live Activity (krok 4)
+- ustaw-push.command                 TYLKO z platnym kontem Apple Developer: wlacza push Apple (docs/APNS.md)
 - Targety (Xcode nazywa je TARGETS):
     App           - iPhone, Bundle Identifier pl.habcore.gym
     OpenGymWatch  - Apple Watch, Bundle Identifier pl.habcore.gym.watchkitapp (wbudowany w App)
+    OpenGymWidgets - Live Activity / Dynamic Island w czasie treningu, Bundle Identifier
+                    pl.habcore.gym.widgets (rozszerzenie wbudowane w App, bez App Groups)
   Uprawnienia: HealthKit w obu (App/App.entitlements, Watch/OpenGymWatch.entitlements).
   App Groups sa USUNIETE (darmowe konto ich nie potrzebuje: sluzyly tylko widzetom, ktorych tu nie ma).
 
@@ -20,7 +23,7 @@ Potrzebne
 - CocoaPods NIE jest potrzebne (Pods sa w zipie).
 - Darmowe Apple ID wystarczy. Ograniczenia darmowego konta: podpis wazny 7 dni, max. 3 aplikacje
   zainstalowane z Xcode naraz na urzadzeniu, max. 10 nowych identyfikatorow (App ID) na 7 dni.
-  iPhone + zegarek to 2 identyfikatory.
+  iPhone + zegarek + Live Activity to 3 identyfikatory.
 
 KROK PO KROKU
 --------------
@@ -41,7 +44,8 @@ KROK PO KROKU
    "cannot be registered to your development team"), zamknij Xcode i dwuklik
    ustaw-identyfikator.command (w Finderze: prawy klik > Open, jesli macOS ostrzega), wpisz np.
    pl.habcore.gym.sylwester. Skrypt zmieni naraz iPhone (pl.habcore.gym.sylwester),
-   zegarek (pl.habcore.gym.sylwester.watchkitapp) i ich powiazanie (Watch/Info.plist,
+   zegarek (pl.habcore.gym.sylwester.watchkitapp), Live Activity (pl.habcore.gym.sylwester.widgets)
+   i powiazanie zegarka (Watch/Info.plist,
    WKCompanionAppBundleIdentifier). Potem znow otworz App.xcworkspace.
    Recznie to samo: identyfikator zegarka MUSI byc identyfikatorem iPhone'a + ".watchkitapp",
    a WKCompanionAppBundleIdentifier w Watch/Info.plist MUSI byc identyfikatorem iPhone'a.
@@ -54,6 +58,8 @@ KROK PO KROKU
 
 6. Podpis - zegarek: TARGETS: OpenGymWatch > "Signing & Capabilities" > to samo:
    "Automatically manage signing", Team: ten sam Personal Team. HealthKit zostaje.
+   Podpis - Live Activity: TARGETS: OpenGymWidgets > "Signing & Capabilities" > to samo
+   (Automatically manage signing, ten sam Personal Team). Brak capabilities - tak ma byc.
 
 7. Instalacja na iPhonie (zegarek przy okazji):
    - iPhone podlaczony kablem, odblokowany, "Zaufaj temu komputerowi".
@@ -107,6 +113,18 @@ GDY XCODE ZGLASZA BLAD PRZY ZEGARKU
 - Jesli zegarek mimo wszystko nie chce sie podpisac, mozesz zbudowac sam iPhone (jak w tescie):
   TARGETS: App > "Build Phases" > "Embed Watch Content" > zaznacz OpenGymWatch.app > "-",
   oraz "Target Dependencies" > OpenGymWatch > "-". Wtedy dziala bez zegarka.
+
+DYNAMIC ISLAND I POWIADOMIENIA (od kl26)
+- Live Activity: w czasie treningu na ekranie blokady i w Dynamic Island (iPhone 14 Pro i nowsze)
+  widac trening, cwiczenie, serie, czas i odpoczynek. iOS 17+. Wlacza sie samo przy starcie treningu
+  (aplikacja musi byc wtedy na wierzchu - tak dziala iOS). iPhone: Ustawienia > Habcore Gym >
+  Aktywnosci na zywo = wlaczone. W aplikacji: Ustawienia > Trening > Widzet na zywo (podglad, "Wyprobuj").
+- Powiadomienia o aktywnosci (polubienia, komentarze, notatki trenera, zaproszenia od kumpli):
+  w aplikacji Ustawienia > Powiadomienia > "Powiadamiaj o aktywnosci". Darmowe Apple ID nie ma
+  pushy Apple, wiec telefon sprawdza w tle, kiedy iOS pozwoli (z opoznieniem, czasem godziny);
+  przy otwarciu aplikacji - od razu. iPhone: Ustawienia > Ogolne > Odswiezanie w tle = wlaczone
+  (takze dla Habcore Gym). Nie zamykaj aplikacji gestem w przelaczniku aplikacji.
+- Push Apple od razu: tylko z platnym kontem Apple Developer - ustaw-push.command i docs/APNS.md.
 
 TRENING NA ZYWO Z TRENEREM
 - Konto klienta w silowni: kazdy trening uruchomiony na iPhonie (lub na zegarku) widzi na zywo trener,

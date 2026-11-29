@@ -7,8 +7,9 @@
 # SideStore takes the entitlements from the app it is given.
 #
 # Left out on purpose, to stay inside a free Apple ID's 10 App IDs a week (each extension is one):
-# the Home Screen widgets / Live Activity (OpenGymWidgets), the watch's widgets/complications,
-# the Background Assets downloader and Garmin's closed-source SDK. App + watch app = 2 App IDs.
+# the Home Screen widgets, the watch's widgets/complications, the Background Assets downloader and
+# Garmin's closed-source SDK. In (kl26): the widget extension with the workout's Live Activity only
+# (LIVE_ONLY=1, no App Group). App + watch app + Live Activity = 3 App IDs.
 name: Build iOS (SideStore)
 
 on:
@@ -59,6 +60,12 @@ jobs:
         env:
           NO_WATCH_WIDGETS: '1'
         run: ruby ios/ci/add-watch-app.rb
+      # Habcore Gym (kl26): the workout's Live Activity / Dynamic Island (widget extension, no App Group).
+      - name: Add the Live Activity extension
+        working-directory: frontend
+        env:
+          LIVE_ONLY: '1'
+        run: ruby ios/ci/add-widgets.rb
       - name: Archive (no signing)
         working-directory: frontend/ios/App
         run: |
@@ -88,6 +95,9 @@ jobs:
           sign() { codesign --force --sign - --timestamp=none --generate-entitlement-der "$@"; }
           # Inner code first: frameworks, then the watch app, then the iPhone app.
           find "$APP" -depth \( -name '*.framework' -o -name '*.dylib' \) -print0 | while IFS= read -r -d '' f; do sign "$f"; done
+          X="$APP/PlugIns/OpenGymWidgets.appex"
+          test -d "$X" || { echo "::error::no Live Activity extension in App.app/PlugIns"; exit 1; }
+          sign "$X"
           sign --entitlements Watch/OpenGymWatch.entitlements "$W"
           sign --entitlements App/App.entitlements "$APP"
           {
@@ -220,6 +230,12 @@ jobs:
         env:
           NO_WATCH_WIDGETS: '1'
         run: ruby ios/ci/add-watch-app.rb
+      # Habcore Gym (kl26): the workout's Live Activity / Dynamic Island (widget extension, no App Group).
+      - name: Add the Live Activity extension
+        working-directory: frontend
+        env:
+          LIVE_ONLY: '1'
+        run: ruby ios/ci/add-widgets.rb
       - name: Pack the Xcode project
         run: |
           set -e
@@ -248,6 +264,7 @@ jobs:
           cp LICENSE NOTICE.md "$Z/"
           cp scripts/habcore/README-XCODE.txt "$Z/"
           cp scripts/habcore/ustaw-identyfikator.command "$Z/" && chmod +x "$Z/ustaw-identyfikator.command"
+          cp scripts/habcore/ustaw-push.command "$Z/" && chmod +x "$Z/ustaw-push.command"
           test -d "$Z/frontend/ios/App/Pods" || { echo "::error::no Pods folder after cap sync"; exit 1; }
           test -f "$Z/frontend/ios/App/App/public/index.html" || { echo "::error::no web assets in App/public"; exit 1; }
           # the project must build as it is packed (unsigned, generic device), from the packed copy
@@ -261,6 +278,7 @@ jobs:
           grep -E "\*\* BUILD" /tmp/xc-build.log || true
           app=$(find /tmp/xc-dd/Build/Products -maxdepth 2 -name App.app -type d | head -1)
           test -d "$app/Watch/OpenGymWatch.app" || { echo "::error::the packed project built no watch app (App.app/Watch/OpenGymWatch.app)"; exit 1; }
+          test -d "$app/PlugIns/OpenGymWidgets.appex" || { echo "::error::the packed project built no Live Activity extension (App.app/PlugIns/OpenGymWidgets.appex)"; exit 1; }
           test -f "$app/public/exercise-media/NOTICE.md" || { echo "::error::the packed project built no exercise media into App.app"; exit 1; }
           echo "watch app and exercise media in the built App.app: ok ($(du -sh "$app" | cut -f1))"
           zip -qry "$Z.zip" "$Z"

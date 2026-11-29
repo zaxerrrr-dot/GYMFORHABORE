@@ -13,6 +13,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // The background check before a nudge (NudgeCheckPlugin): iOS hands the task only to a
         // handler registered before launching ends.
         NudgeCheckPlugin.registerTask()
+        InboxCheckPlugin.registerTask()
         // The gym reminder (GymReminderPlugin): iOS relaunches the app in the background for a
         // region it watches and delivers the event to the location delegate that exists then.
         GymReminderCenter.shared.start()
@@ -69,6 +70,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func applicationWillTerminate(_ application: UIApplication) {
         // Called when the application is about to terminate. Save data if appropriate. See also applicationDidEnterBackground:.
+    }
+
+    // APNs (InboxCheckPlugin.swift): only a build with the Push Notifications capability ever asks.
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
     }
 
     func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
