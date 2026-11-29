@@ -17,6 +17,7 @@ import { startLeading } from '../lib/gymv2.js'
 import { clientSessions } from '../lib/sessions.js'
 import { Button } from './ui.jsx'
 import Icon from './Icon.jsx'
+import HeartChart from './HeartChart.jsx'
 import { WorkoutFeedList, WorkoutCard, NotesThread, CompareBlock, ledLabel } from './WorkoutFeed.jsx'
 
 const openSheet = (render, opts) => useUI.getState().openSheet(render, opts)
@@ -142,6 +143,7 @@ function ClientWorkoutSheet({ c, w: w0, S, nameOf, close, onSaved }) {
       <div className="grow"><div className="tt">{nameOf(e.id)}{(w.prs || []).includes(e.id) && <span className="pr" style={{ marginInlineStart: 6 }}><Icon name="trophy" />PR</span>}</div>
         <div className="ss">{(e.sets || []).filter(hasCompletedWork).map(s => setLabel(e.id, s, e.target)).join(' · ') || t('no sets')}</div></div>
     </div>)}</div>
+    <HeartChart w={w} S={S} />
     <CompareBlock cmp={cmp} S={S} nameOf={nameOf} onOpenPrev={() => { close(); openSheet(cl => <ClientWorkoutSheet c={c} w={cmp.prev} S={S} nameOf={nameOf} close={cl} onSaved={onSaved} />) }} />
     <NotesThread w={w} me={me?.id} owner={{ id: c.id, name: c.name }} draft={draft} setDraft={setDraft} busy={busy}
       onAdd={text => send({ text })} onEdit={(nid, text) => send({ nid, text })} onDelete={nid => send({ nid, del: true })} />

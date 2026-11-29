@@ -118,6 +118,12 @@ export function sessionPrs(H, entries, { formula } = {}) {
 
 // `brandFor(exId)`: the machine brand an exercise kept per gym was done on (#988, lib/gym-split.js),
 // for an entry that does not carry one yet.
+/** Who wrote the session note (S.active.noteBy, set by sheets.jsx SessionNote), or null. */
+export function noteAuthor(active) {
+  const b = active?.noteBy
+  return b && typeof b === 'object' && b.id ? { id: String(b.id).slice(0, 64), name: String(b.name || '').slice(0, 60), role: b.role === 'trainer' ? 'trainer' : 'self' } : null
+}
+
 export function buildCompletedWorkout(active, { end = Date.now(), prs = [], snapshotFor, brandFor } = {}) {
   const entries = (active?.entries || []).map(entry => {
     const completed = {
@@ -183,6 +189,9 @@ export function buildCompletedWorkout(active, { end = Date.now(), prs = [], snap
     prs,
     ...(allNoProg ? { excludeFromProgression: true } : {}),
     ...(sessionNote ? { note: sessionNote } : {}),
+    // Habcore Gym (kl25): the session note as the first note of the thread, with its real author
+    // (a trainer who wrote it while leading is not the client).
+    ...(sessionNote && noteAuthor(active) ? { notes: [{ id: 'n0', text: sessionNote, at: Number(end) || Date.now(), by: noteAuthor(active) }] } : {}),
     // Circuits, AMRAPs, EMOMs and intervals run on the clock (lib/circuit.js runResult): rounds,
     // the AMRAP score, the round times, so the history can show them and the next run compare.
     ...(Array.isArray(active.circuits) && active.circuits.length ? { circuits: active.circuits.map(c => ({ ...c })) } : {}),

@@ -1,4 +1,6 @@
-import { liveFinishGate } from './lib/gym-live-app.js'
+import { liveFinishGate, liveStatus } from './lib/gym-live-app.js'
+import HeartChart from './components/HeartChart.jsx'
+import { kcalOf, estimateKcal } from './lib/workout-effort.js'
 import TimeField from './components/TimeField.jsx'
 import { addNote, editNote, deleteNote, notesText } from './lib/workout-notes.js'
 import { ledOf, previousSame, compareWorkouts } from './lib/workout-feed.js'
@@ -3851,6 +3853,7 @@ function WorkoutDetail({ w, close }) {
         {entryRows(g.units)}
       </div>
     }) : entryRows(groups[0]?.units || [])}
+    <HeartChart w={w} S={st} />
     <CompareBlock cmp={cmp} S={st} nameOf={id => (EXIDX[id] ? exerciseNameFor(EXIDX[id]) : id)} onOpenPrev={() => { flushNote(); close(); workoutDetailSheet(cmp.prev) }} />
     {/* Progress photos and form-check videos: added and removed right here, on the saved record. */}
     <WorkoutMediaSection w={w} />
@@ -4445,7 +4448,15 @@ function SessionNote({ close }) {
 
   const save = () => {
     const text = note.trim().slice(0, NOTE_MAX)
-    update(s => { if (!s.active) return; if (text) s.active.note = text; else delete s.active.note })
+    // Habcore Gym (kl25): who wrote it - a trainer leading the client (live or "Prowadź jako klient")
+    // is the author, not the account the workout belongs to (lib/finish-workout.js noteAuthor).
+    const u = useStore.getState().user
+    const by = u?.acting?.by?.id ? { id: String(u.acting.by.id), name: String(u.acting.by.name || ''), role: 'trainer' } : u?.id ? { id: String(u.id), name: String(u.name || ''), role: 'self' } : null
+    update(s => {
+      if (!s.active) return
+      if (text) { if (text !== (s.active.note || '')) { s.active.note = text; if (by) s.active.noteBy = by } }
+      else { delete s.active.note; delete s.active.noteBy }
+    })
     close()
   }
 
@@ -4738,7 +4749,9 @@ function FinishSummary({ w, prs, e1prs = [], additions = [], close }) {
       <div className="tile"><div className="l">{t('Volume')}</div><div className="v v-sm">{fmtVol(sessionVolume(w, st), st.unit)}</div></div>
       <div className="tile wide"><div className="l">{t('Sets')}</div><div className="v v-sm">{setsWorkCount(setsDone(w), workSetsDone(w))}</div></div>
       <div className="tile narrow"><div className="l">{t('PRs')}</div><div className="v v-sm">{prs.length || '–'}</div></div>
+      {(() => { const k = kcalOf(w, st); return k ? <div className="tile" data-testid="fin-kcal"><div className="l">{t('Calories')}</div><div className="v v-sm"><Icon name="flame" style={{ color: "var(--orange)", marginInlineEnd: 3 }} />{k.est ? t('approx.') + ' ' : ''}{k.kcal} kcal</div></div> : null })()}
     </div>
+    <div style={{ textAlign: 'start' }}><HeartChart w={w} S={st} /></div>
     {(prs.length > 0 || e1prs.length > 0) && <div style={{ textAlign: 'start', marginBottom: 12 }}>
       {prs.map(id => <div key={id} className="small accent row" style={{ gap: 6, alignItems: 'flex-start' }}><Icon name="trophy" style={{ fontSize: 'var(--fs-footnote)', marginTop: 2, flex: 'none' }} /><span>{t('New PR:')} <span className={exerciseNameClass(EXIDX[id])}>{EXIDX[id] ? exerciseNameFor(EXIDX[id]) : id}</span></span></div>)}
       {e1prs.map(p => <div key={p.id} className="small accent row" style={{ gap: 6, alignItems: 'flex-start' }}><Icon name="chartLine" style={{ fontSize: 'var(--fs-footnote)', marginTop: 2, flex: 'none' }} /><span>{t('Best estimated 1RM:')} <span className={exerciseNameClass(EXIDX[p.id])}>{EXIDX[p.id] ? exerciseNameFor(EXIDX[p.id]) : p.id}</span> · {fmtNum(p.est)} {st.unit}</span></div>)}
@@ -4827,9 +4840,14 @@ function doFinishWorkout({ end: endAt, auto } = {}) {
     brandFor: id => (isGymSplit(st, id) ? brandAt(st, id, A.gym?.id) : ''),
   })
   w.vol = workoutVolume(w)
+  // Habcore Gym (kl25): the calorie estimate (Keytel from heart rate, else MET x weight x time), kept with
+  // the workout so the Community card can show it (only when the person switched that on).
+  { const k = !(Number(w.kcal ?? w.calories) > 0) && estimateKcal(st, w); if (k) w.kcalEst = k }
   // Habcore Gym (kl14): a workout a trainer finished while leading the client says who led it (the
   // feed's card, the notes' push to that trainer).
   { const by = useStore.getState().user?.acting?.by; if (by?.id && !w.led) w.led = { kind: 'trainer', id: String(by.id), name: String(by.name || '') } }
+  // Habcore Gym (kl25): finished on the client's phone while a trainer led it live: "Na żywo z {imię}".
+  { const tr = !w.led && liveStatus()?.peers?.trainer; if (tr?.name) w.led = { kind: 'live', name: String(tr.name) } }
   // "Trening z kumplem" (kl23): "Trening z {imię}" on the summary, in the feed and the Community.
   { const p = A.buddy?.partner; if (p?.id && !w.led) w.led = { kind: 'buddy', id: String(p.id), name: String(p.name || '') } }
   // A run/walk session's step up its ladder was only noted when the run ended (store/useCircuit.js);

@@ -14,7 +14,7 @@ import { feedFilter, feedGroups, cardFacts, topExercises, filterChoices, FEED_PA
 import { notesOf, mayChange, WORKOUT_NOTE_MAX } from '../lib/workout-notes.js'
 
 const timeOf = ms => { try { return ms ? new Date(ms).toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' }) : '' } catch { return '' } }
-const whenOf = ms => { try { return new Date(ms).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) } catch { return '' } }
+const whenOf = ms => { try { return new Date(ms).toLocaleString(dateLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) } catch { return '' } }
 
 export const feedNameOf = id => (EXIDX[id] ? exerciseNameText(EXIDX[id]) : String(id || ''))
 
@@ -39,7 +39,7 @@ export function WorkoutCard({ w, S, nameOf, onOpen, body }) {
     [t('Sets / reps'), f.sets + ' / ' + fmtNum(f.reps)],
     [t('Exercises'), String(f.exercises)],
     f.hr && [t('Avg heart rate'), f.hr + ' bpm'],
-    f.kcal && [t('Calories'), f.kcal + ' kcal'],
+    f.kcal && [t('Calories'), (f.kcalEst ? t('approx.') + ' ' : '') + f.kcal + ' kcal'],
   ].filter(Boolean)
   return <article className="card wf-card" data-testid="wf-card" data-id={w.id}>
     <button type="button" className="wf-open" onClick={() => onOpen(w)} aria-label={(w.name || t('Workout')) + ', ' + fmtDate(f.day, true)}>

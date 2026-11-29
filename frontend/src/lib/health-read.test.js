@@ -64,7 +64,9 @@ describe('mergeHeartRate', () => {
 
   it('lacksHeartRate', () => {
     expect(lacksHeartRate(workout([{ w: 60, r: 8, done: true }]))).toBe(true)
-    expect(lacksHeartRate({ ...workout([{ w: 60, r: 8, done: true, hr: { avg: 100, max: 120 } }]), hr: { avg: 1, max: 2 } })).toBe(false)
+    expect(lacksHeartRate({ ...workout([{ w: 60, r: 8, done: true, hr: { avg: 100, max: 120 } }]), hr: { avg: 1, max: 2 }, hrs: { t0: s(0), step: 5000, v: [100, 101] } })).toBe(false)
+    // kl25: no readings kept yet (the chart): read once more
+    expect(lacksHeartRate({ ...workout([{ w: 60, r: 8, done: true, hr: { avg: 100, max: 120 } }]), hr: { avg: 1, max: 2 } })).toBe(true)
   })
 
   it('the fields survive a sync merge between two devices', () => {

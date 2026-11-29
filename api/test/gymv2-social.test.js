@@ -132,7 +132,7 @@ test('only members of the gym who gave the consent; nothing is public until then
   await h.join(h.cl2);
   r = await h.req('GET', '/api/social/me', { jar: h.cl2 });
   assert.equal(r.body.joined, true);
-  assert.deepEqual({ ...r.body.settings, defLog: r.body.settings.defLog.map(e => e.def) }, { vis: 'all', show: { workouts: true, volume: true, records: true, streak: true, body: false }, def: 'gym', defLog: ['gym'] });
+  assert.deepEqual({ ...r.body.settings, defLog: r.body.settings.defLog.map(e => e.def) }, { vis: 'all', show: { workouts: true, volume: true, records: true, streak: true, body: false, kcal: false }, def: 'gym', defLog: ['gym'] });
   const rec = h.social().users.CL2;
   assert.equal(rec.consent.v, 1);
   assert.ok(rec.consent.at > 0 && rec.log[0].ev === 'consent');

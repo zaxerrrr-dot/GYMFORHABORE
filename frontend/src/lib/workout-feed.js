@@ -4,6 +4,7 @@
 import { sessionVolume, setsDone, workoutDay, workoutDuration } from './history.js'
 import { isWarmupRow } from './workout-model.js'
 import { weekKey, weekStartOf, todayISO, isoOf } from './format.js'
+import { kcalOf } from './workout-effort.js'
 import { notesOf, notesText } from './workout-notes.js'
 
 const list = v => (Array.isArray(v) ? v : [])
@@ -61,7 +62,8 @@ export function ledOf(w) {
 export function cardFacts(w, S) {
   const entries = list(w?.entries)
   const hr = w?.hr && typeof w.hr === 'object' ? Math.round(Number(w.hr.avg) || 0) : 0
-  const kcal = Math.round(Number(w?.kcal ?? w?.calories) || 0)
+  const kc = kcalOf(w, S)
+  const kcal = kc ? kc.kcal : 0
   return {
     day: workoutDay(w),
     ms: workoutDuration(w),
@@ -71,6 +73,7 @@ export function cardFacts(w, S) {
     exercises: entries.length,
     hr: hr > 0 ? hr : null,
     kcal: kcal > 0 ? kcal : null,
+    kcalEst: !!kc?.est,
     prs: list(w?.prs).length,
     notes: notesOf(w).length,
     led: ledOf(w),

@@ -13,7 +13,8 @@
 //   - Habcore Gym's own records in the hub (what it wrote there itself) are never read back as new;
 //   - an imported weigh-in carries `src` and is never written back to the hub (no ping-pong:
 //     lib/health-connect.js healthRecords leaves it out).
-import { hrFromSamples, sanitizeHr } from './heart-rate.js'
+import { hrFromSamples, sanitizeHr, cleanSamples } from './heart-rate.js'
+import { packSeries } from './workout-effort.js'
 import { stampWorkout } from './sync-merge.js'
 import { isoOf } from './format.js'
 import { addWeighIn, readingsOf, timeOf, hashId } from './weigh-ins.js'
@@ -59,6 +60,13 @@ export function mergeHeartRate(S, wid, samples, src, now = Date.now()) {
       changed = true
     }
   }
+  // Habcore Gym (kl25): the readings themselves, every 5 s, for the heart-rate chart (lib/workout-effort.js).
+  const start = Number(w.start), end = Number(w.end)
+  const pack = start > 0 && end > start ? packSeries(cleanSamples(samples), start, end) : null
+  if (pack) {
+    const had = Array.isArray(w.hrs?.v) ? w.hrs.v.filter(v => v > 0).length : 0
+    if (pack.v.filter(v => v > 0).length > had) { w.hrs = pack; changed = true }
+  }
   if (changed) stampWorkout(w, now)
   return changed
 }
@@ -67,6 +75,8 @@ export function mergeHeartRate(S, wid, samples, src, now = Date.now()) {
 export function lacksHeartRate(w) {
   if (!w || typeof w !== 'object') return false
   if (!w.hr) return true
+  // kl25: a workout without its readings (the chart) is read once more, within the same window.
+  if (!w.hrs) return true
   return (w.entries || []).some(e => (e?.sets || []).some(s => s && (s.done === true || s.sides) && !sanitizeHr(s.hr)))
 }
 

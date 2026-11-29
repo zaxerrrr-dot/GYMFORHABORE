@@ -5172,3 +5172,21 @@ html:lang(pl) .com-main .ss.capitalize { text-transform: none; }
 .bd-banner{position:fixed;inset-inline:12px;bottom:calc(var(--sab) + 76px);z-index:56;display:flex;flex-direction:column;gap:6px;max-width:520px;margin-inline:auto}
 .bd-banner .bd-inv{margin:0;background:var(--surface-raised,var(--bg-el));box-shadow:0 6px 22px rgba(0,0,0,.30);border:1px solid var(--sep,rgba(0,0,0,.08))}
 .bd-code-in{font:600 22px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.2em;text-transform:uppercase;max-width:220px}
+
+/* ---------- heart-rate chart (kl25): components/HeartChart.jsx ---------- */
+.hc{margin:10px 0 12px;padding:10px 12px 8px;border-radius:14px;background:var(--surface-raised,var(--bg-el))}
+.hc-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.hc-title{display:inline-flex;align-items:center;gap:5px;font-weight:650}
+.hc-title svg{width:16px;height:16px;color:var(--red,#e5484d)}
+.hc-svg{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none}
+.hc-rest{fill:var(--label-2);opacity:.07}
+.hc-set{fill:var(--acc);opacity:.14}
+.hc-grid{stroke:var(--label-2);opacity:.25;stroke-width:.6}
+.hc-ax{fill:var(--label-2);font-size:9px}
+.hc-line{fill:none;stroke:var(--red,#e5484d);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.hc-cursor{stroke:var(--label);opacity:.5;stroke-width:.8}
+.hc-dot{fill:var(--red,#e5484d);stroke:var(--bg,#fff);stroke-width:1.5}
+.hc-bar{fill:var(--red,#e5484d);opacity:.55}
+.hc-max{stroke:var(--red,#e5484d);stroke-width:2}
+.hc-foot{margin-top:4px;min-height:1.3em}
+.hc-tip{color:var(--label)}

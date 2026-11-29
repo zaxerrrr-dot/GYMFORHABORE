@@ -28,8 +28,9 @@ export const WALL_PAGE = 20;
 export const ACTS_MAX = 100;
 export const AUTO_HIDE_REPORTS = 3;
 export const REPORT_REASONS = ['spam', 'offensive', 'harassment', 'personal', 'other'];
-export const SHOW_KEYS = ['workouts', 'volume', 'records', 'streak', 'body'];
-export const SHOW_DEFAULT = { workouts: true, volume: true, records: true, streak: true, body: false };
+export const SHOW_KEYS = ['workouts', 'volume', 'records', 'streak', 'body', 'kcal'];
+// kcal (kl25): off until the person switches it on - the consent text and the policy say calories are not shown.
+export const SHOW_DEFAULT = { workouts: true, volume: true, records: true, streak: true, body: false, kcal: false };
 
 export const SOCIAL_CONSENT = {
   v: 1,
@@ -148,11 +149,14 @@ function repsOf(w) {
   return n;
 }
 /** The numbers of a card, counted on the server so a card and the gym's totals agree. */
-export function factsOf(w, { volume = true, records = true } = {}) {
+export function factsOf(w, { volume = true, records = true, kcal = false } = {}) {
   const ms = num(w?.end) > num(w?.start) && num(w?.start) > 0 ? num(w.end) - num(w.start) : 0;
+  // kl25: calories only when the person chose to show them (measured, else the estimate saved at Finish).
+  const measured = Math.round(num(w?.kcal ?? w?.calories)), est = Math.round(num(w?.kcalEst));
+  const k = kcal ? (measured > 0 && measured < 5000 ? { kcal: measured } : est > 0 && est < 5000 ? { kcal: est, kcalEst: true } : {}) : {};
   return {
     ms, vol: volume ? volOf(w) : null, sets: workoutSets(w), reps: repsOf(w),
-    exercises: list(w?.entries).filter(isObj).length, prs: records ? list(w?.prs).length : 0,
+    exercises: list(w?.entries).filter(isObj).length, prs: records ? list(w?.prs).length : 0, ...k,
   };
 }
 

@@ -79,6 +79,7 @@ export function SocialCard({ c, names, body, onOpen, onProfile, onLike, onLikes 
     f.vol > 0 && [t('Volume'), fmtVol(f.vol, c.unit || 'kg')],
     [t('Sets / reps'), f.sets + ' / ' + fmtNum(f.reps)],
     [t('Exercises'), String(f.exercises)],
+    f.kcal > 0 && [t('Calories'), (f.kcalEst ? t('approx.') + ' ' : '') + f.kcal + ' kcal'],
   ].filter(Boolean)
   return <article className="card soc-card" data-testid="soc-card" data-key={c.key}>
     <button type="button" className="soc-who" onClick={() => onProfile(c.o)} aria-label={t('Profile: {0}', c.o.name)}>
@@ -435,6 +436,7 @@ function SettingsSheet({ me, close, onChange, onLeft, nav }) {
       {sw('records', t('Records'))}
       {sw('streak', t('Streak'))}
       {sw('body', t('Body weight'), t('From the Body module. Off unless you switch it on. BMI and body composition are never shown.'))}
+      {sw('kcal', t('Calories of a workout'), t('Measured by a watch, or estimated from heart rate or time and body weight. Off unless you switch it on.'))}
     </Section>
     <Section>
       <Row icon="bell" title={t('Notifications')} subtitle={t('New follower, like, comment, reply')} accessory="chevron" onClick={() => { close(); nav('/settings/reminders') }} />
