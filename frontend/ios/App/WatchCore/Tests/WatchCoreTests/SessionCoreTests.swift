@@ -115,6 +115,19 @@ final class SessionCoreTests: XCTestCase {
         XCTAssertTrue(s.workout?.entries[0].sets[0].done ?? false, "with the tick made before it heard")
     }
 
+    /// kl24 (Habcore Gym): an empty start on the watch gives way to a workout running on the phone,
+    /// instead of keeping the watch on its own empty workout until someone ends one of them.
+    func testAnEmptyStartOnTheWatchGivesWayToThePhonesWorkout() {
+        let ready = ReadySession(routineIds: ["r1"], name: "Push", entries: workout("x", sets: [row(60, 8)]).entries)
+        var s = SessionCore.start(SessionState(), ready, wid: "watch-1", at: 100, id: "s1").0
+        s = SessionCore.applySnapshot(s, snap(nil))
+        XCTAssertEqual(s.workout?.id, "watch-1", "no workout on the phone: the watch keeps its own")
+        s = SessionCore.applySnapshot(s, snap(workout("phone-1", sets: [row(60, 8, done: true, at: 50), row(60, 8)])))
+        XCTAssertEqual(s.workout?.id, "phone-1", "nothing logged here: the phone's workout is the one")
+        XCTAssertNil(s.startedHere)
+        XCTAssertNil(s.startId)
+    }
+
     /// #799: a run planned on the phone is a run in Apple Health, also when the watch starts it.
     func testTheWorkoutTypeComesWithTheSessionAndAnOlderPhoneSendsNone() throws {
         var ready = ReadySession(routineIds: ["r1"], name: "Run", entries: [])

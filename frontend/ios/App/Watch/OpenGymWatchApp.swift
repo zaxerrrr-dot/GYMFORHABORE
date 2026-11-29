@@ -113,7 +113,8 @@ struct RootView: View {
         // Any touch: the rest-over alarm was noticed (it would tap once more otherwise).
         .simultaneousGesture(TapGesture().onEnded { store.ackRestOver() })
         // Back in front: a rest that ended while the app was away gives the set page back (#1101).
-        .onChange(of: scenePhase) { phase in if phase == .active { store.restRanOutIfDue() } }
+        // Back in front: also the phone's running workout, asked for (kl24, SessionStore.askPhone).
+        .onChange(of: scenePhase) { phase in if phase == .active { store.restRanOutIfDue(); store.askPhone() } }
         // The complication's Start: today's workout, when none runs yet.
         .onOpenURL { url in
             if url.host == "start", store.workout == nil, let today = store.ready?.today { store.start(today, fromLink: true) }

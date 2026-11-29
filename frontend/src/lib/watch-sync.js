@@ -742,6 +742,14 @@ function applyEach (events, getState, now = Date.now()) {
     // after two days (or for a workout this phone met and let go of) it is meaningless.
     // While its start is here and waiting (below: another workout runs on the phone), it waits
     // with it however old it is, a heart rate without a time of its own too.
+    // A workout started on the watch and let go of there before the phone ran it (an empty start
+    // that gave way to the phone's running workout, kl24 SessionCore.applySnapshot): marked discarded
+    // at once, so its start, waiting in the queue, never starts a second workout here later.
+    if (ev.type === 'discard' && wid && wid.startsWith('watch-') && !ours && !saved) {
+      if (!discardedFor(now).includes(wid)) markDiscarded(wid, now)
+      applied.push(ev.id); done.push(ev.id)
+      continue
+    }
     if (ev.type !== 'start' && wid && wid.startsWith('watch-') && !ours && !saved && WORKOUT_EVENTS.includes(ev.type) &&
         !seen.includes(wid) && !discardedFor(now).includes(wid) && (startWaits.has(wid) || (num(ev.at) && now - num(ev.at) < DEFER_MAX_MS))) { waited.add(wid); continue }
     // A copy of a start for a workout this phone already had (saved, discarded, or running) is
@@ -1177,6 +1185,11 @@ async function runLink (p, { useStore, useUI }, { health = true, clips: withClip
   // The phone's own link can also reach a Garmin (status `garmin`, docs/GARMIN.md): that watch gets
   // the cut-down snapshot (lib/garmin-snapshot.js) alongside, made here so Java and Swift don't.
   let linked = false, garmin = false
+  // The iPhone's own link (kl24): a paired watch is enough to send the snapshot, also while the
+  // phone does not see the watch app (yet): it is kept on the phone for a watch app that asks, and
+  // it is the context the watch app reads when it opens (WatchBridgePlugin.sendSnapshot).
+  let iosLink = false
+  if (withGarmin) { try { iosLink = (await nativePlatform()) === 'ios' } catch { iosLink = false } }
   // A Garmin's `acked` list is short (GARMIN_ACKED_MAX, its messages are small), and a workout
   // logged with the phone away comes back as dozens of events within a second or two. The ids
   // applied since the last snapshot wait here and are named oldest first, a list per snapshot,
@@ -1191,7 +1204,7 @@ async function runLink (p, { useStore, useUI }, { health = true, clips: withClip
   }
   const checkLink = async () => {
     const was = linked
-    try { const st = await p.WatchBridge.status(); linked = !!(st && st.paired && st.installed); garmin = withGarmin && linked && !!st.garmin } catch { linked = false; garmin = false }
+    try { const st = await p.WatchBridge.status(); linked = !!(st && st.paired && (st.installed || iosLink)); garmin = withGarmin && linked && !!st.garmin } catch { linked = false; garmin = false }
     if (withGarmin) writeGarminLink(garmin)
     // A watch that is new here (the app just installed on it, or reinstalled): it has nothing yet,
     // so the snapshot goes again even when it is the same as the last one sent.

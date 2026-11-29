@@ -151,12 +151,20 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
         WatchBridgePlugin.keepActivity(of: json)
+        // Kept on disk whatever happens below (kl24): a watch app that opens asks for it
+        // (WatchLink, "want": "snapshot"), and the answer needs no page and no WatchConnectivity
+        // state that may be stale here (a watch app installed or opened since).
+        let at = WatchBridgePlugin.stampSnapshot()
+        WatchLink.shared.keepSnapshot(json, at: at)
         // The Garmin's cut-down snapshot (lib/garmin-snapshot.js), when the page made one.
         var garminSent = false
         if let g = call.getString("garmin") { garminSent = GarminLink.onMain { GarminLink.shared.send(g) } }
         guard WCSession.isSupported() else { call.resolve(["sent": garminSent]); return }
         let s = WCSession.default
-        guard s.activationState == .activated, s.isPaired, s.isWatchAppInstalled else {
+        // Not `isWatchAppInstalled` (kl24): it can lag behind a watch app installed or reinstalled
+        // from Xcode, and the context is what that watch app reads when it opens. Without the app
+        // on the watch the update just fails, and nothing else happens.
+        guard s.activationState == .activated, s.isPaired else {
             call.resolve(["sent": garminSent])
             return
         }
@@ -164,14 +172,14 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin {
         // sends the same snapshot again on purpose when the watch app was (re)installed. The watch
         // reads "snapshot", and skips a stamp older than the newest it applied (SnapshotOrder), so
         // the stamp goes up with every snapshot whatever the clock does (nextStamp).
-        let payload: [String: Any] = ["snapshot": json, "at": WatchBridgePlugin.stampSnapshot()]
+        let payload: [String: Any] = ["snapshot": json, "at": at]
         do {
             try s.updateApplicationContext(payload)
         } catch {
             call.resolve(["sent": garminSent, "error": error.localizedDescription])
             return
         }
-        if s.isReachable {
+        if s.isReachable, s.isWatchAppInstalled {
             s.sendMessage(payload, replyHandler: nil, errorHandler: nil)
         }
         call.resolve(["sent": true])
@@ -419,6 +427,13 @@ final class WatchLink: NSObject, WCSessionDelegate {
             replyHandler(["got": got])
             return
         }
+        // The watch app opened (or came back in reach) and asks for the phone's newest snapshot
+        // (kl24): the running workout reaches it even when the application context did not (a
+        // watch asleep when the workout started, a context the system had not handed over yet).
+        if (message["want"] as? String) == "snapshot" {
+            replyHandler(lastSnapshot() ?? [:])
+            return
+        }
         guard message["idleCheck"] != nil else { replyHandler([:]); return }
         let d = UserDefaults.standard
         var answer: [String: Any] = [:]
@@ -490,6 +505,31 @@ final class WatchLink: NSObject, WCSessionDelegate {
     public func sessionDidDeactivate(_ session: WCSession) {
         // A different watch was paired: start a session with that one.
         WCSession.default.activate()
+    }
+
+    /* ---------- the newest snapshot, for a watch that asks (kl24) ---------- */
+
+    private var snapshotURL: URL {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.appendingPathComponent("watch-snapshot.json")
+    }
+
+    func keepSnapshot(_ json: String, at: Double) {
+        queue.async {
+            guard let data = SafeJSON.data(["snapshot": json, "at": at]) else { return }
+            try? data.write(to: self.snapshotURL, options: .atomic)
+        }
+    }
+
+    /// { snapshot, at } as sendSnapshot last had it, or nil.
+    func lastSnapshot() -> [String: Any]? {
+        queue.sync {
+            guard let data = try? Data(contentsOf: snapshotURL),
+                  let o = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+                  o["snapshot"] is String else { return nil }
+            return o
+        }
     }
 
     /* ---------- the queue file ---------- */

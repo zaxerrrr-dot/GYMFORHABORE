@@ -621,6 +621,14 @@ final class SessionStore: NSObject, ObservableObject, WCSessionDelegate, UNUserN
             } else if next.workout != nil && next.workout?.id != before.workout?.id {
                 // A workout this watch picks up (the app opened mid-workout, or the phone started one).
                 // The rest of the one before (the phone went straight to the next) is that one's (rule 2).
+                // An empty one started here gave way to the phone's (SessionCore.applySnapshot, kl24):
+                // its Apple Health session ends unsaved, and the phone hears it was discarded, so the
+                // start still on its way there never becomes a second workout.
+                if let old = before.workout?.id, old == before.startedHere, !self.isDemo {
+                    self.health.end(save: false)
+                    self.send(event: ["id": UUID().uuidString, "type": "discard", "wid": old, "at": SessionStore.nowMs()])
+                    self.log("an empty workout started here gave way to the phone's")
+                }
                 if before.workout != nil {
                     self.stopHold()
                     self.skipRest()
@@ -1536,8 +1544,28 @@ final class SessionStore: NSObject, ObservableObject, WCSessionDelegate, UNUserN
         }
     }
 
+    /// The app opened, came back to the front, or the phone came in reach (Habcore Gym, kl24): the
+    /// phone's newest snapshot is taken from the application context and asked for as well, so a
+    /// workout running on the phone shows here instead of the start screen. Before, only the context
+    /// at activation and what the phone sent at a change came in: a watch that was asleep when the
+    /// workout started, or had not been handed the context yet, showed only the list to start one.
+    /// A phone app from before kl24 answers with nothing; a phone not in reach is not asked.
+    func askPhone() {
+        guard !isDemo, WCSession.isSupported() else { return }
+        let session = WCSession.default
+        guard session.activationState == .activated else { return }
+        receive(session.receivedApplicationContext)
+        guard session.isReachable else { return }
+        session.sendMessage(["want": "snapshot"], replyHandler: { [weak self] reply in
+            self?.receive(reply)
+        }, errorHandler: { [weak self] _ in
+            self?.log("the phone did not answer for its workout")
+        })
+    }
+
     func sessionReachabilityDidChange(_ session: WCSession) {
         updateLink()
+        if session.isReachable { DispatchQueue.main.async { self.askPhone() } }
         // Back in reach: what it may have missed goes now, quickly, as a message.
         if session.isReachable { DispatchQueue.main.async { self.flush(reconnect: true) } }
     }
@@ -1599,8 +1627,9 @@ final class SessionStore: NSObject, ObservableObject, WCSessionDelegate, UNUserN
     /* ---------- WCSessionDelegate ---------- */
 
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
-        // The phone's latest snapshot: also what a watch app opened mid-workout picks the session up from.
-        receive(session.receivedApplicationContext)
+        // The phone's latest snapshot: also what a watch app opened mid-workout picks the session up
+        // from; then asked for directly as well (askPhone).
+        askPhone()
         DispatchQueue.main.async { self.flushOutbox() }
         sendStatus()
         updateLink()

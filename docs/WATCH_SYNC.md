@@ -79,7 +79,7 @@ out (Clocks, below); the phone takes it off `at`, `restEnd` and `endsAt` before 
 | Situation | What happens |
 | --- | --- |
 | An event of a watch-started workout arrives before its `start` | waits in the queue (48 h without a start anywhere; as long as it takes while its start is in the queue too) |
-| `start` while another workout runs on the phone | waits, its sets with it, until that one ends, however long; then starts with the watch's own times |
+| `start` while another workout runs on the phone | waits, its sets with it, until that one ends, however long; then starts with the watch's own times. With nothing logged on the watch yet (kl24, Habcore Gym), the watch takes the phone's workout instead and sends `discard` for its own; the phone marks it discarded at once, so the start that waits never begins a second workout |
 | `start` for a workout the phone already had (saved, discarded, running) | starts nothing |
 | `setDone` for a workout already saved | written into the saved workout (stamped, so the server sync keeps it), the exercise recreated if the phone saved it without one |
 | `setDone` for a row or an exercise the running workout does not have (taken out on the phone meanwhile, or the watch started a routine the phone has changed or deleted since) | the workout gets the row with the set in it (`ensureWatchSet`); only an exercise this phone does not know is let go of |
@@ -266,3 +266,12 @@ checks that every set logged anywhere is saved exactly once, that phone and watc
 sets, and (protocol 2) the same rest to within a second (`RUN_SEED=<n>` replays one,
 `WATCH_SIM_RUNS=<n>` runs more, `SEED_FROM=<k>` starts at seed k, `WATCH_SIM_DUMP=1` prints the
 saved workouts). When a watch app changes, the port changes with it.
+
+## The watch asks for the phone's workout (kl24, Habcore Gym)
+
+The phone keeps the newest snapshot the page handed over on disk (WatchBridgePlugin `keepSnapshot`,
+also when it does not see the watch app), and sends it as the application context to any paired
+watch. The watch app, when it launches, comes back to the front, or the phone comes back in reach,
+applies the application context and sends `{ want: "snapshot" }` with a reply handler; the phone
+answers from disk (no page needed; iOS wakes the app for it) with `{ snapshot, at }`, which goes
+through `receive()` and SnapshotOrder like any other. An older phone app answers with nothing.

@@ -146,9 +146,20 @@ enum SessionCore {
         let same = next.id != nil && next.id == s.workout?.id
         if next.id != nil && next.id == s.startedHere { s.startedHere = nil; s.startId = nil }
         if !same && unconfirmed {
-            // The phone runs a different workout than the one started here and not yet confirmed:
-            // the watch keeps its own; the phone keeps its own (frontend: a start while another runs).
-            return s
+            // The phone runs a different workout than the one started here and not yet confirmed.
+            // Nothing logged here yet (Habcore Gym, kl24): the phone's wins, and the one started
+            // here is let go of (SessionStore tells the phone it was discarded, so its start, still
+            // on its way, never starts a second workout there). Before, the watch kept an empty
+            // start of its own and ignored the workout running on the phone until someone ended
+            // it, which looked like the phone's workout never reaching the watch.
+            // With sets logged here, the watch keeps its own; the phone keeps its own (frontend: a
+            // start while another runs), so nothing done at the wrist is lost.
+            if !loggedHere(s) {
+                s.startedHere = nil
+                s.startId = nil
+            } else {
+                return s
+            }
         }
         if !same {
             // Another workout (or the first one this watch sees): its own position, no old ticks.
@@ -198,6 +209,12 @@ enum SessionCore {
         s.entryIndex = min(max(0, s.entryIndex), next.entries.count)   // the last page is Finish
         s.workout = next
         return s
+    }
+
+    /// Whether anything was logged in the watch's workout: a set done, a side of one, a tick on its way.
+    static func loggedHere(_ s: SessionState) -> Bool {
+        if !s.pending.isEmpty { return true }
+        return (s.workout?.entries ?? []).contains { e in e.sets.contains { $0.done || $0.sides?.L.done == true || $0.sides?.R.done == true } }
     }
 
     /// One side of a per-side set done, the row's own numbers following both sides (as the phone's

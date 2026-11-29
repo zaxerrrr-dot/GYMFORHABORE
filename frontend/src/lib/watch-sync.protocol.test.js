@@ -272,7 +272,11 @@ describe('the Apple Watch never applies an older snapshot over a newer one', () 
     const bridge = readFileSync(resolve('ios/App/App/WatchBridgePlugin.swift'), 'utf8')
     // stamped in sending order whatever the phone's clock does (a clock that went back an hour
     // used to leave the watch deaf until it had caught up)
-    expect(bridge).toMatch(/"snapshot": json, "at": WatchBridgePlugin\.stampSnapshot\(\)/)
+    expect(bridge).toMatch(/let at = WatchBridgePlugin\.stampSnapshot\(\)/)
+    expect(bridge).toMatch(/\["snapshot": json, "at": at\]/)
+    // kl24: the watch asks for the newest one when it opens; the answer goes through receive() too
+    expect(store).toMatch(/sendMessage\(\["want": "snapshot"\], replyHandler: \{ \[weak self\] reply in\s+self\?\.receive\(reply\)/)
+    expect(bridge).toMatch(/\(message\["want"\] as\? String\) == "snapshot"/)
     expect(bridge).toMatch(/return max\(now, last \+ 0\.001\)/)
   })
 })
@@ -314,5 +318,23 @@ describe('a rest paused on the phone, on the Apple Watch', () => {
     }
     const store = readFileSync(resolve('ios/App/Watch/SessionStore.swift'), 'utf8')
     expect(store).toMatch(/if let end = restEndsAt, end > Date\(\), restPausedAt == nil \{\s*return WidgetState\(mode: "rest"/)
+  })
+})
+
+describe('kl24: an empty start on the watch gives way to the phone\'s running workout', () => {
+  it('the watch\'s discard marks it, so its start never begins a second workout after the phone\'s ends', () => {
+    const P = phone({ active: { id: 'w-phone', start: NOW - 600e3, entries: fresh() } })
+    const start = { id: 'watch-9:1', seq: 1, type: 'start', wid: 'watch-9', routineIds: ['r1'], at: NOW - 60e3 }
+    const discard = { id: 'dc-1', type: 'discard', wid: 'watch-9', at: NOW - 30e3 }
+    // The start waits behind the phone's workout; the discard is taken at once.
+    let done = applyEvents([start, discard], P.get, NOW)
+    expect(done).toEqual(['dc-1'])
+    expect(P.S.active.id).toBe('w-phone')
+    // The phone's workout ends; the start that waited is meaningless now, nothing new starts.
+    P.finish()
+    done = applyEvents([start], P.get, NOW + 1000)
+    expect(done).toEqual(['watch-9:1'])
+    expect(P.S.active).toBeNull()
+    expect(P.app.start).not.toHaveBeenCalled()
   })
 })

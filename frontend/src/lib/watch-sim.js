@@ -111,7 +111,13 @@ export const SessionCore = {
     }
     const same = next.id != null && next.id === wid
     if (next.id != null && next.id === s.startedHere) { s.startedHere = null; s.startId = null }
-    if (!same && unconfirmed) return s
+    if (!same && unconfirmed) {
+      // kl24: an empty start of the watch's own gives way to the phone's workout (the watch then
+      // sends a discard for it); one with sets logged stays, as before.
+      const logged = Object.keys(s.pending).length > 0 || (s.workout?.entries || []).some(e => e.sets.some(r => r.done))
+      if (logged) return s
+      s.startedHere = null; s.startId = null
+    }
     if (!same) { s.pending = {}; s.edits = []; s.entryIndex = next.cur }
     // Protocol 2: the sets the watch added or took out first (their ticks may be on them), in the
     // watch's order; then its ticks, by the set's id.
@@ -487,6 +493,10 @@ export function makeWorld ({ routines = {}, vi, rand = Math.random, pageInBackgr
         const before = watch.state
         watch.setState(SessionCore.applySnapshot(before, snap, { v2 }))
         const next = watch.state
+        // kl24 (SessionStore.apply): the empty start that gave way is told to the phone as discarded.
+        if (before.workout && before.workout.id === before.startedHere && next.workout && next.workout.id !== before.workout.id) {
+          watch.send({ id: uid('dc-'), type: 'discard', wid: before.workout.id, at: watch.now() })
+        }
         if (before.workout && !next.workout) { watch.setRest(null); watch.disk.restAt = 0 }
         // Another workout than the one this watch ran: its rest was that workout's (protocol 2).
         if (next.workout && next.workout.id !== before.workout?.id) { watch.disk.restAt = 0; if (v2 && before.workout) watch.setRest(null) }
