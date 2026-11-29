@@ -1,4 +1,39 @@
-# Habcore Gym – nowe wydanie zbiorcze (kl15–kl24), 28–29.11.2026
+# Habcore Gym – wydanie zbiorcze kl23–kl25 (po habcore-19), 29.11.2026
+
+Najnowsze wydanie `habcore-NN` w GYMFORHABORE → Releases (pliki: `HabcoreGym-xcode.zip`, `HabcoreGym-debug.apk`).
+Zawiera wszystko z habcore-19 (kl15–kl22, opis niżej) i doszło:
+
+- **Trening z kumplem:** Trenuj → „Wybierz inny trening” → „Trenuj z kumplem”; zaproszenie ze Społeczności albo kodem / QR;
+  kumpel: karta zaproszenia albo „Dołącz do kumpla”. Te same ćwiczenia na żywo, każdy ze swoimi ciężarami, podgląd serii
+  partnera, zamiana / usunięcie ćwiczenia tylko u siebie, „Trening z: …” w historii.
+- **Apple Watch ↔ iPhone:** trening zaczęty na zegarku przy aplikacji w tle → powiadomienie „Trening na Apple Watch”;
+  otwarcie zegarka zawsze pokazuje trening trwający na telefonie; Ustawienia → Apple Watch mówi, czemu zegarek się nie otworzył.
+- **Kalorie z zegarka** trafiają do treningu na telefonie (bez zegarka: szacunek „ok. N kcal”); kalorie w podsumowaniu,
+  w historii, u trenera i na karcie w Społeczności (przełącznik „Kalorie treningu”).
+- **Wykres tętna** w podsumowaniu, historii i u trenera: linia z odczytów co 5 s (z Apple Zdrowie, po treningu z zegarkiem),
+  serie jako pasy, strefy (gdy w „Ciele” jest data urodzenia), dotknięcie pokazuje wartość; starsze treningi – słupki per seria.
+- **Notatka trenera** wpisana w czasie prowadzenia treningu jest podpisana „Maciej · Trener” (nie imieniem klienta);
+  daty notatek po polsku („29 lis, 19:17”).
+- Polityka prywatności i Regulamin: pkt 6b „Trening z kumplem”, tętno i kalorie (bez nowej akceptacji).
+
+**Budowa w Xcode – jak zawsze:** nowy folder z `HabcoreGym-xcode.zip` → `ustaw-identyfikator.command` z **tym samym
+identyfikatorem co ostatnio** → ten sam Personal Team dla App i OpenGymWatch → Product → Clean Build Folder → Run na iPhonie
+(instalacja na starą wersję, nie usuwaj aplikacji). Zegarek **z tej samej budowy**: na iPhonie aplikacja Watch → Habcore Gym →
+Zainstaluj / Aktualizuj. Przy pierwszym uruchomieniu zgódź się na powiadomienia i na Zdrowie (tętno, aktywna energia).
+
+**Co przetestować (10 min):**
+1. Zegarek → telefon: aplikacja na iPhonie w tle, na zegarku Start → powiadomienie „Trening na Apple Watch” → dotknij → trening na telefonie.
+2. Telefon → zegarek: Start na iPhonie → zegarek otwiera ten trening; zamknij aplikację na zegarku i otwórz ponownie → ten sam trening.
+3. Seria na zegarku widać na telefonie i odwrotnie; „Zakończ” na jednym kończy na drugim.
+4. Po treningu z zegarkiem: w podsumowaniu kalorie bez „ok.” (z zegarka) i – po chwili, gdy telefon odczyta Zdrowie – wykres tętna z linią.
+5. Trening z kumplem na dwóch telefonach: zaproszenie, dołączenie, nowe ćwiczenie dociera do kumpla, zakończenie u obu.
+6. Notatka trenera: trener prowadzi trening na żywo i dodaje notatkę do treningu → u klienta „Maciej · Trener”, bez „Edytuj”.
+
+**Android:** `HabcoreGym-debug.apk` z tego wydania (przy „konflikcie podpisu” odinstaluj starą wersję – dane wrócą z serwera).
+
+---
+
+# Habcore Gym – wydanie zbiorcze habcore-19 (kl15–kl22), 28.11.2026
 
 Najnowsze wydanie `habcore-NN` w GYMFORHABORE → Releases. Zawiera wszystko z poprzedniego wydania
 (niżej, kl10–kl14 + liczenie powtórzeń) i doszło:
