@@ -1,4 +1,4 @@
-# Habcore Gym – nowe wydanie zbiorcze (kl15–kl22), 28.11.2026
+# Habcore Gym – nowe wydanie zbiorcze (kl15–kl23), 28–29.11.2026
 
 Najnowsze wydanie `habcore-NN` w GYMFORHABORE → Releases. Zawiera wszystko z poprzedniego wydania
 (niżej, kl10–kl14 + liczenie powtórzeń) i doszło:
@@ -16,6 +16,9 @@ Najnowsze wydanie `habcore-NN` w GYMFORHABORE → Releases. Zawiera wszystko z p
   trenowanie gałęzi jako drabinki.
 - **Ciało:** cel (redukcja / masa / utrzymanie) i kolor różnicy wagi według celu, poprawiona historia
   i przełącznik wykresów.
+- **Trening z kumplem** (kl23): wspólne ćwiczenia na żywo, każdy ze swoimi ciężarami; zaproszenie ze
+  Społeczności albo kodem / QR; na iPhonie zaproszenie widać jako kartę w aplikacji (bez powiadomień push).
+  Do przetestowania na dwóch telefonach: Trenuj → „Trenuj z kumplem”, drugi telefon „Dołącz”.
 - Integracje zawsze włączone, przypomnienia z instrukcją dodania do ekranu głównego, brak „przełożono”
   przy zwykłym wyborze treningu, „Plany”, „Style”, „Samopoczucie”; bez asystenta AI.
 
