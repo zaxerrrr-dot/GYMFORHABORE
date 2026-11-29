@@ -12,7 +12,7 @@ import { bindUI } from './components/ui.jsx'
 import { setWeightDecimals } from './lib/format.js'
 import { accentValue, applyAccent } from './lib/accent.js'
 import { seasonAccent } from './lib/seasonal.js'
-import { setLang, useLang, baseLang, t } from './lib/i18n.js'
+import { setLang, useLang, baseLang, t, tn } from './lib/i18n.js'
 import { effectiveLang } from './lib/default-lang.js'
 import { setPlayOnSilent, setVibrate, setAlarmBuzzer, setNativeBuzzer } from './lib/sound.js'
 import { setKnownBands } from './lib/bands.js'
@@ -43,6 +43,8 @@ import { startWidgetActions } from './lib/widget-logger.js'
 import { startWidgetLinks } from './lib/widget-links.js'
 import { startVoice, todayRoutineIds } from './lib/voice.js'
 import { startLiveActivitySync, requestLiveFinish } from './lib/live-activity.js'
+import { startAppNotices, iosApp, noticesAsked, noticePermission } from './lib/app-notices.js'
+import { askNoticesOnce } from './components/AppNotices.jsx'
 import CircuitPlayer from './components/CircuitPlayer.jsx'
 import { useCircuit, wireCircuit, restoreCircuit } from './store/useCircuit.js'
 import { useWakeLock, wantsWakeLock } from './lib/wakelock.js'
@@ -430,6 +432,15 @@ function Shell() {
   // A friend's routine link (components/RoutineShare.jsx): the same wait for the setup.
   useRoutineLinks(setupDone)
   useTourOffer(setupDone, loadTour)
+  // Habcore Gym (kl26): once, a phone updated from a build without the activity notifications
+  // that iOS never asked about them (a new install asks in the first-start steps).
+  const signedIn = !!user
+  useEffect(() => {
+    if (!setupDone || inWorkout || !signedIn || !iosApp() || noticesAsked()) return
+    let gone = false
+    const tm = setTimeout(() => noticePermission().then(p => { if (!gone && p === 'prompt' && !noticesAsked()) askNoticesOnce() }), 4000)
+    return () => { gone = true; clearTimeout(tm) }
+  }, [setupDone, inWorkout, signedIn])
   // The boot screen in index.html covers the start; it goes once there is something to show.
   useEffect(() => { if (ready || authed) hideBoot() }, [ready, authed])
   if (!ready && !authed) return (
@@ -659,6 +670,8 @@ export default function App() {
     // Sets logged from the widget while the app was away (lib/widget-logger.js).
     startWidgetActions({ useStore }).then(keep).catch(() => {})
     startLiveActivitySync({ useStore, useUI, useCircuit }).then(keep).catch(() => {})
+    // Habcore Gym (kl26): what other people did, without Web Push (lib/app-notices.js).
+    startAppNotices({ useStore, useUI, tn }).then(keep).catch(() => {})
     return () => { gone.v = true; stops.forEach(fn => fn()) }
   }, [])
   // Phone app: a tap on a widget opens the screen it is about (lib/widget-links.js).

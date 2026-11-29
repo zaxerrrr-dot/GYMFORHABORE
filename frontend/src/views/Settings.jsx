@@ -52,6 +52,8 @@ import { api, webauthnOK, passkeyRegister, passkeyError, IS_ANDROID } from '../l
 import { pushSupported, enablePush, disablePush, sendTestPush, syncPushSubscription } from '../lib/push.js'
 import { wakeLockSupported } from '../lib/wakelock.js'
 import { t, tn, LANGS, INSTR_LANGS, EXERCISE_NAME_LANGS, baseLang, dateLocale } from '../lib/i18n.js'
+import { AppNoticeRows } from '../components/AppNotices.jsx'
+import { iosApp } from '../lib/app-notices.js'
 import { nameIn, said } from '../lib/a11y-name.js'
 import { effectiveLang } from '../lib/default-lang.js'
 import { DEMO, REPO } from '../lib/demo.js'
@@ -1666,8 +1668,18 @@ function effortHelpSheet() {
 }
 
 function NotificationsCard({ S, update, toast }) {
-  if (MOBILE) return <MobileReminderCard S={S} update={update} toast={toast} />
+  if (MOBILE) return <>
+    <MobileReminderCard S={S} update={update} toast={toast} />
+    <MobileNoticeRows toast={toast} />
+  </>
   return <PushCard S={S} update={update} toast={toast} />
+}
+// Habcore Gym (kl26, components/AppNotices.jsx): the iPhone app's notifications of what other people
+// did (likes, comments, trainer's notes, buddy invitations), for a signed-in phone.
+function MobileNoticeRows({ toast }) {
+  const paired = useStore(s => !!s.user)
+  if (!paired || !iosApp()) return null
+  return <AppNoticeRows toast={toast} />
 }
 
 // Mobile build: the reminder is a native local notification scheduled on planned weekdays —

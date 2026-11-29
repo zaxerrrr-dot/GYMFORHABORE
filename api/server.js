@@ -12,6 +12,8 @@ import {
   generateAuthenticationOptions, verifyAuthenticationResponse
 } from '@simplewebauthn/server';
 import webpush from 'web-push';
+import { createNotices } from './app-notices.js';
+import { createApns } from './apns.js';
 import * as coachConfig from './coach/config.js';
 import * as coachJobs from './coach/jobs.js';
 import { coachRoutes } from './coach/routes.js';
@@ -416,6 +418,20 @@ async function sendPush(userId, payload, deviceId) {
   // memory, so only the copy on disk lags: the next saveDb() that succeeds, from any route,
   // writes it out, and a restart re-reads the old file and prunes it again on the next send.
   if (dirty) { try { saveDb(); } catch (e) { console.error('push: could not save db.json', e.message); } }
+}
+
+// Habcore Gym (local patch 0028, kl26): what other people did (a like, a comment, a trainer's note,
+// a buddy invitation, a trainer's change) is a push AND a notice the phone app reads
+// (api/app-notices.js), because the iPhone app's WebView has no Web Push; with APNS=on it also goes
+// over Apple's APNs to the phones that registered (api/apns.js). Rest timers, reminders and nudges
+// stay sendPush only: the phone plans those itself.
+const NOTICES = createNotices({ file: path.join(DATA, 'app-notices.json') });
+const APNS = createApns({ env: process.env, dataDir: DATA, file: path.join(DATA, 'apns-tokens.json') });
+function notifyUser(userId, payload) {
+  let n = null;
+  try { n = NOTICES.add(userId, payload); } catch (e) { console.error('app notices', e.message); }
+  if (n && APNS.ready) APNS.send(userId, n, n.unread).catch(e => console.error('apns', e.message));
+  return sendPush(userId, payload);
 }
 
 // Rest-timer alerts: client schedules on start/extend, cancels on skip or on-screen completion —
@@ -1684,6 +1700,7 @@ function removeAccount(u) {
   try { gym?.live?.drop(u.id); } catch (e) { console.error('gymv2 live: could not remove', u.id, e.message); }
   // What they shared with the server stops being shared; copies others took stay theirs.
   try { library.removeUser(u.id); } catch (e) { console.error('library: could not withdraw items of', u.id, e.message); }
+  try { NOTICES.drop(u.id); APNS.drop(u.id); } catch (e) { console.error('app notices: could not remove', u.id, e.message); }
   saveDb();
 }
 
@@ -2504,7 +2521,7 @@ const gym = GYM_V2 ? gymV2({
   limitAddress: req => limitAddress(req), readStateCached: uid => readStateCached(uid), readState,
   merge: GYM_MERGE, writeStateAs: (uid, fn, opts) => writeStateAs(uid, fn, opts), live: GYM_LIVE,
   legal: LEGAL_ON ? { accepted: legalAccepted, record: legalRecord, required: LEGAL_REQUIRED } : null,
-  sendPush: (uid, p) => sendPush(uid, p), langOf: uid => readStateCached(uid)?.lang || 'en',
+  sendPush: (uid, p) => notifyUser(uid, p), langOf: uid => readStateCached(uid)?.lang || 'en',
   social: SOCIAL, buddy: BUDDY, avatarFile: (uid, hash) => MEDIA.file(uid, hash), sendFile: (res, f, hash) => sendMediaFile(res, f, hash)
 }) : null;
 // The app names the account it believes it is syncing (X-OpenGym-As). When the session now
@@ -2517,7 +2534,7 @@ function accountMismatch(req, res, user) {
   return true;
 }
 const NUTRITION = nutritionSourceFrom(process.env);
-const trainerNotify = createNotify({ log: shareLog, sendPush: (uid, p) => sendPush(uid, p), langOf: uid => readStateCached(uid)?.lang || 'en' });
+const trainerNotify = createNotify({ log: shareLog, sendPush: (uid, p) => notifyUser(uid, p), langOf: uid => readStateCached(uid)?.lang || 'en' });
 const trainerRolesOf = uid => {
   const r = org.rolesOf(uid);
   return { trainer: r.freeTrainer || r.staff.some(x => x.role === 'trainer' && org.activeGym(x.gymId)), lead: r.staff.some(x => x.role === 'lead' && org.activeGym(x.gymId)) };
@@ -3534,6 +3551,58 @@ const routes = {
     db.subs = db.subs.filter(s => !(s.userId === user.id && s.endpoint === body.endpoint));
     saveDb();
     json(res, 200, { ok: true });
+  },
+
+  // Habcore Gym (kl26): the phone app's notices (api/app-notices.js). A trainer leading a client
+  // reads their own, never the client's. `after`: the last id the phone already has.
+  'GET /api/notices': async (req, res) => {
+    const sess = sessionOf(req);
+    const user = sess?.actor || sess?.user;
+    if (!user) return json(res, 401, { error: 'not signed in' });
+    const after = Number(new URL(req.url, 'http://x').searchParams.get('after')) || 0;
+    json(res, 200, { ...NOTICES.list(user.id, after), apns: APNS.ready });
+  },
+  'POST /api/notices/read': async (req, res) => {
+    const sess = sessionOf(req);
+    const user = sess?.actor || sess?.user;
+    if (!user) return json(res, 401, { error: 'not signed in' });
+    const body = await readBody(req);
+    const upTo = Number.isInteger(body?.upTo) && body.upTo >= 0 ? body.upTo : null;
+    json(res, 200, { unread: NOTICES.read(user.id, upTo) });
+  },
+  // A test notice for Settings → Notifications on the phone: it goes the same way as a real one
+  // (the list, the background check, APNs when it is on), so the person sees how long it takes.
+  'POST /api/notices/test': async (req, res) => {
+    const user = readSession(req);
+    if (!user) return json(res, 401, { error: 'not signed in' });
+    if (pushThrottled(res, PUSH_TESTS, user)) return;
+    const pl = String(readStateCached(user.id)?.lang || '').startsWith('pl');
+    const p = pl ? { title: 'Habcore Gym', body: 'Powiadomienie testowe dotarło.', tag: 'notice-test', url: '#/settings' }
+      : { title: 'Habcore Gym', body: 'The test notification arrived.', tag: 'notice-test', url: '#/settings' };
+    NOTICES.add(user.id, { ...p, body: p.body + ' ' + new Date().toISOString().slice(11, 19) + ' UTC' });
+    const n = NOTICES.list(user.id, 0);
+    const last = n.items[n.items.length - 1];
+    if (APNS.ready && last) APNS.send(user.id, last, n.unread).catch(() => {});
+    json(res, 200, { ok: true, id: last?.id || 0 });
+  },
+  // APNs (kl26, off unless APNS=on with a key): the app's device token, from a build with the
+  // Push Notifications capability (paid Apple Developer account only).
+  'POST /api/apns/register': async (req, res) => {
+    const sess = sessionOf(req);
+    const user = sess?.actor || sess?.user;
+    if (!user) return json(res, 401, { error: 'not signed in' });
+    if (!APNS.ready) return json(res, 409, { error: 'APNs is not set up on this server', code: 'apns-off' });
+    const body = await readBody(req);
+    const r = APNS.register(user.id, { token: body?.token, topic: body?.topic, env: body?.env, device: body?.device });
+    if (!r.ok) return json(res, 400, { error: 'invalid token or app id', code: r.code });
+    json(res, 200, { ok: true });
+  },
+  'POST /api/apns/unregister': async (req, res) => {
+    const sess = sessionOf(req);
+    const user = sess?.actor || sess?.user;
+    if (!user) return json(res, 401, { error: 'not signed in' });
+    const body = await readBody(req);
+    json(res, 200, APNS.unregister(user.id, body?.token));
   },
 
   'POST /api/push/test': async (req, res) => {

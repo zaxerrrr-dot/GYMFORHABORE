@@ -17,7 +17,7 @@ const COPY = {
     icon: 'bell',
     title: t('Never miss the end of a rest'),
     body: t('Habcore Gym can tap you on the shoulder when a rest is over, even with the phone locked in your pocket.'),
-    lines: [t('Rest timer, right on the lock screen'), t('Training reminders, only if you switch them on')],
+    lines: [t('Rest timer, right on the lock screen'), t('Likes, comments, notes from your trainer and buddy invitations'), t('Training reminders, only if you switch them on')],
   }),
   appleHealth: () => ({
     icon: 'heart',

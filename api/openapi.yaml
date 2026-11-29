@@ -2605,6 +2605,93 @@ paths:
                   wid: { type: string, description: 'The write id (`_wid`) of the stored document; absent before its first write.' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
+  /api/notices:
+    get:
+      tags: [data]
+      operationId: noticesList
+      summary: The phone app's notices (Habcore Gym, kl26)
+      description: |
+        What other people did (a like, a comment, a trainer's note, a buddy invitation, a
+        trainer's change), kept per person because the iPhone app's WebView has no Web Push.
+        The app reads it when it opens, every minute while open and in the background
+        (BGAppRefreshTask). A trainer leading a client reads their own. `apns` is whether
+        the server sends them over APNs too (APNS=on).
+      parameters:
+        - name: after
+          in: query
+          schema: { type: integer }
+          description: The last notice id the phone already has.
+      responses:
+        '200':
+          description: The notices after `after`, oldest first, and the unread count (the badge).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { type: object, properties: { id: { type: integer }, at: { type: integer }, title: { type: string }, body: { type: string }, tag: { type: string }, url: { type: string } } } }
+                  unread: { type: integer }
+                  last: { type: integer }
+                  apns: { type: boolean }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/notices/read:
+    post:
+      tags: [data]
+      operationId: noticesRead
+      summary: Notices seen up to an id (all without one); answers the unread count
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { upTo: { type: integer } } }
+      responses:
+        '200': { description: The unread count left., content: { application/json: { schema: { type: object, properties: { unread: { type: integer } } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/notices/test:
+    post:
+      tags: [data]
+      operationId: noticesTest
+      summary: A test notice that goes the way a real one does (throttled like the push test)
+      responses:
+        '200': { description: Kept., content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, id: { type: integer } } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { description: Too many tests. }
+
+  /api/apns/register:
+    post:
+      tags: [data]
+      operationId: apnsRegister
+      summary: The iPhone app's APNs device token (only with APNS=on and a key)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token: { type: string, description: 'Hex device token.' }
+                topic: { type: string, description: "The app's bundle id." }
+                env: { type: string, enum: [sandbox, production] }
+                device: { type: string }
+      responses:
+        '200': { description: Registered. }
+        '400': { description: '`token-invalid` or `topic-invalid`.' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { description: '`apns-off`: the server has no APNs key.' }
+
+  /api/apns/unregister:
+    post:
+      tags: [data]
+      operationId: apnsUnregister
+      summary: Forgets the token (or every token of the person without one)
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { token: { type: string } } }
+      responses:
+        '200': { description: Done. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
   /api/nudge-check:
     get:
       tags: [data]
