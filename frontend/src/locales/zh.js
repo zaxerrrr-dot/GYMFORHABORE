@@ -609,6 +609,8 @@ export default {
   'Your workouts. Your weights. Your profile.': '你的训练。你的重量。你的档案。',
   'Sign in with passkey': '用通行密钥登录',
   'Create new profile': '创建新档案',
+  "Join a buddy": "Join a buddy",
+  "You have a code or an invitation": "You have a code or an invitation",
   "Buddy": "Buddy",
   "Code from your buddy": "Code from your buddy",
   "Decline": "Decline",

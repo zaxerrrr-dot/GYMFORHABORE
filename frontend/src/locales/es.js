@@ -609,6 +609,8 @@ export default {
   'Your workouts. Your weights. Your profile.': 'Tus entrenamientos. Tus pesos. Tu perfil.',
   'Sign in with passkey': 'Iniciar sesión con passkey',
   'Create new profile': 'Crear perfil nuevo',
+  "Join a buddy": "Join a buddy",
+  "You have a code or an invitation": "You have a code or an invitation",
   "Buddy": "Buddy",
   "Code from your buddy": "Code from your buddy",
   "Decline": "Decline",

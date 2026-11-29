@@ -621,6 +621,8 @@ export default {
   'Your workouts. Your weights. Your profile.': 'Buổi tập của bạn. Mức tạ của bạn. Hồ sơ của bạn.',
   'Sign in with passkey': 'Đăng nhập bằng passkey',
   'Create new profile': 'Tạo hồ sơ mới',
+  "Join a buddy": "Join a buddy",
+  "You have a code or an invitation": "You have a code or an invitation",
   "Buddy": "Buddy",
   "Code from your buddy": "Code from your buddy",
   "Decline": "Decline",

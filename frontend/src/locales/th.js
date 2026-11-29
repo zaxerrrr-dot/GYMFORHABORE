@@ -614,6 +614,8 @@ export default {
   'Your workouts. Your weights. Your profile.': 'การออกกำลังกายของคุณ น้ำหนักของคุณ โปรไฟล์ของคุณ',
   'Sign in with passkey': 'เข้าสู่ระบบด้วยพาสคีย์',
   'Create new profile': 'สร้างโปรไฟล์ใหม่',
+  "Join a buddy": "Join a buddy",
+  "You have a code or an invitation": "You have a code or an invitation",
   "Buddy": "Buddy",
   "Code from your buddy": "Code from your buddy",
   "Decline": "Decline",

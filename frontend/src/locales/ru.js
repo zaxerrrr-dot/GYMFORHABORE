@@ -601,6 +601,8 @@ export default {
   'Your workouts. Your weights. Your profile.': 'Ваши тренировки. Ваши веса. Ваш профиль.',
   'Sign in with passkey': 'Войти по ключу доступа',
   'Create new profile': 'Создать новый профиль',
+  "Join a buddy": "Join a buddy",
+  "You have a code or an invitation": "You have a code or an invitation",
   "Buddy": "Buddy",
   "Code from your buddy": "Code from your buddy",
   "Decline": "Decline",

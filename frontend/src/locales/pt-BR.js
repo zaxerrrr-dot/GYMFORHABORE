@@ -1043,6 +1043,8 @@ export const PT_BR_OVERRIDES = {
   'Create passkey': 'Criar chave de acesso',
   'Your workouts. Your weights. Your profile.': 'Seus treinos. Seus pesos. Seu perfil.',
   'Create new profile': 'Criar novo perfil',
+  "Join a buddy": "Join a buddy",
+  "You have a code or an invitation": "You have a code or an invitation",
   "Buddy": "Buddy",
   "Code from your buddy": "Code from your buddy",
   "Decline": "Decline",

@@ -101,6 +101,7 @@ function StartPicker({ close, buddy = false }) {
       <Row icon="shuffle" title={t('Freestyle workout (pick as you go)')} accessory="chevron" onClick={() => { close(); startFlow([]) }} />
       {/* "Trening z kumplem" (kl23, components/Buddy.jsx): a workout first, then the invitation. */}
       {!buddy && buddyOn() && <Row icon="people" title={t('Train with a buddy')} subtitle={t('The same exercises, each with your own weights')} accessory="chevron" onClick={() => { close(); startWithBuddy() }} tour="start-buddy" />}
+      {!buddy && buddyOn() && <Row icon="person" title={t('Join a buddy')} subtitle={t('You have a code or an invitation')} accessory="chevron" onClick={() => { close(); location.hash = '#/kumpel' }} tour="start-buddy-join" />}
     </div>
     <Button variant="ghost" className="dim" onClick={close}>{t('Cancel')}</Button>
   </>

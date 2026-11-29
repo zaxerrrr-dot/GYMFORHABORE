@@ -609,6 +609,8 @@ export default {
   'Your workouts. Your weights. Your profile.': 'आपके वर्कआउट। आपके वज़न। आपकी प्रोफ़ाइल।',
   'Sign in with passkey': 'पासकी से साइन इन करें',
   'Create new profile': 'नई प्रोफ़ाइल बनाएँ',
+  "Join a buddy": "Join a buddy",
+  "You have a code or an invitation": "You have a code or an invitation",
   "Buddy": "Buddy",
   "Code from your buddy": "Code from your buddy",
   "Decline": "Decline",

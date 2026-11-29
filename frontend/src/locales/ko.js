@@ -609,6 +609,8 @@ export default {
   'Your workouts. Your weights. Your profile.': '당신의 운동. 당신의 무게. 당신의 프로필.',
   'Sign in with passkey': '패스키로 로그인',
   'Create new profile': '새 프로필 만들기',
+  "Join a buddy": "Join a buddy",
+  "You have a code or an invitation": "You have a code or an invitation",
   "Buddy": "Buddy",
   "Code from your buddy": "Code from your buddy",
   "Decline": "Decline",

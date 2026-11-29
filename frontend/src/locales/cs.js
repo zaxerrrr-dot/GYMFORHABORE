@@ -621,6 +621,8 @@ export default {
   'Your workouts. Your weights. Your profile.': 'Tvoje tréninky. Tvoje váhy. Tvůj profil.',
   'Sign in with passkey': 'Přihlásit se přístupovým klíčem',
   'Create new profile': 'Vytvořit nový profil',
+  "Join a buddy": "Join a buddy",
+  "You have a code or an invitation": "You have a code or an invitation",
   "Buddy": "Buddy",
   "Code from your buddy": "Code from your buddy",
   "Decline": "Decline",

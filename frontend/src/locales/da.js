@@ -636,6 +636,8 @@ export default {
   "Your workouts. Your weights. Your profile.": "Dine træninger. Dine vægte. Din profil.",
   "Sign in with passkey": "Log ind med adgangsnøgle",
   "Create new profile": "Opret ny profil",
+  "Join a buddy": "Join a buddy",
+  "You have a code or an invitation": "You have a code or an invitation",
   "Buddy": "Buddy",
   "Code from your buddy": "Code from your buddy",
   "Decline": "Decline",

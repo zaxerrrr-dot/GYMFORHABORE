@@ -640,6 +640,8 @@ export default {
   "Your workouts. Your weights. Your profile.": "Latihanmu. Bebanmu. Profilmu.",
   "Sign in with passkey": "Masuk dengan kunci sandi",
   "Create new profile": "Buat profil baru",
+  "Join a buddy": "Join a buddy",
+  "You have a code or an invitation": "You have a code or an invitation",
   "Buddy": "Buddy",
   "Code from your buddy": "Code from your buddy",
   "Decline": "Decline",

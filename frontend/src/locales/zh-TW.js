@@ -605,6 +605,8 @@ export default {
   'Your workouts. Your weights. Your profile.': '掌控你的訓練、重量與個人檔案。',
   'Sign in with passkey': '使用通行密鑰登入',
   'Create new profile': '建立新個人檔案',
+  "Join a buddy": "Join a buddy",
+  "You have a code or an invitation": "You have a code or an invitation",
   "Buddy": "Buddy",
   "Code from your buddy": "Code from your buddy",
   "Decline": "Decline",

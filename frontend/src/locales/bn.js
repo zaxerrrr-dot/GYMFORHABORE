@@ -640,6 +640,8 @@ export default {
   'Your workouts. Your weights. Your profile.': 'আপনার ওয়ার্কআউট। আপনার ওজন। আপনার প্রোফাইল।',
   'Sign in with passkey': 'পাসকি দিয়ে সাইন ইন করুন',
   'Create new profile': 'নতুন প্রোফাইল তৈরি করুন',
+  "Join a buddy": "Join a buddy",
+  "You have a code or an invitation": "You have a code or an invitation",
   "Buddy": "Buddy",
   "Code from your buddy": "Code from your buddy",
   "Decline": "Decline",

@@ -609,6 +609,8 @@ export default {
   'Your workouts. Your weights. Your profile.': 'Senin antrenmanların. Senin ağırlıkların. Senin profilin.',
   'Sign in with passkey': 'Geçiş anahtarıyla giriş yap',
   'Create new profile': 'Yeni profil oluştur',
+  "Join a buddy": "Join a buddy",
+  "You have a code or an invitation": "You have a code or an invitation",
   "Buddy": "Buddy",
   "Code from your buddy": "Code from your buddy",
   "Decline": "Decline",

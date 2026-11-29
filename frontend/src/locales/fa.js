@@ -574,6 +574,8 @@ export default {
   "Your workouts. Your weights. Your profile.": "تمرین‌های شما. وزنه‌های شما. پروفایل شما.",
   "Sign in with passkey": "با کلید عبور وارد شوید",
   "Create new profile": "پروفایل جدید ایجاد کنید",
+  "Join a buddy": "Join a buddy",
+  "You have a code or an invitation": "You have a code or an invitation",
   "Buddy": "Buddy",
   "Code from your buddy": "Code from your buddy",
   "Decline": "Decline",
