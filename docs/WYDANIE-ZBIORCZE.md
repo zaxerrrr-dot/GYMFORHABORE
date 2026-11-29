@@ -1,3 +1,52 @@
+# Habcore Gym – następne wydanie: Dynamic Island i powiadomienia o aktywności (kl26), 29.11.2026 – NA `next`, BEZ WYDANIA
+
+Czeka na polecenie „wydanie” (merge `next` → `main` → build-ios). Serwer jest już gotowy (obrazy -kl26).
+
+**Dlaczego dotąd nie działało**
+- Powiadomienia o polubieniu / komentarzu / notatce / zaproszeniu szły **tylko jako Web Push**. Aplikacja na iPhonie to
+  strona w WebView, a iOS daje Web Push wyłącznie stronie dodanej do ekranu początkowego (Safari, iOS 16.4+), nie WebView.
+  Aplikacja nie rejestrowała się do niczego, więc serwer nie miał dokąd wysłać. Push Apple (APNs) wymaga płatnego konta.
+- Dynamic Island: kod Live Activity był, ale rozszerzenie widżetu było wycięte z projektu dla darmowego konta.
+
+**Co nowego**
+- **Live Activity / Dynamic Island** w czasie treningu (iOS 17+, iPhone 14 Pro i nowsze; starsze – ekran blokady):
+  nazwa treningu, ćwiczenie i seria, czas treningu, odpoczynek z odliczaniem, tętno (z zegarka), przyciski „Zapisz serię” /
+  „Pomiń przerwę”. Zaczyna się przy starcie treningu (aplikacja na wierzchu – tak wymaga iOS), aktualizuje się przy każdej
+  zmianie, kończy z treningiem. Także trening z zegarka (po otwarciu aplikacji z powiadomienia „Trening na Apple Watch”)
+  i Trening z kumplem. Nowe rozszerzenie **OpenGymWidgets** (identyfikator `….widgets`, bez App Groups) = 3. identyfikator.
+- **Powiadomienia o aktywności** (Ustawienia → Powiadomienia → „Powiadamiaj o aktywności”): polubienia, komentarze,
+  notatki trenera, zaproszenia do treningu z kumplem, zmiany trenera. Przy otwartej aplikacji – od razu (dymek „Pokaż”);
+  przy zamkniętej – telefon sprawdza w tle, gdy iOS pozwoli (zwykle po kilkudziesięciu minutach do kilku godzin; wcale po
+  zamknięciu aplikacji gestem w przełączniku i w trybie niskiego zużycia energii); po otwarciu – zawsze od razu.
+  Liczba nieprzeczytanych na ikonie; znika po otwarciu aplikacji. Przy starcie raz pyta o zgodę (z wyjaśnieniem).
+- **Push Apple przygotowany** (po zakupie Apple Developer 99 USD/rok): klucz `.p8` na serwer + `APNS=on`,
+  `ustaw-push.command` w projekcie, płatny zespół w Xcode – instrukcja `docs/APNS.md`. Domyślnie wyłączony.
+
+**Budowa w Xcode – jak zawsze, plus jeden target:** nowy folder z zipu → `ustaw-identyfikator.command` z **tym samym
+identyfikatorem co ostatnio** (zmienia teraz też `….widgets`) → Personal Team w **App, OpenGymWatch i OpenGymWidgets** →
+Clean Build Folder → Run (na starą wersję). Xcode doda jeden nowy App ID (limit 10 na 7 dni).
+**Nie uruchamiaj `ustaw-push.command`** na darmowym koncie (Personal Team nie podpisze pushy).
+
+**Co kliknąć na iPhonie**
+1. Przy pierwszym uruchomieniu: „Włącz powiadomienia” → iOS „Pozwól”. Jeśli kiedyś odmówiono: Ustawienia iPhone’a →
+   Habcore Gym → Powiadomienia → Zezwalaj (Banery, Dźwięki, **Plakietki**).
+2. Ustawienia iPhone’a → Habcore Gym → **Odświeżanie w tle** = wł. (i Ustawienia → Ogólne → Odświeżanie w tle = wł.).
+3. Ustawienia iPhone’a → Habcore Gym → **Aktywności na żywo** = wł. (Live Activity / Dynamic Island).
+4. Nie zamykaj Habcore Gym gestem w przełączniku aplikacji (iOS wtedy nie budzi jej w tle).
+
+**Co przetestować (15 min)**
+1. Trening na iPhonie → zablokuj telefon: na ekranie blokady karta treningu; iPhone 14 Pro+: wyspa z ćwiczeniem/czasem.
+   „Zapisz serię” z ekranu blokady, odpoczynek odlicza; „Zakończ” w aplikacji → karta znika.
+2. Start na zegarku → powiadomienie „Trening na Apple Watch” → dotknij → trening na telefonie i Dynamic Island (tętno z zegarka).
+3. Trening z kumplem: u obu Dynamic Island z własnym treningiem.
+4. Ustawienia → Powiadomienia → „Wyślij testowe powiadomienie” → wyjdź na ekran początkowy → zanotuj, po jakim czasie przyszło
+   (może to być godzina+; otwarcie aplikacji pokazuje je od razu).
+5. Drugie konto daje like Twojemu treningowi przy otwartej aplikacji → dymek „{imię} lubi twój trening” w ciągu minuty; przy zamkniętej –
+   powiadomienie później, liczba na ikonie; dotknięcie otwiera Społeczność.
+6. Trener dodaje notatkę do treningu klienta → u klienta powiadomienie o notatce (dotknięcie otwiera trening).
+
+---
+
 # Habcore Gym – wydanie zbiorcze kl23–kl25 (po habcore-19), 29.11.2026
 
 Najnowsze wydanie `habcore-NN` w GYMFORHABORE → Releases (pliki: `HabcoreGym-xcode.zip`, `HabcoreGym-debug.apk`).

@@ -141,7 +141,8 @@ jobs:
             echo "- HabcoreGym.ipa: unsigned, for SideStore (+, pick the file)."
             echo "- HabcoreGym-debug.apk: Android (debug build)."
             echo
-            echo "Collective release (kl11-kl14), owner's guide in Polish: docs/WYDANIE-ZBIORCZE.md."
+            echo "Owner's guide in Polish: docs/WYDANIE-ZBIORCZE.md."
+            echo "Live Activity and Dynamic Island during a workout (widget extension, Live Activity only, no App Group); activity notifications (likes, comments, trainer's notes, buddy invitations) checked in the background, with the badge; APNs ready behind ustaw-push.command (docs/APNS.md, paid account only) (kl26)."
             echo "Workouts feed with cards, filters and notes threads with your trainer, day calendar in every calendar (local patch 0016)."
             echo "Body module: weigh-ins, BMI, body composition (local patch 0015)."
             echo "App sign-in with your password (no pairing), Registration, Lost access; Passa card (local patch 0014)."
