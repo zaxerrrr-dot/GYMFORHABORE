@@ -628,7 +628,7 @@ export default {
   "Exercise {0}": "Exercise {0}",
   "Heart rate during the workout": "Heart rate during the workout",
   "Heart rate per set": "Heart rate per set",
-  "Measured by a watch, or estimated from heart rate or time and body weight. Off unless you switch it on.": "Measured by a watch, or estimated from heart rate or time and body weight. Off unless you switch it on.",
+  "Measured by a watch, or estimated from heart rate or time and body weight. Shown only on workouts public in the gym.": "Measured by a watch, or estimated from heart rate or time and body weight. Shown only on workouts public in the gym.",
   "Tap the chart to see the value.": "Tap the chart to see the value.",
   "Zones from max HR {0}": "Zones from max HR {0}",
   "approx.": "approx.",

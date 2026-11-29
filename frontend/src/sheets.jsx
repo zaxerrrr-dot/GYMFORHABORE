@@ -4842,6 +4842,7 @@ function doFinishWorkout({ end: endAt, auto } = {}) {
   w.vol = workoutVolume(w)
   // Habcore Gym (kl25): the calorie estimate (Keytel from heart rate, else MET x weight x time), kept with
   // the workout so the Community card can show it (only when the person switched that on).
+  if (Number(A.kcal) > 0 && Number(A.kcal) < 5000) w.kcal = Math.round(Number(A.kcal))   // measured by the watch (lib/watch-sync.js sessionTotals)
   { const k = !(Number(w.kcal ?? w.calories) > 0) && estimateKcal(st, w); if (k) w.kcalEst = k }
   // Habcore Gym (kl14): a workout a trainer finished while leading the client says who led it (the
   // feed's card, the notes' push to that trainer).

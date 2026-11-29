@@ -614,7 +614,7 @@ export default {
   "Exercise {0}": "Ćwiczenie {0}",
   "Heart rate during the workout": "Tętno w czasie treningu",
   "Heart rate per set": "Tętno w seriach",
-  "Measured by a watch, or estimated from heart rate or time and body weight. Off unless you switch it on.": "Zmierzone przez zegarek albo oszacowane z tętna lub czasu i masy ciała. Wyłączone, dopóki nie włączysz.",
+  "Measured by a watch, or estimated from heart rate or time and body weight. Shown only on workouts public in the gym.": "Zmierzone przez zegarek albo oszacowane z tętna lub czasu i masy ciała. Widać je tylko przy treningach publicznych w siłowni.",
   "Tap the chart to see the value.": "Dotknij wykresu, żeby zobaczyć wartość.",
   "Zones from max HR {0}": "strefy od tętna maks. {0}",
   "approx.": "ok.",

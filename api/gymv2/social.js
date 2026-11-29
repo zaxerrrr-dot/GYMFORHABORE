@@ -29,8 +29,8 @@ export const ACTS_MAX = 100;
 export const AUTO_HIDE_REPORTS = 3;
 export const REPORT_REASONS = ['spam', 'offensive', 'harassment', 'personal', 'other'];
 export const SHOW_KEYS = ['workouts', 'volume', 'records', 'streak', 'body', 'kcal'];
-// kcal (kl25): off until the person switches it on - the consent text and the policy say calories are not shown.
-export const SHOW_DEFAULT = { workouts: true, volume: true, records: true, streak: true, body: false, kcal: false };
+// kcal (kl25): on by default (owner, 29 Nov; privacy pages pkt 6a say so), on workouts public in the gym only.
+export const SHOW_DEFAULT = { workouts: true, volume: true, records: true, streak: true, body: false, kcal: true };
 
 export const SOCIAL_CONSENT = {
   v: 1,

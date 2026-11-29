@@ -699,6 +699,8 @@ function claim (ev) {
  *   discard { wid, at }              the workout screen's own Discard (confirmed on the watch)
  *   stillHere { wid, at }            "Keep going" on the watch's "Still training?" (1.4.5)
  *   setHr   { wid, exId, entryIdx, setIdx, hr?, restHr? }   heart rate on a set (lib/heart-rate.js)
+ *   sessionTotals { wid, kcal }      the active energy the watch's workout session measured (Apple Health),
+ *                                    sent once the session's collection ended (kl25): the workout's `kcal`
  *
  * A tick for a workout already saved (finished on the phone while the watch was away) is written
  * into that saved workout, stamped so the next sync keeps it. A tick while the workout screen is
@@ -833,6 +835,14 @@ function applyEach (events, getState, now = Date.now()) {
         // What the watch says about itself, for Settings → Apple Watch. Never queued behind anything.
         // An older one that arrives late (a transfer overtaken by a message) does not undo a newer one.
         if (!(num(ev.at) && num(readWatchStatus()?.at) > num(ev.at))) writeWatchStatus(ev)
+      } else if (ev.type === 'sessionTotals') {
+        // kl25: the calories the watch measured, on that workout (saved or still running) - they win
+        // over the phone's estimate (lib/workout-effort.js kcalOf).
+        const kcal = Math.round(num(ev.kcal))
+        if (wid && kcal > 0 && kcal < 5000) {
+          if (!appHandlers?.edit) break
+          appHandlers.edit(s => applyWatchKcal(s, wid, kcal))
+        }
       } else if (ev.type === 'setHr') {
         // The rest's heart rate comes once the rest is over, maybe after the workout was saved:
         // a field on that set, wherever the set is now. Nothing for a reading that does not hold up.
@@ -1559,4 +1569,17 @@ export async function watchStatus () {
     // `reachable`: the watch app is there right now (open, or running its workout session).
     return { paired: !!st?.paired, installed: !!st?.installed, activated: st?.activated !== false, reachable: !!st?.reachable }
   } catch { return { paired: false, installed: false } }
+}
+
+/** kl25: the watch's measured calories onto workout `wid` (saved: stamped; running: kept for Finish). */
+export function applyWatchKcal(S, wid, kcal, now = Date.now()) {
+  if (!S || !wid || !(kcal > 0)) return false
+  const A = S.active
+  if (A && String(A.id) === String(wid)) { if (A.kcal === kcal) return false; A.kcal = kcal; return true }
+  const w = Array.isArray(S.workouts) ? S.workouts.find(x => x && String(x.id) === String(wid)) : null
+  if (!w || w.kcal === kcal) return false
+  w.kcal = kcal
+  delete w.kcalEst
+  w._ts = now
+  return true
 }

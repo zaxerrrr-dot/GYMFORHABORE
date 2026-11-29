@@ -613,7 +613,7 @@ final class SessionStore: NSObject, ObservableObject, WCSessionDelegate, UNUserN
                                                            startedAt: self.workoutSeenAt.map { $0.timeIntervalSince1970 * 1000 }, endedOnPhone: true)
                     }
                     self.ran(ended.id)
-                    self.health.end(save: true) { totals in self.addTotals(totals) }
+                    self.health.end(save: true) { totals in self.addTotals(totals); self.sendTotals(totals, wid: ended.id) }
                 }
                 self.dropClips()
                 self.stopHold()
@@ -979,6 +979,13 @@ final class SessionStore: NSObject, ObservableObject, WCSessionDelegate, UNUserN
         summary = s
     }
 
+    /// kl25: the calories the session measured, to the phone, onto that workout (lib/watch-sync.js
+    /// sessionTotals): they replace the phone's estimate there.
+    private func sendTotals(_ t: WorkoutManager.Totals, wid: String?) {
+        guard !isDemo, let wid = wid, !wid.isEmpty, let kcal = t.calories, kcal > 0, kcal < 5000 else { return }
+        send(event: ["id": UUID().uuidString, "type": "sessionTotals", "wid": wid, "kcal": kcal.rounded(), "at": SessionStore.nowMs()])
+    }
+
     func closeSummary() {
         summary = nil
         homeLock.lock(at: Date())
@@ -1259,7 +1266,8 @@ final class SessionStore: NSObject, ObservableObject, WCSessionDelegate, UNUserN
         guard let ev = event else { return }
         if let w = ended { summary = SessionCore.summary(w, end: now, startedAt: workoutSeenAt.map { $0.timeIntervalSince1970 * 1000 }) }
         ran(ended?.id)
-        health.end(save: true, at: end) { [weak self] totals in self?.addTotals(totals) }
+        let endedId = ended?.id
+        health.end(save: true, at: end) { [weak self] totals in self?.addTotals(totals); self?.sendTotals(totals, wid: endedId) }
         stopHoldCount()
         stopHold()
         skipRest()

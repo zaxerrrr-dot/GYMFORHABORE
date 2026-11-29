@@ -436,7 +436,7 @@ function SettingsSheet({ me, close, onChange, onLeft, nav }) {
       {sw('records', t('Records'))}
       {sw('streak', t('Streak'))}
       {sw('body', t('Body weight'), t('From the Body module. Off unless you switch it on. BMI and body composition are never shown.'))}
-      {sw('kcal', t('Calories of a workout'), t('Measured by a watch, or estimated from heart rate or time and body weight. Off unless you switch it on.'))}
+      {sw('kcal', t('Calories of a workout'), t('Measured by a watch, or estimated from heart rate or time and body weight. Shown only on workouts public in the gym.'))}
     </Section>
     <Section>
       <Row icon="bell" title={t('Notifications')} subtitle={t('New follower, like, comment, reply')} accessory="chevron" onClick={() => { close(); nav('/settings/reminders') }} />

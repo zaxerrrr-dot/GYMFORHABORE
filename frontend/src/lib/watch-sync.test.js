@@ -227,6 +227,20 @@ describe('heart rate from the watch', () => {
   })
 })
 
+describe('calories from the watch (kl25)', () => {
+  it('land on the saved workout and replace the estimate; nonsense is left out', async () => {
+    const { applyWatchKcal } = await import('./watch-sync.js')
+    const S = { active: null, workouts: [{ id: 'w-9', kcalEst: 250, _ts: 1 }] }
+    bindWatchAppActions({ start: vi.fn(), edit: fn => fn(S) })
+    applyEvents([{ id: 'k1', type: 'sessionTotals', wid: 'w-9', kcal: 412.4, at: 5 }, { id: 'k2', type: 'sessionTotals', wid: 'w-9', kcal: 99999, at: 6 }], () => ({ S }))
+    expect(S.workouts[0].kcal).toBe(412)
+    expect(S.workouts[0].kcalEst).toBeUndefined()
+    const R = { active: { id: 'w-10', entries: [] }, workouts: [] }
+    expect(applyWatchKcal(R, 'w-10', 300)).toBe(true)
+    expect(R.active.kcal).toBe(300)
+  })
+})
+
 describe('the workout\'s animations for the watch', () => {
   it('are what the phone shows: the built-in clip of each exercise in the app package', async () => {
     const { clipsFor } = await import('./watch-sync.js')
