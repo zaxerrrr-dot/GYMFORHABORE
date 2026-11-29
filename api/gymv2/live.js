@@ -40,6 +40,9 @@ export const FUTURE_MS = 5000;        // a client phone not heard of for this lo
 
 const str = v => (typeof v === 'string' ? v : '');
 const DEV_RE = /^[A-Za-z0-9_-]{1,40}$/;
+// A workout's id: the phone's own (8-13 characters), or one the Apple Watch started ("watch-" and a
+// UUID, 42 characters). The 40 of a device id refused every workout started on the watch (kl24).
+const WID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
 export function createLive({ dataDir, now = () => Date.now() }) {
   const dir = path.join(dataDir, 'gymv2-live');
@@ -140,7 +143,7 @@ export function createLive({ dataDir, now = () => Date.now() }) {
 
   /** Changes from a device (POST /api/live/ops). Throws { status, code } on a refusal. */
   function push(uid, { wid, ops, dev, actor, since: s }) {
-    if (!DEV_RE.test(wid || '')) throw Object.assign(new Error('wid required'), { status: 400, code: 'bad-wid' });
+    if (!WID_RE.test(wid || '')) throw Object.assign(new Error('wid required'), { status: 400, code: 'bad-wid' });
     if (!DEV_RE.test(dev || '')) throw Object.assign(new Error('dev required'), { status: 400, code: 'bad-dev' });
     if (!Array.isArray(ops) || ops.length > MAX_OPS_PER_PUSH) throw Object.assign(new Error('ops'), { status: 400, code: 'bad-ops' });
     for (const op of ops) {

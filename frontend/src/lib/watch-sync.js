@@ -48,7 +48,7 @@ import { sessionHistory } from './backfill.js'
 import { buildCombinedEntries, deriveSessionName } from './session-merge.js'
 import { todayISO, exerciseShortNameText } from './format.js'
 import { sanitizeHr } from './heart-rate.js'
-import { readWatchPrefs, settingsForWatch, writeWatchStatus, readWatchStatus, onWatchPrefs, writeGarminLink, noteWatchHeard } from './watch-settings.js'
+import { readWatchPrefs, settingsForWatch, writeWatchStatus, readWatchStatus, onWatchPrefs, writeGarminLink, noteWatchHeard, writeWatchOpen } from './watch-settings.js'
 import { forgottenForWatch, readForgottenPrefs, readForgottenState, onForgottenChange, gymReminderOn } from './forgotten-workout.js'
 import { garminSnapshot, GARMIN_ACKED_MAX } from './garmin-snapshot.js'
 import { plannedType } from './health-connect.js'
@@ -1315,7 +1315,9 @@ async function runLink (p, { useStore, useUI }, { health = true, clips: withClip
     // The running workout ended or changed here: a start from the watch that waited for it applies now.
     if (prev.S?.active?.id && s.S?.active?.id !== prev.S.active.id) drainWatchEvents()
     // A workout started on the phone: the watch app opens with it (HealthKit's startWatchApp).
-    if (linked && shouldOpenOnWatch(prev.S?.active, s.S?.active)) Promise.resolve().then(() => p.WatchBridge.openOnWatch({ type: plannedType(s.S.active.entries) || undefined })).catch(() => {})
+    // Without a watch the phone knows of, that is said too (Settings → Apple Watch, kl24).
+    if (!linked && withGarmin && shouldOpenOnWatch(prev.S?.active, s.S?.active)) writeWatchOpen({ ok: false, reason: 'nolink' })
+    else if (linked && shouldOpenOnWatch(prev.S?.active, s.S?.active)) Promise.resolve().then(() => p.WatchBridge.openOnWatch({ type: plannedType(s.S.active.entries) || undefined })).then(r => { if (withGarmin) writeWatchOpen(r) }).catch(e => { if (withGarmin) writeWatchOpen({ ok: false, reason: 'error', error: String(e?.message || e) }) })
     // Every row of the running workout gets its id before the watch hears of it (#1162), in a
     // change of its own that nobody counts as an edit. Not the tour's practice workout.
     const st = useStore.getState()

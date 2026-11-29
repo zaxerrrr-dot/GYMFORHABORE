@@ -330,3 +330,17 @@ describe('the merge rules (live-core.js)', () => {
     expect(flat.h.name).toBe('Push A')
   })
 })
+
+describe('kl24: a workout started on the Apple Watch', () => {
+  it('("watch-" + UUID, 42 characters) is shared live and the trainer joins it', async () => {
+    const phone = device(server, { name: 'phone', clock })
+    const trainer = device(server, { name: 'trainer', actor: 'TR1', clock })
+    phone.update(S => { S.active = { ...startedWorkout(), id: 'watch-3F2504E0-4F89-41D3-9A0C-0305E82C3301' } })
+    await phone.sync()
+    await trainer.sync()
+    expect(server._load('CLI').wid).toBe('watch-3F2504E0-4F89-41D3-9A0C-0305E82C3301')
+    expect(trainer.events).toContain('adopted')
+    expect(trainer.A().id).toBe(phone.A().id)
+  })
+})
+

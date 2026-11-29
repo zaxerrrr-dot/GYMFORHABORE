@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { t } from '../lib/i18n.js'
 import { Section, Row, Switch } from '../components/ui.jsx'
-import { readWatchPrefs, writeWatchPrefs, readWatchStatus, onWatchPrefs, watchLinkState, lastHeardAt } from '../lib/watch-settings.js'
+import { readWatchPrefs, writeWatchPrefs, readWatchStatus, onWatchPrefs, watchLinkState, lastHeardAt, readWatchOpen, watchOpenLine } from '../lib/watch-settings.js'
 import { watchStatus } from '../lib/watch-sync.js'
 import { loadHealth, onHealthChange } from '../lib/health-sync.js'
 import { fmtAgo } from '../lib/format.js'
@@ -52,7 +52,8 @@ export default function WatchSettingsPage() {
   const [status, setStatus] = useState(readWatchStatus)
   const [link, setLink] = useState(null)   // { paired, installed } from the phone, or null while asking
   const [healthOn, setHealthOn] = useState(null)   // the phone's Apple Health switch, null while reading
-  useEffect(() => onWatchPrefs(() => { setPrefs(readWatchPrefs()); setStatus(readWatchStatus()) }), [])
+  const [opened, setOpened] = useState(readWatchOpen)
+  useEffect(() => onWatchPrefs(() => { setPrefs(readWatchPrefs()); setStatus(readWatchStatus()); setOpened(readWatchOpen()) }), [])
   // Asked again while the phone's link to the watch is still starting (right after launch it knows
   // nothing yet, and "no watch" would be wrong), for up to a few seconds; then every few seconds
   // while the page is open, so the line follows what you do (the app installed on the watch, the
@@ -113,7 +114,7 @@ export default function WatchSettingsPage() {
       </Row>
     </Section>
     {prefs.enabled && <>
-      <Section footer={t('Start a workout on the phone and Habcore Gym pops up on your wrist.')}>
+      <Section footer={<>{t('Start a workout on the phone and Habcore Gym pops up on your wrist.')}{watchOpenLine(opened) && <><br /><span data-watch-open={opened.reason || 'ok'}>{watchOpenLine(opened, t)}</span></>}</>}>
         <Row icon="bolt" iconTint="var(--green)" title={t('Open on the watch')}>
           <Switch checked={prefs.autoShow} onChange={v => set({ autoShow: v })} aria-label={t('Open on the watch')} />
         </Row>

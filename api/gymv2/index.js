@@ -876,7 +876,7 @@ export function gymV2({
       const body = await readBody(req);
       const c = groupClient(m, body.id, res); if (!c) return;
       const w = body.workout;
-      if (!w || typeof w !== 'object' || Array.isArray(w) || typeof w.id !== 'string' || !/^[A-Za-z0-9_-]{1,40}$/.test(w.id) || !Array.isArray(w.entries)) return json(res, 400, { error: 'workout required', code: 'bad-workout' });
+      if (!w || typeof w !== 'object' || Array.isArray(w) || typeof w.id !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(w.id) || !Array.isArray(w.entries)) return json(res, 400, { error: 'workout required', code: 'bad-workout' });
       if (JSON.stringify(w).length > 512 * 1024) return json(res, 413, { error: 'workout too large', code: 'too-large' });
       const before = readStateCached(c.id) || {};
       let out;

@@ -1,0 +1,74 @@
+# The iPhone app (with its Apple Watch app) on a branch, before it goes to main (where
+# build-ios.yml builds and publishes everything): the same build, unsigned, for a generic iPhone.
+# Nothing is published: the build log is the only artifact. Habcore Gym (kl24): the watch-check
+# compiles only the watch app, and a change to the iPhone's native code (WatchBridgePlugin.swift)
+# had no compiler before the release.
+name: iOS check
+
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - 'frontend/ios/App/App/**'
+      - 'frontend/ios/App/Watch/**'
+      - 'frontend/ios/App/WatchCore/**'
+      - 'frontend/ios/ci/**'
+      - '.github/workflows/ios-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: npm ci
+        working-directory: frontend
+        run: |
+          npm ci > ../npm-ci.log 2>&1 || { tail -40 ../npm-ci.log | sed 's/^/::error::npm ci: /' || true; exit 1; }
+      - name: Frontend build + cap sync ios
+        working-directory: frontend
+        run: |
+          for i in 1 2 3; do
+            if npm run build:mobile > ../build-mobile.log 2>&1 && npx cap sync ios >> ../build-mobile.log 2>&1; then ok=1; break; fi
+            echo "::warning::build:mobile / cap sync failed, try $i"; sleep 30
+          done
+          if [ -z "$ok" ]; then grep -iE "error|failed" ../build-mobile.log | tail -30 | sed 's/^/::error::build:mobile: /' || true; tail -60 ../build-mobile.log; exit 1; fi
+      - name: Add the watch app
+        working-directory: frontend
+        env:
+          NO_WATCH_WIDGETS: '1'
+        run: ruby ios/ci/add-watch-app.rb
+      - name: Build iPhone + watch app (unsigned)
+        working-directory: frontend/ios/App
+        run: |
+          set +e
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build > build-ios.log 2>&1
+          st=$?
+          set -e
+          grep -E "error:|\*\* BUILD" build-ios.log | head -60 || true
+          if [ $st -ne 0 ]; then grep -E "error:" build-ios.log | sort -u | head -40 | sed 's/^/::error::xcodebuild: /' || true; tail -80 build-ios.log; exit 1; fi
+          app=$(find build/dd/Build/Products -maxdepth 2 -name App.app -type d | head -1)
+          test -d "$app/Watch/OpenGymWatch.app" || { echo "::error::no watch app in App.app/Watch"; exit 1; }
+          echo "App.app with the watch app: ok"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: ios-check-logs
+          path: frontend/ios/App/build-ios.log
+          retention-days: 7

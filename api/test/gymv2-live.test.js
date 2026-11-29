@@ -319,3 +319,16 @@ test('patch 0006.1: a client account a trainer makes speaks the trainer\'s langu
   // Once at start-up: done and marked, never again.
   assert.ok(h.gym().migrations.clientLang.at);
 });
+
+test('kl24: a workout started on the Apple Watch ("watch-" + UUID, 42 characters) goes live too', async t => {
+  const h = await startServer(t);
+  const A = { ...active(), id: 'watch-3F2504E0-4F89-41D3-9A0C-0305E82C3301' };
+  let r = await h.req('POST', '/api/live/ops', { jar: h.cli, body: { wid: A.id, dev: 'phone1', ops: opsFor(null, A, 'phone1'), since: -1 } });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.live.wid, A.id);
+  r = await h.req('POST', '/api/live/end', { jar: h.cli, body: { wid: A.id, how: 'discarded', dev: 'phone1' } });
+  assert.equal(r.status, 200);
+  // Still bounded: an id longer than 64 is refused.
+  r = await h.req('POST', '/api/live/ops', { jar: h.cli, body: { wid: 'x'.repeat(65), dev: 'phone1', ops: opsFor(null, A, 'phone1'), since: -1 } });
+  assert.equal(r.status, 400);
+});

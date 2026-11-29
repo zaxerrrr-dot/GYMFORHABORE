@@ -3,7 +3,9 @@ import Capacitor
 import Foundation
 import HealthKit
 import ImageIO
+import UIKit
 import UniformTypeIdentifiers
+import UserNotifications
 import WatchConnectivity
 
 /**
@@ -119,18 +121,25 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func openOnWatch(_ call: CAPPluginCall) {
         // A Garmin with the app shows its own "open Habcore Gym?" prompt.
         let garmin = GarminLink.onMain { GarminLink.shared.open() }
-        guard WCSession.isSupported(), WCSession.default.activationState == .activated,
-              WCSession.default.isPaired, WCSession.default.isWatchAppInstalled,
-              HKHealthStore.isHealthDataAvailable() else {
-            call.resolve(["ok": garmin])
+        // Why it could not, for Settings → Apple Watch (Habcore Gym, kl24): it used to fail silently.
+        let s = WCSession.default
+        let why: String? = !WCSession.isSupported() ? "unsupported"
+            : s.activationState != .activated ? "inactive"
+            : !s.isPaired ? "unpaired"
+            : !s.isWatchAppInstalled ? "missing"
+            : !HKHealthStore.isHealthDataAvailable() ? "health" : nil
+        if let why = why {
+            call.resolve(["ok": garmin, "reason": why])
             return
         }
         let config = HKWorkoutConfiguration()
         // The type the page planned (lib/health-connect.js plannedType, #799): a run opens as a run.
         config.activityType = AppleHealthPlugin.activityTypes[call.getString("type") ?? ""] ?? .traditionalStrengthTraining
         config.locationType = .indoor
-        WatchBridgePlugin.health.startWatchApp(with: config) { ok, _ in
-            call.resolve(["ok": ok || garmin])
+        WatchBridgePlugin.health.startWatchApp(with: config) { ok, error in
+            var out: [String: Any] = ["ok": ok || garmin]
+            if !ok { out["reason"] = "healthkit"; if let e = error { out["error"] = "\((e as NSError).code) \(e.localizedDescription)" } }
+            call.resolve(out)
         }
     }
 
@@ -355,6 +364,43 @@ final class WatchLink: NSObject, WCSessionDelegate {
         let session = WCSession.default
         session.delegate = self
         if session.activationState != .activated { session.activate() }
+        if !observing {
+            observing = true
+            // The app in front: the page applies the watch's start itself, the note is not needed.
+            NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+                UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [WatchLink.startNoteId])
+            }
+        }
+    }
+    private var observing = false
+
+    /* ---------- a workout started on the watch, the app not in front (Habcore Gym, kl24) ---------- */
+
+    static let startNoteId = "og-watch-start"
+
+    /// The watch started a workout while this app is in the background or not running: iOS woke it
+    /// for the watch's message, but the page (which starts the workout here) runs only once the app is
+    /// opened. Until then the iPhone showed nothing at all, which read as "the phone does not start
+    /// it". A notification says so; a tap opens the app and the workout starts here (the event is on
+    /// disk already). Nothing while the app is in front: the page starts it at once.
+    func noteWatchStart() {
+        DispatchQueue.main.async {
+            guard UIApplication.shared.applicationState != .active else { return }
+            let pl = (Locale.preferredLanguages.first ?? "").lowercased().hasPrefix("pl")
+            let content = UNMutableNotificationContent()
+            content.title = pl ? "Trening na Apple Watch" : "Workout on Apple Watch"
+            content.body = pl ? "Zaczęty na zegarku. Dotknij, aby śledzić go też na iPhonie." : "Started on your watch. Tap to follow it on your iPhone too."
+            content.sound = nil
+            content.threadIdentifier = WatchLink.startNoteId
+            var task: UIBackgroundTaskIdentifier = .invalid
+            task = UIApplication.shared.beginBackgroundTask(withName: "watch-start") {
+                UIApplication.shared.endBackgroundTask(task)
+                task = .invalid
+            }
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: WatchLink.startNoteId, content: content, trigger: nil)) { _ in
+                DispatchQueue.main.async { if task != .invalid { UIApplication.shared.endBackgroundTask(task); task = .invalid } }
+            }
+        }
     }
 
     func tell(_ name: String, _ data: [String: Any]) {
@@ -399,14 +445,17 @@ final class WatchLink: NSObject, WCSessionDelegate {
               let id = event["id"] as? String else { return nil }
         // Stored (or there already) is what the answer to the watch means: an event that could not
         // be written is not named, so the watch keeps sending it instead of counting it delivered.
-        var stored = true
+        var stored = true, added = false
         queue.sync {
             var events = self.readEvents()
             if !events.contains(where: { ($0["id"] as? String) == id }) {
                 events.append(event)
                 stored = self.writeEvents(events)
+                added = stored
             }
         }
+        // A new start from the watch (not a copy sent again): told, if the app is not in front.
+        if added, (event["type"] as? String) == "start" { noteWatchStart() }
         return stored ? id : nil
     }
 

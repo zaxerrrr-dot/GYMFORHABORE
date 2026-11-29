@@ -19,6 +19,9 @@ export const WATCH_STATUS_KEY = 'gym_watch_status_v1'
 // Whether the phone's watch link last found a Garmin with the Habcore Gym app (WatchBridge status
 // `garmin`, docs/GARMIN.md). Settings → Modules asks before Watch goes off while one is there.
 export const GARMIN_LINK_KEY = 'gym_garmin_link_v1'
+// The last "Open on the watch" try (Habcore Gym, kl24): { at, ok, reason, error } from WatchBridge
+// openOnWatch, so Settings → Apple Watch can say why the watch did not open with a workout.
+export const WATCH_OPEN_KEY = 'gym_watch_open_v1'
 export const SHOW_DEFAULTS = Object.freeze({ clip: true, hr: true, last: true, kcal: true, next: true, zones: true, rest: 'ring' })
 export const WATCH_DEFAULTS = Object.freeze({ enabled: true, autoShow: true, restHaptics: true, crown: 'reps', show: SHOW_DEFAULTS })
 
@@ -125,4 +128,35 @@ export function watchLinkState (link, status = null) {
   if (!link.installed) return 'missing'
   if (link.reachable) return 'live'
   return Number(status?.at) > 0 ? 'away' : 'silent'
+}
+
+/** The last try to open the watch app with a workout started here (WatchBridge openOnWatch), or null. */
+export function readWatchOpen(storage = globalThis.localStorage) {
+  const v = read(WATCH_OPEN_KEY, storage)
+  return v && typeof v === 'object' && Number(v.at) > 0 ? v : null
+}
+
+export function writeWatchOpen(r, now = Date.now(), storage = globalThis.localStorage) {
+  const v = { at: now, ok: !!r?.ok, ...(typeof r?.reason === 'string' ? { reason: r.reason.slice(0, 20) } : {}), ...(typeof r?.error === 'string' ? { error: r.error.slice(0, 120) } : {}) }
+  try { storage?.setItem(WATCH_OPEN_KEY, JSON.stringify(v)) } catch { /* private mode */ }
+  emit()
+  return v
+}
+
+// What the last failed try says (Settings → Apple Watch, under "Open on the watch"); a try that
+// worked, or one older than a week, says nothing. `tr` translates (i18n t); English without it.
+const OPEN_WHY = {
+  nolink: 'The iPhone did not find Habcore Gym on a paired Apple Watch (see above).',
+  inactive: 'The link to the watch was not up yet. Open Habcore Gym on the watch once.',
+  unpaired: 'No Apple Watch is paired with this iPhone.',
+  missing: 'Habcore Gym is not installed on the watch (Watch app → Available Apps).',
+  health: 'Apple Health is not available on this iPhone.',
+  healthkit: 'Apple Health did not open the watch app. Open Habcore Gym on the watch: the workout is there.',
+  error: 'The watch app could not be opened.',
+  unsupported: 'This iPhone cannot talk to an Apple Watch.',
+}
+export function watchOpenLine (v, tr = s => s, now = Date.now()) {
+  if (!v || v.ok || !(now - Number(v.at) < 7 * 864e5)) return ''
+  const why = OPEN_WHY[v.reason] || OPEN_WHY.error
+  return tr('Last time the watch did not open with the workout.') + ' ' + tr(why) + (v.error ? ` (${v.error})` : '')
 }
