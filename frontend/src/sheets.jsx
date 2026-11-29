@@ -2259,6 +2259,8 @@ function commitActiveSwap(index, ex, cfg) {
     // prescription (above): one kept out by hand keeps the marker and its Undo on the card,
     // and an Undo must leave numbers that are right to count.
     ...(current.noProg === true ? { noProg: true } : {}),
+    // "Trening z kumplem" (kl23, lib/buddy-core.js): the buddy's own exercise in the host's place.
+    ...(current.bud ? { bud: current.bud, budEx: current.budEx, budSwap: true, lid: current.lid } : {}),
   }
 
   const apply = options => {
@@ -4729,6 +4731,7 @@ function FinishSummary({ w, prs, e1prs = [], additions = [], close }) {
     <div className="fin-x"><button type="button" className="iconbtn" aria-label={t('Close')} onClick={() => closeThenNav(close, '/home')}><Icon name="xmark" /></button></div>
     <div style={{ fontSize: '2.75rem', display: 'flex', justifyContent: 'center', color: 'var(--acc-ink)', position: 'relative' }}><Icon name="trophy" /><SeasonDeco spot="finish" workout /></div>
     <h3 style={{ margin: '8px 0' }}>{t('Workout complete!')}</h3>
+    {w.led?.kind === 'buddy' && <div className="wf-led small" data-testid="fin-buddy" style={{ justifyContent: 'center' }}><Icon name="people" />{ledLabel(w.led)}</div>}
     <AutoEndedNote w={w} />
     <div className="tiles fin" style={{ textAlign: 'start' }}>
       <div className="tile"><div className="l">{t('Duration')}</div><div className="v v-sm">{fmtDur(w.end - w.start)}</div></div>
@@ -4827,6 +4830,8 @@ function doFinishWorkout({ end: endAt, auto } = {}) {
   // Habcore Gym (kl14): a workout a trainer finished while leading the client says who led it (the
   // feed's card, the notes' push to that trainer).
   { const by = useStore.getState().user?.acting?.by; if (by?.id && !w.led) w.led = { kind: 'trainer', id: String(by.id), name: String(by.name || '') } }
+  // "Trening z kumplem" (kl23): "Trening z {imię}" on the summary, in the feed and the Community.
+  { const p = A.buddy?.partner; if (p?.id && !w.led) w.led = { kind: 'buddy', id: String(p.id), name: String(p.name || '') } }
   // A run/walk session's step up its ladder was only noted when the run ended (store/useCircuit.js);
   // it is taken below, with the save, and the saved workout does not carry it.
   if (Array.isArray(w.circuits)) w.circuits = withoutAdvances(w.circuits)

@@ -16,6 +16,7 @@ import { glyphOf } from '../lib/glyphs.js'
 import { leftoversBefore } from '../lib/leftovers.js'
 import { Button, Row } from './ui.jsx'
 import MiniBodyMap from './MiniBodyMap.jsx'
+import { buddyOn, startWithBuddy } from './Buddy.jsx'
 
 const ui = () => useUI.getState()
 const S = () => useStore.getState().S
@@ -57,7 +58,7 @@ function askLeftovers(left, ids) {
 // Settings → Workout → Start button → "Lets you pick"), and from Home's "Choose a different
 // workout": today's plan on top, every other routine below it (scheduled on another day or on
 // none), and a freestyle session last. One tap starts it, or opens its preview.
-function StartPicker({ close }) {
+function StartPicker({ close, buddy = false }) {
   const st = useStore(s => s.S)
   const today = todayISO()
   const sessions = daySessionsStatus(st, today).filter(x => x.routines.length)
@@ -69,7 +70,8 @@ function StartPicker({ close }) {
   const firstOpen = sessions.find(x => !x.done)
   const left = leftoversBefore(st, today, firstOpen ? firstOpen.ids : [])
   return <>
-    <h3 style={{ marginBottom: 2 }}>{t('What are we training?')}</h3>
+    <h3 style={{ marginBottom: 2 }}>{buddy ? t('Train with a buddy: what are you training?') : t('What are we training?')}</h3>
+    {buddy && <div className="muted small" style={{ marginBottom: 6 }}>{t('Pick a plan or an empty workout. Then you invite your buddy.')}</div>}
     <div className="muted small" style={{ marginBottom: 12 }}>
       {sessions.length ? t('Today is {0}. Or pick anything else.', sessions.map(nameOf).join(', ')) : t('Rest day, but no one’s stopping you.')}
     </div>
@@ -97,11 +99,13 @@ function StartPicker({ close }) {
     </>}
     <div className="list menu-list" style={{ marginBottom: 14 }}>
       <Row icon="shuffle" title={t('Freestyle workout (pick as you go)')} accessory="chevron" onClick={() => { close(); startFlow([]) }} />
+      {/* "Trening z kumplem" (kl23, components/Buddy.jsx): a workout first, then the invitation. */}
+      {!buddy && buddyOn() && <Row icon="people" title={t('Train with a buddy')} subtitle={t('The same exercises, each with your own weights')} accessory="chevron" onClick={() => { close(); startWithBuddy() }} tour="start-buddy" />}
     </div>
     <Button variant="ghost" className="dim" onClick={close}>{t('Cancel')}</Button>
   </>
 }
-export const startPickerSheet = () => ui().openSheet(close => <StartPicker close={close} />)
+export const startPickerSheet = (opts = {}) => ui().openSheet(close => <StartPicker close={close} buddy={!!opts?.buddy} />)
 
 /* ---------- the preview (#976) ---------- */
 // What the session will put on screen, built the way Start builds it (lib/session-merge.js), so

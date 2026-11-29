@@ -24,6 +24,7 @@ import { LegalLink } from '../lib/legal.jsx'
 import { ledLabel } from './WorkoutFeed.jsx'
 import { Button, SearchField, Segmented, Check, Switch, Row, SelectRow, Section, TextArea } from './ui.jsx'
 import { confirmSheet } from '../sheets.jsx'
+import { buddyOn, startWithBuddy } from './Buddy.jsx'
 import BodyMap from './BodyMap.jsx'
 import Glyph from './Glyph.jsx'
 import Icon from './Icon.jsx'
@@ -282,6 +283,8 @@ function ProfileSheet({ id, close }) {
     </div>
     {!p.me && <div className="row" style={{ gap: 8, margin: '10px 0' }}>
       <Button variant={p.following ? 'plain' : 'primary'} disabled={busy} onClick={follow} data-testid="soc-prof-follow">{p.following ? t('Following') : t('Follow')}</Button>
+      {/* "Trening z kumplem" (kl23): a workout together, the invitation sent at once. */}
+      {buddyOn() && <Button variant="tinted" icon="people" onClick={() => { close(); startWithBuddy({ person: { id, name: who.name } }) }} data-testid="soc-prof-buddy">{t('Train together')}</Button>}
     </div>}
     {p.followsMe && !p.me && <div className="small dim">{t('Follows you')}</div>}
     {p.locked ? <p className="muted" data-testid="soc-locked"><Icon name="lock" /> {t('Only the people {0} follows can see this profile.', who.name)}</p> : <>

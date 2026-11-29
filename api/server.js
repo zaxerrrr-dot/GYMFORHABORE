@@ -121,6 +121,8 @@ const GYM_LIVE = GYM_V2 && /^(1|true|yes|on)$/i.test(process.env.GYM_LIVE || '')
 // The gym's Community (local patch 0022, gymv2/social.js): on with GYM_V2 unless SOCIAL=off. Every
 // person joins by a consent of their own; until then nothing of theirs is shown to anyone.
 const SOCIAL = GYM_V2 && !/^(0|false|no|off)$/i.test(process.env.SOCIAL || '');
+// "Trening z kumplem" (local patch 0025, gymv2/buddy.js): on with GYM_LIVE unless BUDDY=off.
+const BUDDY = GYM_V2 && !/^(0|false|no|off)$/i.test(process.env.BUDDY || '');
 // Whether the admin dashboard shows a member's workouts and weigh-ins (1.4.5: off by default).
 // Off, admins see counts only; on, every look is in the activity log and the member's sharing log.
 const ADMIN_DATA_VIEW = /^(1|true|yes|on)$/i.test(process.env.ADMIN_DATA_VIEW || '');
@@ -2503,7 +2505,7 @@ const gym = GYM_V2 ? gymV2({
   merge: GYM_MERGE, writeStateAs: (uid, fn, opts) => writeStateAs(uid, fn, opts), live: GYM_LIVE,
   legal: LEGAL_ON ? { accepted: legalAccepted, record: legalRecord, required: LEGAL_REQUIRED } : null,
   sendPush: (uid, p) => sendPush(uid, p), langOf: uid => readStateCached(uid)?.lang || 'en',
-  social: SOCIAL, avatarFile: (uid, hash) => MEDIA.file(uid, hash), sendFile: (res, f, hash) => sendMediaFile(res, f, hash)
+  social: SOCIAL, buddy: BUDDY, avatarFile: (uid, hash) => MEDIA.file(uid, hash), sendFile: (res, f, hash) => sendMediaFile(res, f, hash)
 }) : null;
 // The app names the account it believes it is syncing (X-OpenGym-As). When the session now
 // belongs to another one (a trainer started or stopped leading a client in another tab, a sign-in
@@ -2757,7 +2759,7 @@ const routes = {
       // `roles` decides whether the app shows the trainer dashboard; every route checks again anyway.
       ...(TRAINERS && readSession(req) ? { trainers: { on: true, leadAccess: org.leadMode, roles: trainerRolesOf(readSession(req).id) } } : {}),
       // Gym mode v2: the role of the person (the trainer, while leading a client).
-      ...(gym && sessionOf(req) ? { gymv2: { on: true, role: gym.roleOf(sessionOf(req).actor || sessionOf(req).user), acting: !!sessionOf(req).actor, live: !!gym.live, social: !!gym.social } } : {})
+      ...(gym && sessionOf(req) ? { gymv2: { on: true, role: gym.roleOf(sessionOf(req).actor || sessionOf(req).user), acting: !!sessionOf(req).actor, live: !!gym.live, social: !!gym.social, buddy: !!gym.buddy } } : {})
     });
   },
 

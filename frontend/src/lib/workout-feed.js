@@ -47,10 +47,10 @@ export function repsDone(w) {
   return n
 }
 
-/** Who led it: { kind: 'trainer' | 'group' | 'live' | 'joint', name } or null for one's own. */
+/** Who led it: { kind: 'trainer' | 'group' | 'live' | 'joint' | 'buddy', name } or null for one's own. */
 export function ledOf(w) {
   const l = w?.led
-  if (l && typeof l === 'object' && ['trainer', 'group', 'live', 'joint'].includes(l.kind)) return { kind: l.kind, name: String(l.name || '') }
+  if (l && typeof l === 'object' && ['trainer', 'group', 'live', 'joint', 'buddy'].includes(l.kind)) return { kind: l.kind, name: String(l.name || '') }
   // From before kl14: a group workout carries its fixed name, a joined one its merge record.
   if (w?.name === 'Trening z trenerem' || w?.name === 'Workout with trainer') return { kind: 'group', name: '' }
   if (w?.gymMerge && typeof w.gymMerge === 'object') return { kind: 'joint', name: String(w.gymMerge.by?.name || '') }

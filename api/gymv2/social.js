@@ -129,7 +129,7 @@ export function publicWorkout(w, { volume = true, records = true } = {}) {
     if (isObj(e.muscleSnapshot)) { const m = cleanSet(e.muscleSnapshot, false); if (m) o.muscleSnapshot = m; }
     return o;
   });
-  const led = isObj(w?.led) && ['trainer', 'group', 'live', 'joint'].includes(w.led.kind) ? { kind: w.led.kind, name: str(w.led.name).slice(0, 40) } : null;
+  const led = isObj(w?.led) && ['trainer', 'group', 'live', 'joint', 'buddy'].includes(w.led.kind) ? { kind: w.led.kind, name: str(w.led.name).slice(0, 40) } : null;
   return {
     id: String(w.id), d: str(w.d).slice(0, 10), start: num(w.start) || null, end: num(w.end) || null,
     name: str(w.name).slice(0, 80), entries,
@@ -750,6 +750,8 @@ export function socialRoutes({
 
   return {
     routes, store, purge, sweep, exportOf,
+    // For "Trening z kumplem" (gymv2/buddy.js): the same tests of who may see whom.
+    listed, canSee, consented, blockedPair, follows, face,
     removeUser(uid) { if (purge(uid)) store.save(); },
   };
 }

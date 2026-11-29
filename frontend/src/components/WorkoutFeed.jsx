@@ -22,6 +22,7 @@ export function ledLabel(led) {
   if (!led) return ''
   if (led.kind === 'group') return led.name ? t('Group workout · {0}', led.name) : t('Group workout')
   if (led.kind === 'joint') return led.name ? t('Joint workout · {0}', led.name) : t('Joint workout')
+  if (led.kind === 'buddy') return led.name ? t('Workout together with {0}', led.name) : t('Workout with a buddy')
   if (led.kind === 'live') return led.name ? t('Live with {0}', led.name) : t('Live with trainer')
   return led.name ? t('Led by {0} (trainer)', led.name) : t('Led by your trainer')
 }

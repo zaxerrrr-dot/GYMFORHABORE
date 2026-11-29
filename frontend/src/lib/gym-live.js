@@ -80,7 +80,7 @@ export function createLiveClient({ get, update, request, storage = null, hooks =
   const eligible = () => {
     const s = get()
     const g = s.config?.gymv2
-    return !!(s.user && s.ready !== false && !s.tourSandbox && g?.on && g.live && (g.acting || g.role === 'member'))
+    return !!(s.user && s.ready !== false && !s.tourSandbox && g?.on && g.live && (g.acting || g.role === 'member' || (g.buddy && !!s.S?.active?.buddy?.id)))
   }
   const liveable = A => !!A && typeof A === 'object' && A.id != null && /^[A-Za-z0-9_-]{1,40}$/.test(String(A.id)) && !A.editingWorkoutId && !A.backfill
   const endedList = () => { try { return JSON.parse(store.get(ENDED_KEY) || '[]') } catch { return [] } }

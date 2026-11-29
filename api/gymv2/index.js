@@ -16,6 +16,7 @@ import path from 'node:path';
 import { stampEntry } from '../sync-stamps.js';
 import { findPairs, joinWorkouts, entriesCore, placeJoin, WINDOW_MS } from './merge.js';
 import { createLive, liveRoutes } from './live.js';
+import { buddyRoutes } from './buddy.js';
 import { addedNotes, trainersOf, notePush, applyNote } from './notes.js';
 import { changePushes } from './sessions.js';
 import { sessionsOf, applySessionOp, sessionChanges, overlapping, validDay } from '../sessions-core.js';
@@ -120,7 +121,9 @@ export function gymV2({
   // Habcore Gym (kl14, gymv2/notes.js): a push about a new note on a workout.
   sendPush = null, langOf = () => 'en',
   // Habcore Gym (kl20, gymv2/social.js): the gym's Community. SOCIAL=off leaves it out.
-  social: socialOn = true, avatarFile = null, sendFile = null
+  social: socialOn = true, avatarFile = null, sendFile = null,
+  // Habcore Gym (kl23, gymv2/buddy.js): "Trening z kumplem" on the live channel. BUDDY=off leaves it out.
+  buddy: buddyOn = true
 }) {
   const users = () => db().users;
   const userById = id => users().find(u => u.id === id) || null;
@@ -159,6 +162,7 @@ export function gymV2({
   const who = u => ({ id: u.id, name: String(u.name || '').slice(0, 40) });
   // Live joint training (patch 0006): the running workout of a gym client, on the server.
   const live = on && liveOn ? createLive({ dataDir }) : null;
+  let buddy = null;   // gymv2/buddy.js, made below (after the Community, whose tests it uses)
   // A workout the client's own device and a trainer's both had live is one workout already: the
   // join after the workout (0004) leaves it alone.
   const liveShared = id => !!live && live.liveShared(id);
@@ -836,7 +840,11 @@ export function gymV2({
           return c && canLead(s.user, c) ? { uid: c.id, actor: s.user, self: s.user } : null;
         }
         // A gym client's own device.
-        return isMember(s.user) && !isStaff(s.user) ? { uid: s.user.id, actor: null, self: s.user } : null;
+        if (isMember(s.user) && !isStaff(s.user)) return { uid: s.user.id, actor: null, self: s.user };
+        // A trainer or an admin training with a buddy (kl23): their own workout, while the session
+        // lasts (and to close it after).
+        if (isStaff(s.user) && buddy && (buddy.inSession(s.user.id) || live.active(s.user.id))) return { uid: s.user.id, actor: null, self: s.user };
+        return null;
       }
     }));
     // Group training (patch 0006): a trainer in their own account trains several clients at once.
@@ -1138,6 +1146,11 @@ export function gymV2({
     readStateCached, audit, sendPush, langOf, avatarFile, sendFile
   }) : null;
   if (social) Object.assign(routes, social.routes);
+  // "Trening z kumplem" (kl23): two people of the gym, each on their own live channel.
+  buddy = on && live && buddyOn ? buddyRoutes({
+    file: path.join(dataDir, 'buddy.json'), live, users, isStaff, isMember, social, readStateCached, sendPush, langOf, json, readBody, me
+  }) : null;
+  if (buddy) Object.assign(routes, buddy.routes);
   return {
     on: !!on,
     live,
@@ -1189,7 +1202,10 @@ export function gymV2({
       store.save();
       try { fs.unlinkSync(logFile(uid)); } catch { /* none */ }
       try { social?.removeUser(uid); } catch (e) { console.error('social: could not remove', uid, e.message); }
+      try { buddy?.removeUser(uid); } catch (e) { console.error('buddy: could not remove', uid, e.message); }
     },
-    social: !!social
+    social: !!social,
+    buddy: !!buddy,
+    buddyExport: uid => (buddy ? buddy.exportOf(uid) : [])
   };
 }

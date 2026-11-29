@@ -1,4 +1,5 @@
 import LiveLine from '../components/LiveLine.jsx'
+import { BuddyLine, BuddyPeek } from '../components/Buddy.jsx'
 import { dayChoiceText } from '../lib/today-label-text.js'
 import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import SwipeCards from '../components/SwipeCards.jsx'
@@ -954,6 +955,8 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
         <button className="iconbtn" aria-label={inEx(t('More'))} title={t('More')} onClick={openMore}><Icon name="more" /></button>
       </div>
     </div>
+    {/* "Trening z kumplem" (kl23): what the other one did in this exercise. */}
+    {!editing && <BuddyPeek entry={entry} />}
     {/* Kept out of progression: by hand for this session (the ⋯ menu, with its undo right here),
         or by a deload or rehab routine, which owns that choice and offers no undo. On in every
         view, compact included: it changes what the next session is built from. */}
@@ -2719,6 +2722,7 @@ function ActiveWorkout() {
     {/* In season, a corner web under the header's own buttons (components/Seasonal.jsx). */}
     <SeasonDeco spot="workout-hdr" workout />
     {!editing && !A.backfill && <LiveLine />}
+    {!editing && !A.backfill && <BuddyLine />}
     {/* ⌄ leaves the screen and keeps the session running (the tab bar's Resume brings it back);
         in the editor of a saved workout it is the ✕ that closes the editor. Finish is a labelled pill
         rather than a check that looked like a set tick: it opens the Finish sheet (Finish and save,

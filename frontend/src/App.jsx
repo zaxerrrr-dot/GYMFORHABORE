@@ -59,6 +59,8 @@ import ActingBar from './components/ActingBar.jsx'
 import LiveBanner from './components/LiveBanner.jsx'
 import InstallHint from './components/InstallHint.jsx'
 import { initGymLive } from './lib/gym-live-app.js'
+import { initBuddy } from './lib/buddy-app.js'
+import { BuddyInvites, buddyHooks } from './components/Buddy.jsx'
 import { actorLang } from './lib/gymv2.js'
 import TabBar from './components/TabBar.jsx'
 import { startOrPreview, startPickerSheet } from './components/StartSheets.jsx'
@@ -131,6 +133,8 @@ const History = lazyView(() => import('./views/History.jsx'))
 const Workouts = lazyView(() => import('./views/Workouts.jsx'))
 // Habcore Gym (kl20): the gym's Community (views/Social.jsx). The page itself says who may be there.
 const Social = lazyView(() => import('./views/Social.jsx'))
+// Habcore Gym (kl23): "Trening z kumplem" - invitations, a code (views/Buddy.jsx).
+const Buddy = lazyView(() => import('./views/Buddy.jsx'))
 const Library = lazyView(() => import('./views/Library.jsx'))
 const Muscles = lazyView(() => import('./views/Muscles.jsx'))
 // The community library of the server (views/Community.jsx): only with LIBRARY=on and the module on.
@@ -193,6 +197,8 @@ function Shell() {
       toWorkout: () => navToWorkout(),
       toHome: () => { if (String(location.hash || '').startsWith('#/workout')) nav('/home', { replace: true }) }
     })
+    // "Trening z kumplem" (kl23, lib/buddy.js): on the same live channels.
+    initBuddy({ useStore, hooks: buddyHooks })
   }, [])
   // The band names the set lines read (lib/bands.js), in step before this render's set lines.
   setKnownBands(S.bands)
@@ -449,6 +455,7 @@ function Shell() {
       <Route path="/history" element={<History />} />
       <Route path="/treningi" element={<Workouts />} />
       <Route path="/spolecznosc" element={<Social />} />
+      <Route path="/kumpel" element={<Buddy />} />
       <Route path="/library" element={<Library />} />
       <Route path="/muscles" element={<Muscles />} />
       {isOn(S, 'community') && <Route path="/community" element={<Community />} />}
@@ -503,6 +510,7 @@ function Shell() {
       <SyncBanner />
       <ActingBar />
       {!inWorkout && loc.pathname !== '/grupa' && <LiveBanner />}
+      {authed && !inWorkout && <BuddyInvites />}
       {authed && !inWorkout && !needsMobileOnboarding && !permSteps && <InstallHint />}
       {!noTabs && <TabBar onStart={startOrPreview} onPick={startPickerSheet} />}
       {!noTabs && authed && <ScrollTopButton off={loc.pathname === '/workout'} path={loc.pathname} />}
