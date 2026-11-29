@@ -25,6 +25,8 @@ Najnowsze wydanie `habcore-NN` w GYMFORHABORE → Releases. Zawiera wszystko z p
     (wcześniej telefon nic nie pokazywał, dopóki nie otworzyło się aplikacji);
   - trening zaczęty na iPhonie, gdy zegarek się nie otworzył: Ustawienia → Apple Watch pod „Otwórz na zegarku”
     mówi, dlaczego (brak aplikacji na zegarku, brak połączenia, odmowa Apple Zdrowia);
+  - otwarcie aplikacji na zegarku zawsze pokazuje trening trwający na iPhonie (zegarek sam o niego pyta);
+    pusty trening zaczęty na zegarku ustępuje treningowi z telefonu;
   - trening zaczęty na zegarku widzi teraz na żywo trener i kumpel (serwer przyjmował tylko krótsze identyfikatory).
 - Integracje zawsze włączone, przypomnienia z instrukcją dodania do ekranu głównego, brak „przełożono”
   przy zwykłym wyborze treningu, „Plany”, „Style”, „Samopoczucie”; bez asystenta AI.
@@ -39,7 +41,9 @@ i OpenGymWatch, Clean Build Folder, Run, instalacja na starą wersję (nie usuwa
 2. Aplikacja na iPhonie otwarta → na zegarku Start → trening pojawia się na telefonie od razu.
 3. Trening na iPhonie → zegarek sam otwiera Habcore Gym z tym treningiem. Jeśli nie: Ustawienia → Apple Watch –
    pierwsza linia (stan połączenia) i linia pod „Otwórz na zegarku” (powód) – zrzut ekranu.
-4. Seria odhaczona na zegarku jest na telefonie i odwrotnie; „Zakończ” na jednym kończy na drugim.
+4. Trening trwa na iPhonie, zegarek był uśpiony / aplikacja zamknięta → otwórz Habcore Gym na zegarku → od razu ten
+   trening (nie lista planów).
+5. Seria odhaczona na zegarku jest na telefonie i odwrotnie; „Zakończ” na jednym kończy na drugim.
 
 **Android:** plik `HabcoreGym-debug.apk` z tego wydania. Jeśli Android odmówi instalacji na poprzednią
 wersję („konflikt podpisu”), odinstaluj starą aplikację Habcore Gym Test i zainstaluj nową – dane są na
