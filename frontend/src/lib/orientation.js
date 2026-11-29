@@ -6,6 +6,7 @@
 // preferences and applies it in MainActivity.onCreate, so the app opens the right way up before the
 // page has even loaded.
 import { platformNow } from './platform-now.js'
+import { ORIENTATION_CHOICE } from './habcore-off.js'
 
 export const ORIENTATIONS = ['auto', 'portrait', 'landscape']
 const KEY = 'gym_orientation'
@@ -29,6 +30,8 @@ const plugin = () => pluginP || (pluginP = (async () => {
 
 export async function applyOrientation(mode = readOrientation()) {
   if (!orientationSupported()) return
+  // Habcore Gym (kl26): portrait only, a choice saved by an earlier build included.
+  if (!ORIENTATION_CHOICE) mode = 'portrait'
   try {
     const h = await plugin()
     if (h) await h.p.lock({ mode: ORIENTATIONS.includes(mode) ? mode : 'auto' })

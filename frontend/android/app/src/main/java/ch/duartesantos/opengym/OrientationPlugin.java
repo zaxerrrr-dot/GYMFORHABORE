@@ -23,9 +23,14 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class OrientationPlugin extends Plugin {
     static final String PREFS = "opengym_orientation";
     static final String KEY = "mode";
+    /** Habcore Gym: no orientation choice in this build. */
+    static final boolean ORIENTATION_CHOICE = false;
 
     /** The ActivityInfo constant for a mode; anything unknown follows the phone. */
     static int requested(String mode) {
+        // Habcore Gym (kl26): portrait only, whatever was chosen before (owner, 29 Nov); the manifest says
+        // the same. Upstream's choice comes back with ORIENTATION_CHOICE = true.
+        if (!ORIENTATION_CHOICE) return ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
         if ("portrait".equals(mode)) return ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT;
         if ("landscape".equals(mode)) return ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
         // Follow the phone, its auto-rotate switch included.

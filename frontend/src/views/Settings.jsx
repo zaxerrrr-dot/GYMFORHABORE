@@ -125,7 +125,7 @@ import { offlineBuild } from '../lib/build-caps.js'
 import NetworkLogPage, { NetworkLogRow } from './NetworkLog.jsx'
 import LicensesPage, { licT } from './Licenses.jsx'
 import { legalUrl } from '../lib/legal.jsx'
-import { AI_BUILT, WEBDAV_BUILT, SELF_HOST_COPY } from '../lib/habcore-off.js'
+import { AI_BUILT, WEBDAV_BUILT, SELF_HOST_COPY, ORIENTATION_CHOICE } from '../lib/habcore-off.js'
 import ReminderSounds from '../components/ReminderSounds.jsx'
 import DisplayRows from '../components/DisplayRows.jsx'
 import { remindBefore, REMIND_CHOICES } from '../lib/sessions-core.js'
@@ -738,7 +738,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
         )}
         {/* Android (#821): Habcore Gym alone stays upright or sideways, the phone's auto-rotate untouched.
             This device's choice, never synced. */}
-        {MOBILE && android && (
+        {MOBILE && android && ORIENTATION_CHOICE && (
           <Row icon="phoneScreen" iconTint="var(--indigo)" title={t('Screen orientation')}
             subtitle={t('Only for Habcore Gym. Your phone’s auto-rotate stays as it is.')}>
             <Segmented className="seg-inline"

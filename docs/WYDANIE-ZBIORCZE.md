@@ -19,6 +19,9 @@ Czeka na polecenie „wydanie” (merge `next` → `main` → build-ios). Serwer
   przy zamkniętej – telefon sprawdza w tle, gdy iOS pozwoli (zwykle po kilkudziesięciu minutach do kilku godzin; wcale po
   zamknięciu aplikacji gestem w przełączniku i w trybie niskiego zużycia energii); po otwarciu – zawsze od razu.
   Liczba nieprzeczytanych na ikonie; znika po otwarciu aplikacji. Przy starcie raz pyta o zgodę (z wyjaśnieniem).
+- **Tylko pion** (iPhone i Android): aplikacja nie obraca się w poziom przy włączonym autoobracaniu. Na Androidzie znika
+  Ustawienia → Trening → „Orientacja ekranu” (wcześniejszy wybór „Poziomo” przestaje działać). iPad zostaje obrotowy
+  (wielozadaniowość iPadOS tego wymaga). Filmy ćwiczeń na pełnym ekranie też w pionie (z czarnymi paskami).
 - **Push Apple przygotowany** (po zakupie Apple Developer 99 USD/rok): klucz `.p8` na serwer + `APNS=on`,
   `ustaw-push.command` w projekcie, płatny zespół w Xcode – instrukcja `docs/APNS.md`. Domyślnie wyłączony.
 
@@ -44,6 +47,8 @@ Clean Build Folder → Run (na starą wersję). Xcode doda jeden nowy App ID (li
 5. Drugie konto daje like Twojemu treningowi przy otwartej aplikacji → dymek „{imię} lubi twój trening” w ciągu minuty; przy zamkniętej –
    powiadomienie później, liczba na ikonie; dotknięcie otwiera Społeczność.
 6. Trener dodaje notatkę do treningu klienta → u klienta powiadomienie o notatce (dotknięcie otwiera trening).
+7. Pion: włącz autoobracanie, w treningu obróć telefon w poziom → aplikacja zostaje w pionie (iPhone i Android); film ćwiczenia
+   na pełnym ekranie też w pionie. Dynamic Island / ekran blokady bez zmian.
 
 ---
 

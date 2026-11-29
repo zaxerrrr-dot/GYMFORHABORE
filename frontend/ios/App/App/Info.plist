@@ -74,11 +74,13 @@
 	<array>
 		<string>arm64</string>
 	</array>
+	<!-- Habcore Gym (kl26): the iPhone app is portrait only (owner, 29 Nov: auto-rotate during a workout
+	     turned it sideways, which its screens are not made for). The iPad keeps every orientation: iPadOS
+	     multitasking (Split View, Stage Manager, resizable windows on iPadOS 26) wants them all, and the
+	     app is mainly for iPhones. -->
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>
