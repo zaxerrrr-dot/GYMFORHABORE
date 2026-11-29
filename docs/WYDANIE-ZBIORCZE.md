@@ -22,6 +22,15 @@ Czeka na polecenie „wydanie” (merge `next` → `main` → build-ios). Serwer
 - **Push Apple przygotowany** (po zakupie Apple Developer 99 USD/rok): klucz `.p8` na serwer + `APNS=on`,
   `ustaw-push.command` w projekcie, płatny zespół w Xcode – instrukcja `docs/APNS.md`. Domyślnie wyłączony.
 
+- **„Jeszcze trenujesz?” po treningu zakończonym na zegarku** (kl27, zgłoszenie właściciela): to było lokalne
+  przypomnienie iPhone'a, zaplanowane na 45 min po ostatniej serii, którą widział telefon. Gdy trening kończył się na
+  zegarku (albo synchronizacją), a aplikacja na telefonie była w tle lub iOS ją zamknął, nikt go nie odwołał. Teraz
+  każda czynność zegarka w treningu (seria, zakończenie, odrzucenie) od razu je odwołuje, także w tle, a aplikacja
+  po ponownym uruchomieniu bez treningu zawsze je kasuje.
+  **Test:** trening na iPhonie → zablokuj telefon → kilka serii i „Zakończ” na zegarku → odczekaj 50 min →
+  na iPhonie nie ma „Jeszcze trenujesz?”. Drugi test: to samo, ale po zakończeniu zamknij aplikację na iPhonie
+  gestem i otwórz ją ponownie – też bez przypomnienia.
+
 **Budowa w Xcode – jak zawsze, plus jeden target:** nowy folder z zipu → `ustaw-identyfikator.command` z **tym samym
 identyfikatorem co ostatnio** (zmienia teraz też `….widgets`) → Personal Team w **App, OpenGymWatch i OpenGymWidgets** →
 Clean Build Folder → Run (na starą wersję). Xcode doda jeden nowy App ID (limit 10 na 7 dni).

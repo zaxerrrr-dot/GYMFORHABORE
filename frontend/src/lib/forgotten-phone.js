@@ -24,7 +24,12 @@ const CHECK_MS = 30 * 1000
 let deps = null          // { useStore, useUI, finish, discard, openPrompt, closePrompt, gymOn }
 let timer = null
 let shown = null         // the card on screen: { wid, state }
-let planned = ''         // the notification planned last ("wid|at")
+// The notification planned last ("wid|at"); '' none; null: not known (Habcore Gym, kl27). A page
+// that starts again (the app killed in the background, then opened) does not know what an earlier
+// run of it planned: the question planned then stayed with iOS, and a workout that had ended in the
+// meantime (Finish on the watch, a sync) still got "Still training?" 45 minutes later. Unknown
+// counts as planned, so the first look without a workout takes it back.
+let planned = null
 
 // Handed out inside an object: a Capacitor plugin proxy answers `then` with a native call that
 // never settles, so a promise resolved with the bare proxy hangs (#42, the Coach's hang).
@@ -65,7 +70,14 @@ async function registerActions(L) {
 }
 
 /** The notification for "Still training?", planned for `at`; or none (`at` 0). Never asks for permission. */
-async function planNotification(wid, at) {
+// One plan at a time, in order: a cancel must never run before a schedule asked for earlier is done
+// (it would leave that one planned).
+let planning = Promise.resolve()
+function planNotification(wid, at) {
+  planning = planning.then(() => planOnce(wid, at), () => planOnce(wid, at))
+  return planning
+}
+async function planOnce(wid, at) {
   const key = wid && at ? wid + '|' + at : ''
   if (key === planned) return
   const L = (await ln())?.L
@@ -99,7 +111,7 @@ export function checkForgotten(now = Date.now()) {
   const { useStore, useUI } = deps
   const S = useStore.getState().S
   const A = S?.active
-  if (!A || useStore.getState().tourSandbox) { hide(); if (planned) planNotification(null, 0); return null }
+  if (!A || useStore.getState().tourSandbox) { hide(); if (planned !== '') planNotification(null, 0); return null }
   const prefs = readForgottenPrefs()
   const st = readForgottenState(A.id)
   const ui = useUI.getState()
@@ -235,4 +247,4 @@ export function startForgotten({ useStore, useUI, ...rest }) {
 }
 
 /** For the tests. */
-export function _resetForgottenPhone() { deps = null; shown = null; planned = ''; actionsRegistered = false; clearTimeout(timer) }
+export function _resetForgottenPhone() { deps = null; shown = null; planned = null; planning = Promise.resolve(); actionsRegistered = false; clearTimeout(timer) }
