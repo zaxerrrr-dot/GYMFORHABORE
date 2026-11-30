@@ -598,7 +598,7 @@ describe('Workout set completion flow', () => {
     expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), expect.objectContaining({ forSet: expect.any(Number) }))
   })
 
-  it('shows workout completion only when no unfinished unit remains', async () => {
+  it('no finish sheet when the last set is ticked (kl30): a note instead, finishing stays the button', async () => {
     await mount([
       exercise('already-done', [true], { asked: true }),
       exercise('final-hold', [false], { asked: true, target: { mode: 'time', sec: 30, weight: 0 } }),
@@ -606,7 +606,8 @@ describe('Workout set completion flow', () => {
 
     await toggleSet(0)
 
-    expect(mocks.workoutCompleteSheet).toHaveBeenCalledOnce()
+    expect(mocks.workoutCompleteSheet).not.toHaveBeenCalled()
+    expect(mocks.toast).toHaveBeenCalledWith('All sets done. Add the next exercise, or finish with the button at the bottom.')
     expect(mocks.S.active.cur).toBe(1)
     expect(mocks.startRest).not.toHaveBeenCalled()
   })
@@ -2622,13 +2623,13 @@ describe('collapsing completed workout exercises', () => {
     expect(units()[0].querySelector('.wl-summary')).toBeTruthy()
   })
 
-  it('stays on the last exercise when nothing is left, and offers the finish', async () => {
+  it('stays on the last exercise when nothing is left, and does not push the finish (kl30)', async () => {
     await mount([exercise('bench', [true]), exercise('row', [false])], 1,
       { active: { workoutView: 'list', collapseCompleted: true } })
     await toggleSet(0)   // the bench is folded already, so the row's set is the only tick on screen
     await rerender()
     expect(mocks.S.active.cur).toBe(1)
-    expect(mocks.workoutCompleteSheet).toHaveBeenCalledOnce()
+    expect(mocks.workoutCompleteSheet).not.toHaveBeenCalled()
     expect(units()[1].querySelector('.wl-summary')).toBeNull()
   })
 

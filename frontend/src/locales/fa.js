@@ -574,6 +574,7 @@ export default {
   "Your workouts. Your weights. Your profile.": "تمرین‌های شما. وزنه‌های شما. پروفایل شما.",
   "Sign in with passkey": "با کلید عبور وارد شوید",
   "Create new profile": "پروفایل جدید ایجاد کنید",
+  "All sets done. Add the next exercise, or finish with the button at the bottom.": "همه ست‌ها انجام شد. حرکت بعدی را اضافه کنید یا با دکمه پایین تمام کنید.",
   "Trainers’ favourites": "علاقه‌مندی‌های مربیان",
   "Most used": "پرکاربردترین",
   "Recently used": "اخیر",

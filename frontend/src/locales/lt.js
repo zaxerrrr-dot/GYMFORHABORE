@@ -621,6 +621,7 @@ export default {
   "Your workouts. Your weights. Your profile.": "Jūsų treniruotės. Jūsų svoriai. Jūsų profilis.",
   "Sign in with passkey": "Prisijungti su prieigos raktu",
   "Create new profile": "Sukurti naują profilį",
+  "All sets done. Add the next exercise, or finish with the button at the bottom.": "Visi priėjimai atlikti. Pridėk kitą pratimą arba baik mygtuku apačioje.",
   "Trainers’ favourites": "Trenerių mėgstami",
   "Most used": "Dažniausi",
   "Recently used": "Naujausi",

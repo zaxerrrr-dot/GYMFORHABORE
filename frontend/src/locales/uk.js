@@ -575,6 +575,7 @@ export default {
   'Your workouts. Your weights. Your profile.': 'Твої тренування. Твоя вага. Твій профіль.',
   'Sign in with passkey': 'Увійти за ключем доступу',
   'Create new profile': 'Створити новий профіль',
+  "All sets done. Add the next exercise, or finish with the button at the bottom.": "Усі підходи виконано. Додайте наступну вправу або завершіть кнопкою внизу.",
   "Trainers’ favourites": "Обране тренерів",
   "Most used": "Найчастіше",
   "Recently used": "Нещодавні",

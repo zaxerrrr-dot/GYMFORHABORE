@@ -589,6 +589,7 @@ export default {
   'Your workouts. Your weights. Your profile.': 'تمارينك. أوزانك. ملفك الشخصي.',
   'Sign in with passkey': 'تسجيل الدخول بمفتاح المرور',
   'Create new profile': 'إنشاء ملف شخصي جديد',
+  "All sets done. Add the next exercise, or finish with the button at the bottom.": "اكتملت كل المجموعات. أضف التمرين التالي أو أنهِ بالزر في الأسفل.",
   "Trainers’ favourites": "مفضلة المدربين",
   "Most used": "الأكثر استخدامًا",
   "Recently used": "الأحدث",

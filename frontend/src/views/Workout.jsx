@@ -2270,7 +2270,11 @@ function ActiveWorkout() {
     }, true)
     if (editing) return
     if (checked && !quiet) cheerRecord(idx, i)
-    if (workoutDone) workoutCompleteSheet()
+    // Habcore Gym (kl30, owner): the last set of the last exercise is mostly not the end - in a
+    // free workout, and with a trainer, the next exercise comes. No sheet asking to finish (any
+    // mode: own, planned, led, live, buddy); a short note instead, finishing stays the button at
+    // the bottom. "Mark all sets done" of a past workout still offers it (markAllDone).
+    if (workoutDone) useUI.getState().toast(t('All sets done. Add the next exercise, or finish with the button at the bottom.'))
     else if (exJustDone && cardioEntry) useUI.getState().toast(t('Cardio logged'))
     else if (exJustDone && m === 'time') useUI.getState().toast(t('Hold logged'))
 

@@ -609,6 +609,7 @@ export default {
   'Your workouts. Your weights. Your profile.': '당신의 운동. 당신의 무게. 당신의 프로필.',
   'Sign in with passkey': '패스키로 로그인',
   'Create new profile': '새 프로필 만들기',
+  "All sets done. Add the next exercise, or finish with the button at the bottom.": "모든 세트 완료. 다음 동작을 추가하거나 아래 버튼으로 마치세요.",
   "Trainers’ favourites": "트레이너 즐겨찾기",
   "Most used": "가장 많이 사용",
   "Recently used": "최근 사용",

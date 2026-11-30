@@ -636,6 +636,7 @@ export default {
   "Your workouts. Your weights. Your profile.": "Dine træninger. Dine vægte. Din profil.",
   "Sign in with passkey": "Log ind med adgangsnøgle",
   "Create new profile": "Opret ny profil",
+  "All sets done. Add the next exercise, or finish with the button at the bottom.": "Alle sæt klaret. Tilføj næste øvelse, eller afslut med knappen nederst.",
   "Trainers’ favourites": "Trænerfavoritter",
   "Most used": "Mest brugt",
   "Recently used": "Senest",

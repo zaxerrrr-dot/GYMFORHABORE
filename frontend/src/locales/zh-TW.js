@@ -605,6 +605,7 @@ export default {
   'Your workouts. Your weights. Your profile.': '掌控你的訓練、重量與個人檔案。',
   'Sign in with passkey': '使用通行密鑰登入',
   'Create new profile': '建立新個人檔案',
+  "All sets done. Add the next exercise, or finish with the button at the bottom.": "所有組已完成。加入下一個動作，或用底部按鈕結束。",
   "Trainers’ favourites": "教練收藏",
   "Most used": "最常用",
   "Recently used": "最近使用",

@@ -621,6 +621,7 @@ export default {
   'Your workouts. Your weights. Your profile.': 'Tvoje tréninky. Tvoje váhy. Tvůj profil.',
   'Sign in with passkey': 'Přihlásit se přístupovým klíčem',
   'Create new profile': 'Vytvořit nový profil',
+  "All sets done. Add the next exercise, or finish with the button at the bottom.": "Všechny série hotové. Přidej další cvik nebo ukonči tlačítkem dole.",
   "Trainers’ favourites": "Oblíbené trenérů",
   "Most used": "Nejčastější",
   "Recently used": "Nedávné",

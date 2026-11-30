@@ -623,6 +623,7 @@ export default {
   'Your workouts. Your weights. Your profile.': 'Dina pass. Dina vikter. Din profil.',
   'Sign in with passkey': 'Logga in med passkey',
   'Create new profile': 'Skapa ny profil',
+  "All sets done. Add the next exercise, or finish with the button at the bottom.": "Alla set klara. Lägg till nästa övning eller avsluta med knappen längst ner.",
   "Trainers’ favourites": "Tränarfavoriter",
   "Most used": "Mest använda",
   "Recently used": "Senaste",

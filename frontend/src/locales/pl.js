@@ -609,6 +609,7 @@ export default {
   'Your workouts. Your weights. Your profile.': 'Twoje treningi. Twoje ciężary. Twój profil.',
   'Sign in with passkey': 'Zaloguj się kluczem dostępu',
   'Create new profile': 'Utwórz nowy profil',
+  "All sets done. Add the next exercise, or finish with the button at the bottom.": "Wszystkie serie zrobione. Dodaj kolejne ćwiczenie albo zakończ przyciskiem na dole.",
   "Trainers’ favourites": "Ulubione trenerów",
   "Most used": "Najczęściej",
   "Recently used": "Ostatnio",

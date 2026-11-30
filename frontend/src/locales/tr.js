@@ -609,6 +609,7 @@ export default {
   'Your workouts. Your weights. Your profile.': 'Senin antrenmanların. Senin ağırlıkların. Senin profilin.',
   'Sign in with passkey': 'Geçiş anahtarıyla giriş yap',
   'Create new profile': 'Yeni profil oluştur',
+  "All sets done. Add the next exercise, or finish with the button at the bottom.": "Tüm setler tamam. Sonraki egzersizi ekle ya da alttaki düğmeyle bitir.",
   "Trainers’ favourites": "Antrenör favorileri",
   "Most used": "En çok kullanılan",
   "Recently used": "Son kullanılan",
