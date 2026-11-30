@@ -2936,10 +2936,13 @@ function ActiveWorkout() {
     {/* Finish is a full-width primary button once every set is done; before that it is the quiet
         "Finish workout early" line, since the header's Finish already covers the early way out. */}
     {(() => {
-      const exDone = A.entries.filter(e => e.sets.length && e.sets.every(s => s.done)).length
-      const allDone = A.entries.length > 0 && exDone === A.entries.length
+      // Habcore Gym (kl30.4, owner): only a plan has a number of exercises to reach. A free workout
+      // (and what was added on top of a plan) always says "Finish workout"; the count is the plan's.
+      const planned = A.entries.filter(e => e.rid && !e.addedInSession)
+      const exDone = planned.filter(e => e.sets.length && e.sets.every(s => s.done)).length
+      const allDone = !planned.length || exDone === planned.length
       return <button className={allDone ? 'btn primary' : 'btn ghost dim'} onClick={finishWorkout}>
-        {editing ? t('Save changes') : allDone ? t('Finish workout') : t('Finish workout early · {0} exercises', exDone + '/' + A.entries.length)}
+        {editing ? t('Save changes') : allDone ? t('Finish workout') : t('Finish workout early · {0} exercises', exDone + '/' + planned.length)}
       </button>
     })()}
     <div className="workout-end-spacer" />

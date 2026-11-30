@@ -670,6 +670,16 @@ describe('Workout add exercise flow', () => {
     expect(mocks.exConfigSheet.mock.calls.at(-1)[7]).toBe('Add to this workout')
   })
 
+  it('kl30.4: a free workout always says Finish workout; a plan counts only its planned exercises', async () => {
+    const label = () => [...container.querySelectorAll('button')].map(b => b.textContent.trim()).find(x => /^Finish workout/.test(x))
+    await mount([exercise('free-a', [true]), exercise('free-b', [false])])
+    expect(label()).toBe('Finish workout')
+    await mount([exercise('plan-a', [true], { rid: 'r1' }), exercise('plan-b', [false], { rid: 'r1' }), exercise('extra', [false], { rid: 'r1', addedInSession: true })])
+    expect(label()).toBe('Finish workout early · 1/2 exercises')
+    await mount([exercise('plan-a', [true], { rid: 'r1' }), exercise('extra', [false], { rid: 'r1', addedInSession: true })])
+    expect(label()).toBe('Finish workout')
+  })
+
   it('kl30.3: one exercise at a time - the picker closes once it is added (the "+" and the config sheet), the workout shows it', async () => {
     await mount([exercise('first', [true], { asked: true })])
     const close = vi.fn()
