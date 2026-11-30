@@ -2,4 +2,4 @@
 // pairing, no server question); the public Terms and Privacy pages live beside it. A build for
 // another address sets VITE_HABCORE_SERVER (after the move to the target server, see
 // APP-STORE-PRYWATNOSC.md, step 7).
-export const HABCORE_SERVER = ((import.meta.env || {}).VITE_HABCORE_SERVER || 'https://sv.metin2sp.pl/opengym').replace(/\/+$/, '')
+export const HABCORE_SERVER = ((import.meta.env || {}).VITE_HABCORE_SERVER || 'https://app.habcore.pl').replace(/\/+$/, '')

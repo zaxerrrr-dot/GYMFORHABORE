@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Habcore Gym's privacy manifest (local patch 0013, kl11), matching the Privacy policy
-     (https://sv.metin2sp.pl/opengym/privacy): no tracking, no ads, no analytics. With an account on
+     (https://app.habcore.pl/privacy): no tracking, no ads, no analytics. With an account on
      the Habcore server the app stores there what the person logs: their name, an optional sign-in
      e-mail, a user id, workouts and body data (health and fitness data), progress photos and exercise
      videos, voice clips for the rest timer and their notes. All of it linked to the
