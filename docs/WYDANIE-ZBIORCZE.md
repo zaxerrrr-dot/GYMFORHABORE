@@ -22,6 +22,14 @@ Czeka na polecenie „wydanie” (merge `next` → `main` → build-ios). Serwer
 - **Tylko pion** (iPhone i Android): aplikacja nie obraca się w poziom przy włączonym autoobracaniu. Na Androidzie znika
   Ustawienia → Trening → „Orientacja ekranu” (wcześniejszy wybór „Poziomo” przestaje działać). iPad zostaje obrotowy
   (wielozadaniowość iPadOS tego wymaga). Filmy ćwiczeń na pełnym ekranie też w pionie (z czarnymi paskami).
+- **Ważenia z Apple Zdrowie** (błąd habcore-20): import był, ale za przełącznikiem Ustawienia → Integracje → Apple Zdrowie →
+  „Ważenia z innych aplikacji”, domyślnie wyłączonym na każdym nowym telefonie (Habcore = nowa aplikacja dla iOS) – stąd ani jedno
+  ważenie. Teraz: telefon, który zapisuje do Apple Zdrowie (uprawnienie do Wagi jest wtedy dane), pobiera ważenia sam; w **Ciało** stały
+  przełącznik „Pobieraj ważenia z Apple Zdrowie” (na Androidzie – z Health Connect; prosi też o tkankę tłuszczową i beztłuszczową masę);
+  pierwszy odczyt na iPhonie z 90 dni (było 30), bez duplikatów (po identyfikatorze próbki, także tych wziętych kiedyś przez openGym),
+  własne zapisy Habcore pomijane. Nowe ważenia: przy każdym otwarciu aplikacji / powrocie na wierzch i co 10 min, gdy jest otwarta
+  (nie w tle: budzenie przez HealthKit wymaga uprawnienia background-delivery, a dziennik ważeń żyje w aplikacji – po otwarciu
+  i tak dochodzą od razu).
 - **Push Apple przygotowany** (po zakupie Apple Developer 99 USD/rok): klucz `.p8` na serwer + `APNS=on`,
   `ustaw-push.command` w projekcie, płatny zespół w Xcode – instrukcja `docs/APNS.md`. Domyślnie wyłączony.
 
@@ -49,6 +57,9 @@ Clean Build Folder → Run (na starą wersję). Xcode doda jeden nowy App ID (li
 6. Trener dodaje notatkę do treningu klienta → u klienta powiadomienie o notatce (dotknięcie otwiera trening).
 7. Pion: włącz autoobracanie, w treningu obróć telefon w poziom → aplikacja zostaje w pionie (iPhone i Android); film ćwiczenia
    na pełnym ekranie też w pionie. Dynamic Island / ekran blokady bez zmian.
+8. Ważenia: otwórz Ciało → przełącznik „Pobieraj ważenia z Apple Zdrowie” jest włączony (sam, gdy zapis do Zdrowia był włączony) →
+   po chwili na liście ważenia z ostatnich dni (np. 27.11 – 84 kg) z ikoną Zdrowia, każde raz; nowe ważenie z wagi → otwórz aplikację →
+   pojawia się w ciągu kilku sekund.
 
 ---
 

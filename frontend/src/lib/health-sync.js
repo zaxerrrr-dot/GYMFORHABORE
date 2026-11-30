@@ -32,7 +32,7 @@ import { speedUnitOf } from './speed.js'
 export const HEALTH_FILE = 'opengym-health.json'
 // How many ids of records the store refused are remembered (syncOnce, `refused`).
 export const REFUSED_MAX = 50
-const OFF = { on: false, kcalAsked: false, written: {}, at: 0, error: null, readHr: false, readWeight: false, wHistory: false, wCursor: 0, seen: {}, hrTried: {}, readError: null, readBody: false, body: {}, bCursor: 0, readVitals: false, vitals: {}, readSport: false, sCursor: 0 }
+const OFF = { on: false, kcalAsked: false, written: {}, at: 0, error: null, readHr: false, readWeight: false, wHistory: false, wCursor: 0, seen: {}, hrTried: {}, readError: null, readBody: false, body: {}, bCursor: 0, readVitals: false, vitals: {}, readSport: false, sCursor: 0, wAuto: false }
 
 // Wrapped in an object, as in rest-alert.js: a Capacitor plugin proxy answers `then`, so a
 // promise resolved with the bare proxy never settles.
@@ -202,7 +202,9 @@ export async function enableHealth(S) {
   if (!granted) return { ok: false, reason: 'denied' }
   const h = await loadHealth()
   // The default ask includes active energy (optional: refusing it keeps the rest on).
-  await saveHealth({ ...h, on: true, error: null, kcalAsked: true })
+  // Habcore Gym (kl26): the same dialog asks to read the weight, so reading weigh-ins comes on with it
+  // (once: switched off later, it stays off).
+  await saveHealth({ ...h, on: true, error: null, kcalAsked: true, ...(h.wAuto ? {} : { readWeight: true, wAuto: true }) })
   await mirrorOn(true)
   const after = await syncHealth(S)
   return { ok: !after?.error, reason: after?.error || null, health: after }
@@ -247,11 +249,29 @@ export function initHealthSync(getState, apply = null) {
   }).catch(() => {})
   // Once at launch, for a workout finished just before the app was closed. Reading the file here
   // also settles whether it is on, which the saves wait for (syncHealth).
-  setTimeout(() => loadHealth().then(h => {
+  setTimeout(() => loadHealth().then(async h => {
     mirrorOn(h.on)
+    h = await autoWeightRead(h)
     readHealth(getState, { force: true }).catch(() => {})
     return syncHealth(getState())
   }).catch(() => {}), 3000)
+}
+
+/**
+ * Habcore Gym (kl26): a phone that writes to Apple Health already allowed reading the weight (the
+ * write switch's dialog asks for it, AppleHealthPlugin readTypes), yet the weigh-ins read stayed off
+ * until its own switch, which nobody found. Once per phone it is switched on for such a phone; a
+ * switch turned off afterwards stays off. Health Connect says what was granted, so Android is left to
+ * the switch in Body.
+ */
+export async function autoWeightRead(h) {
+  if (!h || h.wAuto) return h
+  const p = await plugin().catch(() => null)
+  if (!p || p.platform !== 'ios' || !h.on) return h
+  const out = { ...h, readWeight: true, wAuto: true, readError: null }
+  await saveHealth(out)
+  told(out)
+  return out
 }
 
 /* ------------------------------------------------------------------ reading back (v1.4.3) -- */
@@ -270,6 +290,10 @@ export const WEIGHT_FIRST_MS = 30 * 24 * 3600e3
 // year instead, so a scale's weigh-ins from before Habcore Gym arrive too. Asked for with the weight;
 // refused, the read simply stays at 30 days.
 export const WEIGHT_HISTORY_MS = 365 * 24 * 3600e3
+// Habcore Gym (kl26): Apple Health has no history permission and gives everything it holds, so an iPhone's
+// first read goes back 90 days (a scale used before Habcore Gym; the same samples read by another app before
+// are left out by their id, lib/health-read.js mergeWeighIns).
+export const WEIGHT_FIRST_IOS_MS = 90 * 24 * 3600e3
 const WEIGHT_MARGIN_MS = 2 * 24 * 3600e3
 const SEEN_KEEP_MS = 60 * 24 * 3600e3
 
@@ -387,7 +411,7 @@ async function readOnce(getState, force, now, applyFn) {
     try {
       let res
       try {
-        res = await p.HC.readWeights({ since: sinceFor(h.wHistory ? WEIGHT_HISTORY_MS : WEIGHT_FIRST_MS) })
+        res = await p.HC.readWeights({ since: sinceFor(h.wHistory ? WEIGHT_HISTORY_MS : p.platform === 'ios' ? WEIGHT_FIRST_IOS_MS : WEIGHT_FIRST_MS) })
       } catch (e) {
         // The history permission taken back in Health Connect's settings: the 30 days still read.
         if (!(h.wHistory && e?.code === 'permission')) throw e
@@ -412,7 +436,7 @@ async function readOnce(getState, force, now, applyFn) {
   // newest reading seen, with the same margin as weigh-ins; the first read as far back as they go.
   if (h.readBody && (force ? now - lastBodyRead >= RESUME_EVERY_MS : now - lastBodyRead >= READ_EVERY_MS)) {
     try {
-      const since = h.bCursor > 0 ? Math.max(h.bCursor - WEIGHT_MARGIN_MS, now - WEIGHT_HISTORY_MS) : now - (h.wHistory ? WEIGHT_HISTORY_MS : WEIGHT_FIRST_MS)
+      const since = h.bCursor > 0 ? Math.max(h.bCursor - WEIGHT_MARGIN_MS, now - WEIGHT_HISTORY_MS) : now - (h.wHistory ? WEIGHT_HISTORY_MS : p.platform === 'ios' ? WEIGHT_FIRST_IOS_MS : WEIGHT_FIRST_MS)
       const res = await p.HC.readBody({ since })
       lastBodyRead = now
       const records = Array.isArray(res?.records) ? res.records : []

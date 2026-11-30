@@ -24,7 +24,8 @@ export const LB_PER_KG = 2.2046226218
 const KG_MIN = 20
 const KG_MAX = 400
 // Packages and bundle ids that are Habcore Gym: the app, its test build, the Apple Watch app.
-const OWN = /^ch\.duartesantos\.opengym(\.|$)/
+// Habcore Gym (kl26): its own bundle ids too (pl.habcore.gym and the ids ustaw-identyfikator.command makes).
+const OWN = /^(ch\.duartesantos\.opengym|pl\.habcore\.gym)(\.|$)/
 
 /** Whether a record in the hub is one Habcore Gym wrote itself (by its client id or by its origin). */
 export function isOwnRecord(rec) {

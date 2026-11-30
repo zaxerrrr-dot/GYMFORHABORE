@@ -194,6 +194,32 @@ describe('weigh-ins', () => {
     expect((await hs.enableRead('weight', getState, { apply })).ok).toBe(true)
     expect(S.bodyweight[0].src).toBe('ah')
   })
+
+  // Habcore Gym (kl26): the iPhone's first read goes 90 days back; a weigh-in another phone (or openGym before
+  // the move to Habcore Gym) already took from the same sample is not taken twice.
+  it('on the iPhone reads 90 days back, without the ones already in the log', async () => {
+    vi.resetModules(); h.platform = 'ios'; hs = await import('./health-sync.js')
+    const { hubReadingId } = await import('./health-read.js')
+    const old = rec(24 * 60, 84)
+    S.bodyweight = [{ d: new Date(old.t).toISOString().slice(0, 10), w: 84, t: old.t, src: 'ah', ins: [{ id: hubReadingId(old), w: 84, t: old.t, src: 'ah', at: '' }] }]
+    h.weights = [old, rec(2, 83.2), rec(3, 83.4, { origin: 'pl.habcore.gym' })]
+    await hs.enableRead('weight', getState, { apply })
+    expect(reads('readWeights')[0][1].since).toBe(NOW - 90 * 24 * 3600e3)
+    expect(S.bodyweight.map(b => b.w).sort()).toEqual([83.2, 84])
+    expect(S.bodyweight.find(b => b.w === 84).ins).toHaveLength(1)
+  })
+
+  it('a phone that writes to Apple Health reads weigh-ins by itself, once', async () => {
+    vi.resetModules(); h.platform = 'ios'; hs = await import('./health-sync.js')
+    const f = await hs.loadHealth()
+    const on = await hs.autoWeightRead({ ...f, on: true })
+    expect(on.readWeight).toBe(true)
+    expect(file().wAuto).toBe(true)
+    await hs.disableRead('weight')
+    expect((await hs.autoWeightRead(await hs.loadHealth())).readWeight).toBe(false)
+    vi.resetModules(); h.platform = 'ios'; hs = await import('./health-sync.js')
+    expect((await hs.autoWeightRead({ ...(await hs.loadHealth()), on: false, wAuto: false })).readWeight).toBe(false)
+  })
 })
 
 // Idea from #801 (antoni-heredia): Health Connect's history permission lets the first read of

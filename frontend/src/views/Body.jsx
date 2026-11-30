@@ -19,6 +19,7 @@ import StatsTabs from '../components/StatsTabs.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, NumberField, Section, Segmented } from '../components/ui.jsx'
 import { confirmSheet } from '../sheets.jsx'
+import HealthWeightCard from '../components/HealthWeightCard.jsx'
 
 /* Habcore Gym (patch 0015, kl13): "Ciało", the body module. The profile it needs (sex, date of
    birth, height: asked once, a trainer leading the client can fill them in), the latest reading
@@ -208,6 +209,8 @@ export default function Body() {
       {S.sex === 'female' ? t('Female') : t('Male')} · {t('{0} yrs', age)} · {fmtNum(S.heightCm)} cm{picked ? ' · ' + t('Goal') + ': ' + GOALS().find(g => g.value === picked).label : ''}
       <button type="button" className="linkbtn" onClick={bodyProfileSheet} style={{ marginInlineStart: 8 }}>{t('Edit')}</button>
     </div>}
+
+    <HealthWeightCard />
 
     {latest ? <div className="card body-latest" data-body-latest>
       <div className="muted small">{t('Latest')} · {fmtDate(latest.d, true)}{latest.at ? ' ' + latest.at : ''}</div>
