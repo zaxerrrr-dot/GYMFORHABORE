@@ -25,7 +25,7 @@
 // Merge rules: live-core.js (field-level last-writer-wins on the server's clock, deterministic).
 import fs from 'node:fs';
 import path from 'node:path';
-import { applyOps, opOk, summaryOf, LIVE_V } from './live-core.js';
+import { applyOps, opOk, summaryOf, alive, LIVE_V } from './live-core.js';
 
 export const OPS_KEEP = 1500;
 export const MAX_OPS_PER_PUSH = 3000;
@@ -43,6 +43,20 @@ const DEV_RE = /^[A-Za-z0-9_-]{1,40}$/;
 // A workout's id: the phone's own (8-13 characters), or one the Apple Watch started ("watch-" and a
 // UUID, 42 characters). The 40 of a device id refused every workout started on the watch (kl24).
 const WID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+
+// The exercise id of every exercise row (e:<lid>) still there: lid -> id.
+function exOfRows(el) {
+  const m = new Map();
+  for (const k of Object.keys(el || {})) {
+    if (!k.startsWith('e:')) continue;
+    const e = el[k];
+    const v = e?.f?.id;
+    if (!v || v.u || v.v == null || !alive(e)) continue;
+    m.set(k, String(v.v));
+  }
+  return m;
+}
+const addedEx = (a, b) => [...new Set([...b].filter(([k, id]) => a.get(k) !== id).map(([, id]) => id))];
 
 export function createLive({ dataDir, now = () => Date.now() }) {
   const dir = path.join(dataDir, 'gymv2-live');
@@ -170,7 +184,11 @@ export function createLive({ dataDir, now = () => Date.now() }) {
     const keysAfter = new Set(Object.keys(d.el));
     for (const op of fixed) keysAfter.add(op.k);
     if (keysAfter.size > MAX_ELEMENTS) throw Object.assign(new Error('too many rows'), { status: 413, code: 'too-large' });
+    // kl30: the exercise of every row whose exercise changed (a new row, a swap), for a trainer's
+    // "Ulubione trenerów" (index.js); a client's own device adds nothing there.
+    const exBefore = actor ? exOfRows(d.el) : null;
     applyOps(d.el, fixed);
+    const exAdded = actor ? addedEx(exBefore, exOfRows(d.el)) : [];
     for (const op of fixed) { d.seq++; d.ops.push({ ...op, s: d.seq }); }
     if (d.ops.length > OPS_KEEP) d.ops = d.ops.slice(-OPS_KEEP);
     d.updatedAt = t;
@@ -179,7 +197,9 @@ export function createLive({ dataDir, now = () => Date.now() }) {
     noteIndex(d);
     if (fixed.length) notify(uid);
     const back = Number.isInteger(s) ? since(d, s) : null;
-    return back ? { live: back, now: t } : { live: full(d), now: t };
+    const out = back ? { live: back, now: t } : { live: full(d), now: t };
+    if (exAdded.length) Object.defineProperty(out, 'exAdded', { value: exAdded, enumerable: false });
+    return out;
   }
 
   function end(uid, { wid, how, dev, actor }) {
@@ -244,7 +264,7 @@ export function createLive({ dataDir, now = () => Date.now() }) {
  *     client, checked on every request (the trainer may lead that client right now).
  * → { uid, actor } or null.
  */
-export function liveRoutes({ live, json, readBody, sessionOf, resolve, log }) {
+export function liveRoutes({ live, json, readBody, sessionOf, resolve, log, onTrainerEx = null }) {
   const who = u => ({ id: u.id, name: String(u.name || '').slice(0, 40) });
   function gate(req, res, as) {
     const s = sessionOf(req);
@@ -320,6 +340,7 @@ export function liveRoutes({ live, json, readBody, sessionOf, resolve, log }) {
       const s = gate(req, res, str(body.as)); if (!s) return;
       try {
         const out = live.push(s.uid, { wid: str(body.wid), ops: body.ops, dev: str(body.dev), actor: s.actor || null, since: Number.isInteger(body.since) ? body.since : null });
+        if (out.exAdded && s.actor && onTrainerEx) { try { onTrainerEx(s.uid, str(body.wid), out.exAdded, s.actor); } catch (e) { console.error('live trainer favs', e.message); } }
         json(res, 200, out);
       } catch (e) {
         if (!e.status) throw e;

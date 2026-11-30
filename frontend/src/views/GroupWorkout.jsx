@@ -44,7 +44,7 @@ function MemberPanel({ G, m, members, onNext, now }) {
   const add = () => exercisePicker(ex => {
     G.addExercise(ex.id, [m.id, ...also.filter(id => others.some(o => o.id === id))])
     toast(`„${exName(ex.id)}” → ${[m.name, ...others.filter(o => also.includes(o.id)).map(o => o.name)].join(', ')}`)
-  })
+  }, { forState: m.doc })   // kl30: "Ulubione" = this member's own history and stars
   const finishOne = async () => {
     try { const how = await G.finish(m.id); toast(g(how === 'phone' ? 'savedPhone' : 'savedServer', m.name)) } catch (e) { toast(gErr(e)) }
   }

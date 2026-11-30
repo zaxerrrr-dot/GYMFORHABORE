@@ -117,7 +117,8 @@ import WarmupConfig from './components/WarmupConfig.jsx'
 import { warmupModeOf, ownRowsOf } from './lib/warmup-ramp.js'
 import { useSheetKeyboard, useRevealActiveChip, tappable } from './lib/use-sheet-keyboard.js'
 import { useAutoMore } from './lib/use-auto-more.js'
-import { isFav, toggleFav, sortFavouritesFirst, sortYoursFirst } from './lib/favourites.js'
+import { isFav, toggleFav, sortFavouritesFirst, sortYoursFirst, historyOf, favouritesWithHistory } from './lib/favourites.js'
+import { trainerFavsOn, useTrainerFavs, loadTrainerFavs, setTrainerFav, sortTrainerFavs } from './lib/trainer-favs.js'
 import { buildSessionEntries, buildPlannedEntry, buildSessionEntry, plannedConfigOf } from './lib/session-start.js'
 import { finishCompare, finishCardio } from './lib/finish-compare.js'
 import { workoutFit, fitFileName } from './lib/fit-export.js'
@@ -1555,6 +1556,26 @@ function FavButton({ id }) {
     <Icon name={fav ? 'starFill' : 'star'} />
   </button>
 }
+// Habcore Gym (kl30): beside the star, for trainers only - the gym's shared "Ulubione trenerów".
+function TrainerFavButton({ id }) {
+  const on = useStore(s => trainerFavsOn(s.config))
+  const items = useTrainerFavs(s => s.items)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { if (on) loadTrainerFavs() }, [on])
+  if (!on) return null
+  const has = (items || []).some(x => x.id === String(id))
+  const flip = async () => {
+    setBusy(true)
+    try {
+      await setTrainerFav(id, !has)
+      toast(has ? t('Removed from trainers’ favourites. It won’t come back by itself for 30 days.') : t('Added to trainers’ favourites'))
+    } catch (e) { toast(e?.message || t('Could not load')) } finally { setBusy(false) }
+  }
+  return <button type="button" className={'iconbtn tfav-btn' + (has ? ' on' : '')} aria-pressed={has} disabled={busy} data-testid="tfav-btn"
+    aria-label={has ? t('Remove from trainers’ favourites') : t('Add to trainers’ favourites')} title={t('Trainers’ favourites')} onClick={flip}>
+    <Icon name="people" />
+  </button>
+}
 
 function ExerciseDetail({ ex, close }) {
   useLang() // the description and steps arrive in their own chunk the first time a sheet asks
@@ -1570,7 +1591,7 @@ function ExerciseDetail({ ex, close }) {
   return <>
     <div className="row between" style={{ gap: 8, alignItems: 'flex-start' }}>
       <h3 className={'exdetail-name ' + exerciseNameClass(ex)}>{exerciseNameFor(ex)}</h3>
-      <FavButton id={ex.id} />
+      <span className="row" style={{ gap: 2 }}><TrainerFavButton id={ex.id} /><FavButton id={ex.id} /></span>
     </div>
     <Media ex={ex} />
     <div className="row" style={{ gap: 6, flexWrap: 'wrap', margin: '10px 0' }}>
@@ -2013,8 +2034,20 @@ function usageMap(st) {
 }
 // The swap pickers' own scope (#473): exercises sharing the swapped exercise's target muscle.
 const SAME = '≈'
-function ExercisePicker({ onPick, title, close, like, actionIcon, backups, askCoach }) {
+// Habcore Gym (kl30): "Ulubione trenerów", the gym's shared list (trainers only).
+const TFAV = '♥'
+function ExercisePicker({ onPick, title, close, like, actionIcon, backups, askCoach, forState }) {
   const st = useStore(s => s.S)
+  // Whose "Ulubione" these are (kl30): the document the exercise goes to - one's own, the client a
+  // trainer leads (that client's document is the store's), or a group member's (forState).
+  const hs = forState && typeof forState === 'object' ? forState : st
+  const hist = useMemo(() => historyOf(hs), [hs.workouts])
+  const tOn = useStore(s => trainerFavsOn(s.config))
+  const tItems = useTrainerFavs(s => s.items)
+  const tErr = useTrainerFavs(s => s.error)
+  const [tOrder, setTOrder] = useState('top')
+  useEffect(() => { if (tOn) loadTrainerFavs(true) }, [tOn])
+  const tMap = useMemo(() => new Map((tItems || []).map(x => [x.id, x])), [tItems])
   const isSwap = !!like || title === t('Swap exercise') || title === t('Replace exercise') || title === 'Swap exercise' || title === 'Replace exercise'
   const quickIcon = actionIcon || (isSwap ? 'swap' : 'plus')
   const quickLabel = e => isSwap
@@ -2033,7 +2066,7 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups, askCo
     if (!likeTg) return ''
     const prof = activeProfile(st)
     return sameMuscleFirst(allExercises(st), likeEx).some(e => !prof || exAvailable(st, e)) ? SAME : ''
-  })                                        // '' = all, '★' = chosen, '☆' = favourites, '≈' = same muscle, else a body part
+  })                                        // '' = all, '☆' = favourites (stars + history), '♥' = trainers' favourites, '≈' = same muscle, else a body part
   const [eq, setEq] = useState('')          // '' = any equipment
   const [cat, setCat] = useState('')        // '' = any type
   const [showAll, setShowAll] = useState(false)
@@ -2052,9 +2085,16 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups, askCo
   const gymS = gym == null ? st : { ...st, equipFilterOn: !!gym, activeEquipId: gym || st.activeEquipId }
   const profile = activeProfile(gymS)
   const profiles = st.equipProfiles || []
-  const inScope = e => bp === '★' ? usage[e.id] : bp === '☆' ? isFav(st, e.id) : (!bp || e.bp === bp)
+  const inScope = e => bp === '★' ? usage[e.id] : bp === '☆' ? (isFav(hs, e.id) || !!hist[e.id]) : bp === TFAV ? tMap.has(e.id) : (!bp || e.bp === bp)
   let inPart = searchExercises(bp === SAME ? sameMuscleFirst(all, likeEx) : all.filter(inScope), q)
   if (bp === '★') inPart = [...inPart].sort((a, b) => (usage[b.id] - usage[a.id]) || exerciseNameFor(a).localeCompare(exerciseNameFor(b)))
+  // kl30: with nothing typed, "Ulubione" lists the stars first, then what was done most often;
+  // "Ulubione trenerów" the most used (or the latest) first.
+  if (!q.trim() && (bp === '☆' || bp === TFAV)) {
+    const byId = new Map(all.map(e => [e.id, e]))
+    inPart = bp === '☆' ? favouritesWithHistory(hs, id => byId.get(id), hist)
+      : sortTrainerFavs(tItems, tOrder).map(x => byId.get(x.id)).filter(Boolean)
+  }
   // The Library's Type row (issue #521), with its fallback: a type the search or muscle group
   // narrowed away is ignored for this view, not forgotten.
   const { opts: catOpts, on: catOn, list: base } = byCategory(inPart, cat)
@@ -2069,17 +2109,17 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups, askCo
   // favourites leading within each half.
   // While searching, what you have logged or planned follows right after them.
   const narrowedList = eqOn ? eqFiltered.filter(e => e.eq === eqOn) : eqFiltered
-  const ranked = q.trim() ? sortYoursFirst(narrowedList, st, usage) : sortFavouritesFirst(narrowedList, st)
+  const ranked = (bp === '☆' || bp === TFAV) && !q.trim() ? narrowedList : q.trim() ? sortYoursFirst(narrowedList, hs, usage) : sortFavouritesFirst(narrowedList, hs)
   const f = bp === SAME ? sameMuscleFirst(ranked, likeEx) : ranked
-  const showSuggestions = !!like && !q.trim() && bp !== '★' && bp !== '☆'
+  const showSuggestions = !!like && !q.trim() && bp !== '★' && bp !== '☆' && bp !== TFAV
   // A planned backup is already listed first, so it is not suggested a second time.
   const pool = backupList.length && !q.trim() ? f.filter(e => !backupList.includes(e)) : f
   const closeMatches = showSuggestions ? suggestedSubstitutes(pool, likeEx) : []
   const suggested = closeMatches.length ? closeMatches : showSuggestions ? relatedSubstitutes(pool, likeEx) : []
   const remaining = f.filter(e => !suggested.includes(e))
-  const chosenCount = Object.keys(usage).length
-  const favCount = (st.favEx || []).length
-  const special = bp === '★' || bp === '☆'
+  // "Ulubione" (kl30): the stars and every exercise done before, counted once.
+  const favCount = new Set([...(hs.favEx || []), ...Object.keys(hist)]).size
+  const special = bp === '★' || bp === '☆' || bp === TFAV
   // The Library's live result count (GitLab !31), for the same reason: how many are left.
   const narrowed = !!(q.trim() || bp || eqOn || catOn)
   useRevealActiveChip(bpStrip, bp)
@@ -2093,8 +2133,22 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups, askCo
     ? similarExercises((profile && !showAll ? all.filter(e => exAvailable(gymS, e)) : all).filter(e => bp === SAME || !bp || e.bp === bp), q, f, f.length ? 12 : 30)
     : []
   // The name opens the config sheet, stretched over the row; the quick add is its sibling (card dismiss pass).
-  const pickRow = e => <div key={e.id} className="item tap-host">
-        <Thumb ex={e} /><button type="button" className="grow item-open tap-main" onClick={() => onPick(e)}><span className={`tt ${exerciseNameClass(e)}`}>{isFav(st, e.id) && <Icon name="starFill" className="fav-star" />}{exerciseNameFor(e)}</span><span className="ss capitalize">{t(MUSCLE_NAME[e.tg] || e.tg || e.bp)} · {t(e.eq)}</span></button>
+  // kl30: how often and when last - the person's own history on "Ulubione", the gym's on "Ulubione trenerów".
+  const metaOf = e => {
+    const h = bp === TFAV ? tMap.get(e.id) : bp === '☆' ? hist[e.id] : null
+    if (!h || !h.n) return null
+    const day = bp === TFAV ? (h.last ? isoOf(new Date(h.last)) : '') : h.last
+    return day ? t('{0}× · last {1}', fmtNum(h.n), fmtDate(day)) : `${fmtNum(h.n)}×`
+  }
+  const takeOut = async e => {
+    try {
+      await setTrainerFav(e.id, false)
+      ui().toast(t('Removed from trainers’ favourites. It won’t come back by itself for 30 days.'), { action: t('Undo'), onAction: () => { setTrainerFav(e.id, true).catch(() => {}) } })
+    } catch (err) { toast(err?.message || t('Could not load')) }
+  }
+  const pickRow = e => <div key={e.id} className="item tap-host" data-ex={e.id}>
+        <Thumb ex={e} /><button type="button" className="grow item-open tap-main" onClick={() => onPick(e)}><span className={`tt ${exerciseNameClass(e)}`}>{isFav(hs, e.id) && <Icon name="starFill" className="fav-star" />}{tOn && bp !== TFAV && tMap.has(e.id) && <Icon name="people" className="tfav-mark" aria-label={t('Trainers’ favourites')} />}{exerciseNameFor(e)}</span><span className="ss capitalize">{t(MUSCLE_NAME[e.tg] || e.tg || e.bp)} · {t(e.eq)}</span>{metaOf(e) && <span className="ss pick-meta" data-testid="pick-meta">{metaOf(e)}</span>}</button>
+        {bp === TFAV && <button type="button" className="iconbtn" aria-label={t('Remove from trainers’ favourites') + ': ' + exerciseNameText(e)} style={{ padding: 8, margin: '-8px 0' }} onClick={() => takeOut(e)} data-testid="tfav-remove"><Icon name="xmark" /></button>}
         {/* Accent tag = already in a routine/log ("Chosen"); the yellow star by the name = favourite. */}
         {usage[e.id] && <span className="tag acc"><Icon name="starFill" /></span>}
         {/* "Not at my gym" (#923): takes this machine out of the gym the list is filtered for. */}
@@ -2146,11 +2200,18 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups, askCo
         those are cross-body-part views where a stale equipment filter would be confusing. */}
     <div className="chips" ref={bpStrip} style={{ margin: eqOpts.length > 1 || catOpts.length > 1 ? '10px 0 6px' : '10px 0' }}>
       {likeTg && <button className={'chip nocap' + (bp === SAME ? ' on' : '')} onClick={() => { setBp(SAME); setShown(50) }}><Icon name="figureStrength" style={{ fontSize: 'var(--fs-caption)', display: 'inline-block', marginInlineEnd: 4, verticalAlign: '-1px' }} />{t('Same muscle: {0}', t(MUSCLE_NAME[likeTg] || likeTg))}</button>}
-      {favCount > 0 && <button className={'chip' + (bp === '☆' ? ' on' : '')} onClick={() => { setBp('☆'); setEq(''); setShown(50) }}><Icon name="starFill" className="fav-star" />{t('Favourites')} ({favCount})</button>}
-      {chosenCount > 0 && <button className={'chip' + (bp === '★' ? ' on' : '')} onClick={() => { setBp('★'); setEq(''); setShown(50) }}><Icon name="starFill" style={{ fontSize: 'var(--fs-caption)', display: 'inline-block', marginInlineEnd: 4, verticalAlign: '-1px' }} />{t('Chosen')} ({chosenCount})</button>}
+      {/* kl30: "Ulubione" = the stars + everything done before (the old "Chosen" chip folded in);
+          "Ulubione trenerów" beside it for trainers. */}
+      {favCount > 0 && <button className={'chip' + (bp === '☆' ? ' on' : '')} data-testid="chip-fav" onClick={() => { setBp('☆'); setEq(''); setShown(50) }}><Icon name="starFill" className="fav-star" />{t('Favourites')} ({favCount})</button>}
+      {tOn && <button className={'chip nocap' + (bp === TFAV ? ' on' : '')} data-testid="chip-tfav" onClick={() => { setBp(TFAV); setEq(''); setShown(50); loadTrainerFavs() }}><Icon name="people" style={{ fontSize: 'var(--fs-caption)', display: 'inline-block', marginInlineEnd: 4, verticalAlign: '-1px' }} />{t('Trainers’ favourites')}{tItems ? ` (${tItems.length})` : ''}</button>}
       <button className={'chip nocap' + (!bp ? ' on' : '')} onClick={() => { setBp(''); setShown(50) }}>{t('All')}</button>
       {BODYPARTS.map(b => <button key={b} className={'chip' + (bp === b ? ' on' : '')} onClick={() => { setBp(b); setShown(50) }}>{t(b)}</button>)}
     </div>
+    {bp === TFAV && <div className="chips" style={{ marginBottom: 6 }}>
+      <button className={'chip nocap' + (tOrder === 'top' ? ' on' : '')} data-testid="tfav-top" onClick={() => setTOrder('top')}>{t('Most used')}</button>
+      <button className={'chip nocap' + (tOrder === 'recent' ? ' on' : '')} data-testid="tfav-recent" onClick={() => setTOrder('recent')}>{t('Recently used')}</button>
+      <span className="small dim" style={{ alignSelf: 'center', marginInlineStart: 4 }}>{t('Only trainers see this list.')}</span>
+    </div>}
     {catOpts.length > 1 && <div className="chips" ref={catStrip} style={{ marginBottom: eqOpts.length > 1 ? 6 : 10 }}>
       <button className={'chip nocap' + (!catOn ? ' on' : '')} onClick={() => { setCat(''); setShown(50) }}>{t('Any type')}</button>
       {catOpts.map(x => <button key={x} className={'chip' + (catOn === x ? ' on' : '')} aria-label={nameIn(t('Exercise type'), t(x))} onClick={() => { setCat(x); setShown(50) }}>{t(x)}</button>)}
@@ -2187,7 +2248,8 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups, askCo
       {remaining.slice(0, shown).map(pickRow)}
       {f.length === 0 && !special && <div className="empty">{t('No matches. Try another search or equipment profile.')}</div>}
       {f.length === 0 && bp === '★' && <div className="empty">{t('Nothing picked yet. Add some exercises and they’ll show up here.')}</div>}
-      {f.length === 0 && bp === '☆' && <div className="empty">{t('No favourites yet. Tap the star on an exercise to add one.')}</div>}
+      {f.length === 0 && bp === '☆' && <div className="empty">{t('Nothing here yet. Exercises from past workouts and the ones you star show up here.')}</div>}
+      {f.length === 0 && bp === TFAV && <div className="empty" data-testid="tfav-empty">{tErr && !tItems ? t('Could not load') : t('Nothing here yet. Every exercise a trainer gives a client lands here, shared by all trainers of the gym.')}</div>}
       {remaining.length <= shown && <GymHiddenLine count={gymHidden} profile={profile} onShowAll={() => setShowAll(true)} />}
       {similar.length > 0 && <h4 className="sec similar-label">{f.length ? t('Similar exercises') : t('No exact match. These come close:')}</h4>}
       {similar.map(pickRow)}
@@ -2200,7 +2262,7 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups, askCo
 // train the same muscle, same equipment first (#473), with suggested substitutes on top and a gym
 // choice that filters only this list (#674).
 // `backups`: the slot's planned substitutes (lib/routine-backups.js), listed first in a swap.
-export const exercisePicker = (onPick, { title, like, actionIcon, backups, askCoach } = {}) => ui().openSheet(close => <ExercisePicker onPick={onPick} title={title} like={like} actionIcon={actionIcon} backups={backups} askCoach={askCoach} close={close} />)
+export const exercisePicker = (onPick, { title, like, actionIcon, backups, askCoach, forState } = {}) => ui().openSheet(close => <ExercisePicker onPick={onPick} title={title} like={like} actionIcon={actionIcon} backups={backups} askCoach={askCoach} forState={forState} close={close} />)
 
 /** Start a safe swap for one exact active-workout occurrence. */
 // `opts.askCoach`: offered at the top of the picker when the Coach can answer (#1003).
@@ -2791,7 +2853,7 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
     {ex.missing ? <h3 className={exerciseNameClass(ex)}>{exerciseNameFor(ex)}</h3>
       : <div className="row between" style={{ gap: 8, alignItems: 'flex-start' }}>
           <h3 className={exerciseNameClass(ex)}>{exerciseNameFor(ex)}</h3>
-          <FavButton id={ex.id} />
+          <span className="row" style={{ gap: 2 }}><TrainerFavButton id={ex.id} /><FavButton id={ex.id} /></span>
         </div>}
     <Media ex={ex} notes={c.notes} />
     {/* The same tags the exercise detail sheet shows, secondaries included: choosing what goes

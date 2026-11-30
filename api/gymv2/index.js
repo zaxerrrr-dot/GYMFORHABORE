@@ -21,6 +21,7 @@ import { addedNotes, trainersOf, notePush, applyNote } from './notes.js';
 import { changePushes } from './sessions.js';
 import { sessionsOf, applySessionOp, sessionChanges, overlapping, validDay } from '../sessions-core.js';
 import { socialRoutes } from './social.js';
+import { createTrainerFavs, backfill as trainerFavsBackfill, addedExercises, exIdsOf, customIdsOf, exOk } from './trainer-favs.js';
 
 export const ACT_TTL_MS = 12 * 3600 * 1000;
 export const INVITE_TTL_MS = 7 * 86400 * 1000;
@@ -42,7 +43,9 @@ export const ACT_ALLOWED = new Set([
   // Habcore Gym (kl16): planning the led client's sessions, and the trainer's own schedule beside it.
   'GET /api/gymv2/client/sessions', 'POST /api/gymv2/client/session', 'GET /api/gymv2/schedule',
   // Live joint training (patch 0006): the client's running workout, shared with the trainer.
-  'GET /api/live', 'GET /api/live/stream', 'POST /api/live/ops', 'POST /api/live/end'
+  'GET /api/live', 'GET /api/live/stream', 'POST /api/live/ops', 'POST /api/live/end',
+  // Habcore Gym (kl30): "Ulubione trenerów" in the exercise picker while leading a client.
+  'GET /api/gymv2/trainer-favs', 'POST /api/gymv2/trainer-favs'
 ]);
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -214,6 +217,31 @@ export function gymV2({
     return { client, exp: +exp };
   }
   const actAllowed = key => ACT_ALLOWED.has(key);
+
+  /* "Ulubione trenerów" (kl30, gymv2/trainer-favs.js): the gym's one list, for trainers only */
+  const tfavs = on ? createTrainerFavs({ file: path.join(dataDir, 'gymv2-trainer-favs.json') }) : null;
+  // The first fill, once, from what trainers already gave clients (before the first read or count).
+  function tfavsReady() {
+    if (!tfavs || !tfavs.isFresh()) return tfavs;
+    try {
+      const clients = store.get().members.map(m => m.userId).filter(Boolean).map(uid => {
+        const u = userById(uid);
+        if (!u || isAdmin(u) || store.isTrainerId(uid)) return null;
+        let state = null; try { state = readState(uid); } catch { state = null; }
+        return { uid, state, log: readLog(uid, 100000) };
+      }).filter(Boolean);
+      const r = trainerFavsBackfill(tfavs, clients, { isTrainerId: id => { const u = userById(id); return !!u && (isAdmin(u) || store.isTrainerId(id)); } });
+      console.log(`gymv2 trainer favs: first fill from ${clients.length} clients, ${r.sources} workouts/plans, ${r.counted} uses, ${r.items} exercises`);
+    } catch (e) { console.error('gymv2 trainer favs backfill', e.message); try { tfavs.setBackfill({ at: Date.now(), error: String(e.message).slice(0, 80) }); } catch { /* none */ } }
+    return tfavs;
+  }
+  // Exercises a trainer gave client `uid` in workout / plan `cid` ('w:<id>' | 'r:<id>'). Never throws.
+  function trainerGave(uid, cid, ids) {
+    try {
+      const f = tfavsReady(); if (!f || !ids?.length) return;
+      f.record(uid, cid, ids, { skip: customIdsOf(readStateCached(uid)) });
+    } catch (e) { console.error('gymv2 trainer favs', e.message); }
+  }
 
   /* small helpers */
   const off = res => json(res, 404, { error: 'gym mode is off', code: 'gymv2-off' });
@@ -830,6 +858,7 @@ export function gymV2({
   if (live) {
     Object.assign(routes, liveRoutes({
       live, json, readBody, sessionOf, log,
+      onTrainerEx: (uid, wid, ids) => trainerGave(uid, 'w:' + wid, ids),
       resolve: (s, as) => {
         if (!s?.user) return null;
         // A trainer leading a client: that client.
@@ -895,6 +924,7 @@ export function gymV2({
         const after = readStateCached(c.id) || {};
         let d = null; try { d = diffStates(before, after); } catch { d = null; }
         if (d) log(c.id, { ev: 'write', by: who(m.self), changes: d, via: 'group' });
+        trainerGave(c.id, 'w:' + w.id, exIdsOf(w));
         live.savedInState(c.id, after);
         if (mergeOn && writeStateAs) { try { reconcile(c); } catch (e) { console.error('gymv2 merge', c.id, e.message); } }
       }
@@ -1140,6 +1170,25 @@ export function gymV2({
     };
   }
 
+  // "Ulubione trenerów" (kl30): the list (most used first; the app sorts by last use itself), and a
+  // trainer's own add / take-out. Trainers and admins only, in their own account or leading a client.
+  if (tfavs) {
+    routes['GET /api/gymv2/trainer-favs'] = async (req, res) => {
+      const m = staffOnly(req, res); if (!m) return;
+      const f = tfavsReady();
+      json(res, 200, { items: f.items(), hideDays: 30 });
+    };
+    routes['POST /api/gymv2/trainer-favs'] = async (req, res) => {
+      const m = staffOnly(req, res); if (!m) return;
+      const body = await readBody(req);
+      const id = str(body.id);
+      if (!exOk(id) || typeof body.on !== 'boolean') return json(res, 400, { error: 'id and on required', code: 'bad-request' });
+      const f = tfavsReady();
+      const item = f.set(id, body.on, m.self.id);
+      audit(req, 'gymv2.trainer-favs', { user: m.self, ex: id, on: body.on });
+      json(res, 200, { ok: true, item, items: f.items() });
+    };
+  }
   // The Community (kl20): its own file and routes; nothing of it is reachable while leading a client.
   const social = on && socialOn ? socialRoutes({
     file: path.join(dataDir, 'social.json'), json, readBody, me, users, isStaff, isMember, isAdmin, isTrainer,
@@ -1165,6 +1214,8 @@ export function gymV2({
       let d = null;
       try { d = diffStates(cur, next); } catch (e) { d = { error: String(e.message).slice(0, 80) }; }
       if (d) log(client.id, { ev: 'write', by: who(actor), changes: d });
+      // kl30: what the trainer gave the client goes to "Ulubione trenerów".
+      try { for (const x of addedExercises(cur, next)) trainerGave(client.id, x.cid, x.ids); } catch (e) { console.error('gymv2 trainer favs', e.message); }
     },
     // A write that added notes to workouts (kl14): a push to the other side. A trainer leading the
     // client wrote it: to the client. The client wrote it: to the trainers of that workout's thread

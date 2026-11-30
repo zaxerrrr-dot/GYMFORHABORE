@@ -48,3 +48,38 @@ export function usageOf(S) {
   for (const w of S?.workouts || []) for (const e of w.entries || []) u[e.id] = (u[e.id] || 0) + 1
   return u
 }
+
+/**
+ * Habcore Gym (kl30): what this person has actually done, for the picker's "Ulubione": every
+ * exercise of their past workouts, id -> { n: workouts it was in, last: 'YYYY-MM-DD' of the latest }.
+ * Read from whichever document the picker is for (the client a trainer leads, or a group member's).
+ */
+export function historyOf(S) {
+  const h = {}
+  for (const w of Array.isArray(S?.workouts) ? S.workouts : []) {
+    if (!w || w.deleted || !Array.isArray(w.entries)) continue
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(String(w.d || '')) ? w.d : ''
+    const seen = new Set()
+    for (const e of w.entries) {
+      const id = e?.id
+      if (id == null || seen.has(id)) continue
+      seen.add(id)
+      const x = h[id] || (h[id] = { n: 0, last: '' })
+      x.n++
+      if (day > x.last) x.last = day
+    }
+  }
+  return h
+}
+
+/**
+ * The picker's "Ulubione": the stars first (in the order they were starred), then everything done
+ * before, most often first, then the most recent. `exOf` turns an id into an exercise (or null).
+ */
+export function favouritesWithHistory(S, exOf, hist = historyOf(S)) {
+  const stars = favIds(S)
+  const set = new Set(stars)
+  const done = Object.keys(hist).filter(id => !set.has(id))
+    .sort((a, b) => (hist[b].n - hist[a].n) || (hist[b].last > hist[a].last ? 1 : hist[b].last < hist[a].last ? -1 : 0))
+  return [...stars, ...done].map(exOf).filter(Boolean)
+}

@@ -952,6 +952,11 @@ h4.sec{
 /* One long word (a German custom name) wraps instead of pushing the star off the screen. */
 .exdetail-name{min-width:0;overflow-wrap:anywhere}
 .fav-btn.on{color:var(--gold-ink)}
+/* Habcore Gym (kl30): "Ulubione trenerów" - the mark by a name, the detail sheet's button, a row's count and last use. */
+.tfav-mark{color:var(--accent);font-size:var(--fs-caption);display:inline-block;margin-inline-end:5px;vertical-align:-1px}
+.tfav-btn{margin-top:-4px;flex:none}
+.tfav-btn.on{color:var(--accent)}
+.item .pick-meta{display:block;text-transform:none;color:var(--label-dim)}
 /* Exercise cards (S.exerciseView 'cards', ExerciseViewToggle): the Library, the picker and the
    muscle explorer as a grid of pictures with the name underneath — two across on a phone, more
    as the page or sheet widens. The id-prefixed selectors outrank the desktop rules further down
