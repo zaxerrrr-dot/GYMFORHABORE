@@ -151,3 +151,26 @@ describe('picker: Ulubione trenerów', () => {
     expect(host.querySelector('[data-testid="tfav-btn"]').getAttribute('aria-pressed')).toBe('true')
   })
 })
+
+describe('picker: the last filter comes back (kl30.3)', () => {
+  it('opens on Ulubione trenerów after it was chosen, and on All when the trainers’ tab is not there', async () => {
+    localStorage.clear()
+    serverItems = [{ id: A.id, n: 1, last: 1 }]
+    useStore.setState({ config: trainerCfg })
+    exercisePicker(() => {})
+    let host = renderTop()
+    await flush()
+    act(() => chip(host, 'chip-tfav').click())
+    act(() => { mounted.splice(0).forEach(r => r.unmount()) }); useUI.setState({ sheets: [] })
+    exercisePicker(() => {})
+    host = renderTop()
+    await flush()
+    expect(chip(host, 'chip-tfav').className).toContain(' on')
+    // A client (no trainers' tab): All.
+    act(() => { mounted.splice(0).forEach(r => r.unmount()) }); useUI.setState({ sheets: [] })
+    useStore.setState({ config: null })
+    exercisePicker(() => {})
+    host = renderTop()
+    expect([...host.querySelectorAll('.chips button.on')].map(b => b.textContent)).toContain('All')
+  })
+})

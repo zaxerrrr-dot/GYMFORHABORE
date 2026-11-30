@@ -41,10 +41,11 @@ function MemberPanel({ G, m, members, onNext, now }) {
     G.change(m.id, W => { const s = W.entries[i].sets[j]; s.done = !s.done; nowDone = s.done; if (s.done) s.at = Date.now(); else delete s.at; W.cur = i })
     if (nowDone) G.rest(m.id, restSec)
   }
-  const add = () => exercisePicker(ex => {
+  const add = () => { const picker = exercisePicker(ex => {
+    picker.close()   // kl30.3: one exercise at a time, back to the group at once
     G.addExercise(ex.id, [m.id, ...also.filter(id => others.some(o => o.id === id))])
     toast(`„${exName(ex.id)}” → ${[m.name, ...others.filter(o => also.includes(o.id)).map(o => o.name)].join(', ')}`)
-  }, { forState: m.doc })   // kl30: "Ulubione" = this member's own history and stars
+  }, { forState: m.doc }) }   // kl30: "Ulubione" = this member's own history and stars
   const finishOne = async () => {
     try { const how = await G.finish(m.id); toast(g(how === 'phone' ? 'savedPhone' : 'savedServer', m.name)) } catch (e) { toast(gErr(e)) }
   }

@@ -669,6 +669,21 @@ describe('Workout add exercise flow', () => {
     // The confirm says where the exercise goes: this workout, not the routine (QA 1.3.9).
     expect(mocks.exConfigSheet.mock.calls.at(-1)[7]).toBe('Add to this workout')
   })
+
+  it('kl30.3: one exercise at a time - the picker closes once it is added (the "+" and the config sheet), the workout shows it', async () => {
+    await mount([exercise('first', [true], { asked: true })])
+    const close = vi.fn()
+    mocks.exercisePicker.mockReturnValue({ close })
+    await addExerciseThroughSheets({ id: 'via-sheet' })
+    expect(close).toHaveBeenCalledTimes(1)
+    expect(mocks.S.active.entries[mocks.S.active.cur].id).toBe('via-sheet')
+    const addButton = [...container.querySelectorAll('button')].find(button => button.textContent.trim() === 'Add exercise')
+    await act(async () => { addButton.dispatchEvent(new dom.Event('click', { bubbles: true })) })
+    await act(async () => { mocks.exercisePicker.mock.calls.at(-1)[0]({ id: 'via-plus' }, true) })
+    expect(close).toHaveBeenCalledTimes(2)
+    expect(mocks.S.active.entries[mocks.S.active.cur].id).toBe('via-plus')
+    mocks.exercisePicker.mockReturnValue(undefined)
+  })
 })
 
 // An exercise added to the block of a routine kept out of progression (a rehab or deload

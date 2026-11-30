@@ -2036,6 +2036,7 @@ function usageMap(st) {
 const SAME = '≈'
 // Habcore Gym (kl30): "Ulubione trenerów", the gym's shared list (trainers only).
 const TFAV = '♥'
+const PICK_TAB_KEY = 'hc_picker_tab'
 function ExercisePicker({ onPick, title, close, like, actionIcon, backups, askCoach, forState }) {
   const st = useStore(s => s.S)
   // Whose "Ulubione" these are (kl30): the document the exercise goes to - one's own, the client a
@@ -2062,11 +2063,13 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups, askCo
   const likeEx = like ? (EXIDX[like] || allExercises(st).find(e => e.id === like) || null) : null
   // A muscle nothing else trains gets no chip at all rather than one that lists nothing.
   const likeTg = swapMuscleOf(likeEx) && sameMuscleFirst(allExercises(st), likeEx).length ? swapMuscleOf(likeEx) : ''
-  const [bp, setBp] = useState(() => {
-    if (!likeTg) return ''
+  const [bp, setBpRaw] = useState(() => {
+    // kl30.3: an add opens on the filter chosen last (Ulubione / Ulubione trenerów / Wszystkie).
+    if (!likeTg) { let v = ''; try { v = localStorage.getItem(PICK_TAB_KEY) || '' } catch { v = '' } return v === TFAV && tOn ? v : v === '☆' && ((hs.favEx || []).length || Object.keys(hist).length) ? v : '' }
     const prof = activeProfile(st)
     return sameMuscleFirst(allExercises(st), likeEx).some(e => !prof || exAvailable(st, e)) ? SAME : ''
   })                                        // '' = all, '☆' = favourites (stars + history), '♥' = trainers' favourites, '≈' = same muscle, else a body part
+  const setBp = v => { setBpRaw(v); if (!like && (v === '' || v === '☆' || v === TFAV)) { try { localStorage.setItem(PICK_TAB_KEY, v) } catch { /* private mode */ } } }
   const [eq, setEq] = useState('')          // '' = any equipment
   const [cat, setCat] = useState('')        // '' = any type
   const [showAll, setShowAll] = useState(false)
