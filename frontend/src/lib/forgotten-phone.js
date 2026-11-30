@@ -112,6 +112,12 @@ export function checkForgotten(now = Date.now()) {
   const S = useStore.getState().S
   const A = S?.active
   if (!A || useStore.getState().tourSandbox) { hide(); if (planned !== '') planNotification(null, 0); return null }
+  // kl30.2: a workout a trainer is on is finished by the server after its idle minutes
+  // (COACH_AUTO_FINISH_MIN): no "Still training?" on the phone as well - it would come at the very
+  // moment the server closes it.
+  let byServer = false
+  try { byServer = !!deps.serverFinishes?.(A) } catch { byServer = false }
+  if (byServer) { hide(); if (planned !== '') planNotification(null, 0); return null }
   const prefs = readForgottenPrefs()
   const st = readForgottenState(A.id)
   const ui = useUI.getState()

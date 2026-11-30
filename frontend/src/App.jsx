@@ -60,7 +60,7 @@ import { BrandMark } from './components/BrandLogo.jsx'
 import ActingBar from './components/ActingBar.jsx'
 import LiveBanner from './components/LiveBanner.jsx'
 import InstallHint from './components/InstallHint.jsx'
-import { initGymLive } from './lib/gym-live-app.js'
+import { initGymLive, liveStatus } from './lib/gym-live-app.js'
 import { initBuddy } from './lib/buddy-app.js'
 import { BuddyInvites, buddyHooks } from './components/Buddy.jsx'
 import { actorLang } from './lib/gymv2.js'
@@ -643,6 +643,8 @@ export default function App() {
       noteUse: (wid, at) => notePhoneOpen(wid, at),
       readLeft: readGymLeft,
       onLeft: onGymLeft,
+      // kl30.2: the server finishes a trainer's workout itself (api/gymv2/auto-finish.js).
+      serverFinishes: () => Number(useStore.getState().config?.gymv2?.autoFinishMin) > 0 && (!!useStore.getState().user?.acting || !!liveStatus()?.peers?.trainer),
     })
   }, [ready])
   // iPhone app on iOS 26+: the phone's own workout session when no Apple Watch app takes the

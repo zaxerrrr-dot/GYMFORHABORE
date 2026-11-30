@@ -142,6 +142,9 @@ const GYM_MERGE = GYM_V2 && /^(1|true|yes|on)$/i.test(process.env.GYM_MERGE || '
 // Live joint training (local patch 0006, gymv2/live.js): the running workout of a gym client shared
 // with the trainer leading them, in real time. Needs GYM_V2.
 const GYM_LIVE = GYM_V2 && /^(1|true|yes|on)$/i.test(process.env.GYM_LIVE || '');
+// Habcore Gym (kl30.2, gymv2/auto-finish.js): a workout a trainer took part in, untouched for this
+// many minutes, is finished by the server (saved at its last change). 0 = off. Decimals allowed (tests).
+const COACH_AUTO_FINISH_MIN = (() => { const v = process.env.COACH_AUTO_FINISH_MIN; const n = v == null || v === '' ? 45 : Number(v); return Number.isFinite(n) && n > 0 ? Math.min(n, 24 * 60) : 0; })();
 // The gym's Community (local patch 0022, gymv2/social.js): on with GYM_V2 unless SOCIAL=off. Every
 // person joins by a consent of their own; until then nothing of theirs is shown to anyone.
 const SOCIAL = GYM_V2 && !/^(0|false|no|off)$/i.test(process.env.SOCIAL || '');
@@ -2541,7 +2544,7 @@ const gym = GYM_V2 ? gymV2({
   secure: !!SECURE, sameSite: SAME_SITE, passwordLogin: PASSWORD_LOGIN, hashPassword, passwordProblem, policyError,
   setPassword, nameTaken, nameKey, normalizeEmail, emailTaken, sessionCookie, publicUser,
   limitAddress: req => limitAddress(req), readStateCached: uid => readStateCached(uid), readState,
-  merge: GYM_MERGE, writeStateAs: (uid, fn, opts) => writeStateAs(uid, fn, opts), live: GYM_LIVE,
+  merge: GYM_MERGE, writeStateAs: (uid, fn, opts) => writeStateAs(uid, fn, opts), live: GYM_LIVE, autoFinishMin: COACH_AUTO_FINISH_MIN,
   legal: LEGAL_ON ? { accepted: legalAccepted, record: legalRecord, required: LEGAL_REQUIRED } : null,
   sendPush: (uid, p) => notifyUser(uid, p), langOf: uid => readStateCached(uid)?.lang || 'en',
   social: SOCIAL, buddy: BUDDY, avatarFile: (uid, hash) => MEDIA.file(uid, hash), sendFile: (res, f, hash) => sendMediaFile(res, f, hash)
@@ -2798,7 +2801,7 @@ const routes = {
       // `roles` decides whether the app shows the trainer dashboard; every route checks again anyway.
       ...(TRAINERS && readSession(req) ? { trainers: { on: true, leadAccess: org.leadMode, roles: trainerRolesOf(readSession(req).id) } } : {}),
       // Gym mode v2: the role of the person (the trainer, while leading a client).
-      ...(gym && sessionOf(req) ? { gymv2: { on: true, role: gym.roleOf(sessionOf(req).actor || sessionOf(req).user), acting: !!sessionOf(req).actor, live: !!gym.live, social: !!gym.social, buddy: !!gym.buddy } } : {})
+      ...(gym && sessionOf(req) ? { gymv2: { on: true, role: gym.roleOf(sessionOf(req).actor || sessionOf(req).user), acting: !!sessionOf(req).actor, live: !!gym.live, autoFinishMin: gym.autoFinishMin || 0, social: !!gym.social, buddy: !!gym.buddy } } : {})
     });
   },
 

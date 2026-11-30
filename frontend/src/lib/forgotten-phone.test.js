@@ -40,7 +40,7 @@ let stop = () => {}
 beforeEach(() => { localStorage.clear(); ln.scheduled = []; ln.cancelled = 0; ln.listeners = {}; ln.granted = true; vi.useFakeTimers({ toFake: ['Date'] }) })
 afterEach(() => { stop(); _resetForgottenPhone(); vi.useRealTimers() })
 
-function start (A = workout()) {
+function start (A = workout(), extra = {}) {
   const st = makeStores(A)
   const calls = { finish: [], prompts: [], closed: 0, discard: 0, used: [] }
   stop = startForgotten({
@@ -53,11 +53,21 @@ function start (A = workout()) {
     readLeft: async () => null,
     onLeft: () => () => {},
     notifications: fakeNotifications,
+    ...extra,
   })
   return { st, calls }
 }
 
 describe('forgotten workouts on the phone', () => {
+  it('kl30.2: a workout the server finishes (a trainer on it) gets no question, no notification, no finish here', async () => {
+    vi.setSystemTime(last + 50 * MIN)
+    const { calls } = start(workout(), { serverFinishes: () => true })
+    await flush()
+    expect(calls.prompts).toHaveLength(0)
+    expect(calls.finish).toHaveLength(0)
+    expect(ln.scheduled).toHaveLength(0)
+  })
+
   it('plans the notification for when the question is due, with its buttons', async () => {
     vi.setSystemTime(last + MIN)
     start()

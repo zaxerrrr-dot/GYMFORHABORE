@@ -157,6 +157,8 @@ const W = {
   liveEnded: ['Trening zakończony na drugim urządzeniu ({0})', 'The workout ended on the other device ({0})'],
   liveEndedSaved: ['zapisany', 'saved'],
   liveEndedDiscarded: ['odrzucony', 'discarded'],
+  // kl30.2: the server finished a trainer's workout nobody touched (api/gymv2/auto-finish.js).
+  liveEndedAuto: ['Trening zakończony automatycznie po {0} min bez aktywności ({1})', 'Workout finished automatically after {0} min without activity ({1})'],
   liveLeft: ['Nie jesteś już w treningu klienta – u klienta trwa dalej', 'You left the client\'s workout – it goes on for the client'],
   liveFinishSent: ['Klient zapisze trening na swoim telefonie (Apple Zdrowie)', 'The client\'s phone saves the workout (Apple Health)'],
   liveOther: ['Na koncie trwa już inny trening na żywo – ten zostaje tylko na tym urządzeniu', 'Another live workout is running on this account – this one stays on this device only'],

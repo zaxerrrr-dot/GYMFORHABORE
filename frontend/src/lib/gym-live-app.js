@@ -57,7 +57,8 @@ export function initGymLive({ useStore, useUI, finish, toWorkout, toHome }) {
       },
       ended: e => {
         try { useUI.getState().stopRest(); useUI.getState().stopWork?.() } catch { /* none running */ }
-        toast(g('liveEnded', g(e?.how === 'discarded' ? 'liveEndedDiscarded' : 'liveEndedSaved')))
+        const how = g(e?.how === 'discarded' ? 'liveEndedDiscarded' : 'liveEndedSaved')
+        toast(e?.via === 'auto' ? g('liveEndedAuto', e.idleMin || 45, how) : g('liveEnded', how))
         toHome?.()
       },
       // A trainer's Finish: this phone finishes the workout as if Finish was tapped here, so the

@@ -25,7 +25,7 @@
 // Merge rules: live-core.js (field-level last-writer-wins on the server's clock, deterministic).
 import fs from 'node:fs';
 import path from 'node:path';
-import { applyOps, opOk, summaryOf, alive, LIVE_V } from './live-core.js';
+import { applyOps, opOk, summaryOf, alive, render, LIVE_V } from './live-core.js';
 
 export const OPS_KEEP = 1500;
 export const MAX_OPS_PER_PUSH = 3000;
@@ -251,9 +251,35 @@ export function createLive({ dataDir, now = () => Date.now() }) {
     return { wid: d.wid, startedAt: d.startedAt, updatedAt: d.updatedAt, by: d.by || null, ...summaryOf(d.el, d.wid), clientAt: p.clientAt, trainer: p.trainer };
   }
   const liveShared = wid => !!readIndex()[String(wid)]?.shared;
+  // kl30.2: channels a trainer took part in (started it, or a trainer's device sent or read on it),
+  // still open, with no change (op) for `idleMs`: [{ uid, d }]. `updatedAt` moves only on a change.
+  function idleLed(idleMs) {
+    let names = [];
+    try { names = fs.readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'index.json'); } catch { return []; }
+    const out = [];
+    for (const f of names) {
+      const d = load(f.slice(0, -5));
+      if (!d || d.ended || !d.wid) continue;
+      const led = !!d.by || Object.values(d.devs || {}).some(v => v && v.actor);
+      if (!led) continue;
+      if (now() - (d.updatedAt || 0) < idleMs) continue;
+      out.push({ uid: d.uid, d });
+    }
+    return out;
+  }
+  // Ends a channel on the server's own decision (kl30.2 auto finish): every device sees `ended`.
+  function endAuto(uid, wid, how, info = {}) {
+    const d = load(uid);
+    if (!d || d.wid !== wid || d.ended) return false;
+    d.ended = { at: now(), how, by: null, dev: null, via: 'auto', ...info };
+    save(d);
+    noteIndex(d);
+    notify(uid);
+    return true;
+  }
   function drop(uid) { cache.delete(uid); try { fs.rmSync(file(uid), { force: true }); } catch { /* gone */ } notify(uid); }
 
-  return { answer, push, end, seen, wait, notify, savedInState, liveOf, liveShared, drop, active: uid => active(load(uid)), _load: load };
+  return { answer, push, end, seen, wait, notify, savedInState, liveOf, liveShared, drop, idleLed, endAuto, render: d => render(d.el, d.wid), active: uid => active(load(uid)), _load: load };
 }
 
 /**

@@ -21,6 +21,7 @@ import { addedNotes, trainersOf, notePush, applyNote } from './notes.js';
 import { changePushes } from './sessions.js';
 import { sessionsOf, applySessionOp, sessionChanges, overlapping, validDay } from '../sessions-core.js';
 import { socialRoutes } from './social.js';
+import { sweepIdle } from './auto-finish.js';
 import { createTrainerFavs, backfill as trainerFavsBackfill, addedExercises, exIdsOf, customIdsOf, exOk } from './trainer-favs.js';
 
 export const ACT_TTL_MS = 12 * 3600 * 1000;
@@ -119,6 +120,8 @@ export function gymV2({
   merge: mergeOn = false, writeStateAs = null,
   // Live joint training (patch 0006, gymv2/live.js): GYM_LIVE.
   live: liveOn = false,
+  // Habcore Gym (kl30.2): COACH_AUTO_FINISH_MIN - a workout a trainer took part in ends by itself after this many idle minutes (0 = off).
+  autoFinishMin = 0,
   // Habcore Gym (patch 0013, api/legal.js): with LEGAL=on the client accepts the Terms at take-over.
   legal = null,
   // Habcore Gym (kl14, gymv2/notes.js): a push about a new note on a workout.
@@ -854,6 +857,7 @@ export function gymV2({
     }
   };
 
+  let autoMin = 0, autoSweep = () => [];   // kl30.2, set below when live training is on
   // Live joint training (patch 0006): for a gym client's own session, or a trainer leading them.
   if (live) {
     Object.assign(routes, liveRoutes({
@@ -876,7 +880,22 @@ export function gymV2({
         return null;
       }
     }));
-    // Group training (patch 0006): a trainer in their own account trains several clients at once.
+    // kl30.2: the server finishes a trainer's workout nobody touched for autoFinishMin (auto-finish.js).
+  autoMin = Number(autoFinishMin) > 0 ? Number(autoFinishMin) : 0;
+  autoSweep = () => sweepIdle({
+    live, idleMin: autoMin, langOf: langOf || (() => 'pl'), log,
+    save: (uid, w) => writeStateAs(uid, (next, t) => {
+      if (!Array.isArray(next.workouts)) next.workouts = [];
+      if (next.workouts.some(x => x && String(x.id) === String(w.id))) return 'exists';
+      const x = JSON.parse(JSON.stringify(w));
+      stampEntry(null, x, t);
+      next.workouts.push(x);
+      return 'saved';
+    }, { skipIf: r => r === 'exists', create: true }),
+    after: uid => { const c = userById(uid); if (mergeOn && writeStateAs && c) { try { reconcile(c); } catch (e) { console.error('gymv2 merge', uid, e.message); } } }
+  });
+  if (autoMin && writeStateAs) setInterval(autoSweep, Math.max(1000, Math.min(60000, autoMin * 20000))).unref();
+  // Group training (patch 0006): a trainer in their own account trains several clients at once.
     // Every route names the client and is checked for that client on every request (canLead), like
     // the live routes' `as`; nothing here works while leading one client (act token).
     const groupStaff = (req, res) => {
@@ -1242,6 +1261,8 @@ export function gymV2({
       if (!isMember(u) || isAdmin(u) || isTrainer(u)) return;
       try { reconcile(u); } catch (e) { console.error('gymv2 merge', u.id, e.message); }
     },
+    autoFinishMin: autoMin,
+    autoSweep: () => (autoMin && writeStateAs ? autoSweep() : []),
     roleOf(u) { return !on || !u ? null : isAdmin(u) ? 'admin' : isTrainer(u) ? 'trainer' : isMember(u) ? 'member' : 'none'; },
     removeUser(uid) {
       if (!on) return;
