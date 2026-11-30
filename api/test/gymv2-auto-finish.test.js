@@ -139,6 +139,16 @@ test('a change by either side moves the clock: the trainer adding, the client ti
   assert.equal(live._load('CA').ended.endAt, 2000 * MIN + 40 * MIN);
 });
 
+test('a channel already over (no change for 4 h, e.g. from before the update) is left alone', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'auto-')); t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  let clock = 3000 * MIN;
+  const live = createLive({ dataDir: dir, now: () => clock });
+  live.push('CA', { wid: 'wA', ops: opsFor(null, workout('wA', [true]), 'web1', clock), dev: 'web1', actor: { id: 'TR1', name: 'T' } });
+  clock += 5 * 60 * MIN;
+  assert.deepEqual(sweepIdle({ live, idleMin: 45, save: () => 'saved', now: () => clock }), []);
+  assert.equal(live._load('CA').ended, null);
+});
+
 test('off: 0 minutes does nothing', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'auto-')); t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const live = createLive({ dataDir: dir });

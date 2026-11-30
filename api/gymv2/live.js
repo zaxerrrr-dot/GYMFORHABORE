@@ -263,6 +263,8 @@ export function createLive({ dataDir, now = () => Date.now() }) {
       const led = !!d.by || Object.values(d.devs || {}).some(v => v && v.actor);
       if (!led) continue;
       if (now() - (d.updatedAt || 0) < idleMs) continue;
+      // Over by the old rule already (no change for STALE_MS): left alone, never brought back days later.
+      if (now() - (d.updatedAt || 0) >= Math.max(STALE_MS, idleMs * 2)) continue;
       out.push({ uid: d.uid, d });
     }
     return out;
