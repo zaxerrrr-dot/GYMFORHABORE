@@ -89,6 +89,8 @@ export function createLiveClient({ get, update, request, storage = null, hooks =
   const serverNow = () => (lastT = Math.max(Math.round(now() + st.offset), lastT + 1))
   const uid = () => get().user?.id || null
   const acting = () => !!get().user?.acting
+  // A client device ever on the channel (the client's phone or page took part in this workout).
+  const clientOn = () => !!st.peers?.clientAt
   const eligible = () => {
     const s = get()
     const g = s.config?.gymv2
@@ -385,8 +387,12 @@ export function createLiveClient({ get, update, request, storage = null, hooks =
       if (ops.length) { core.applyOps(st.el, ops); st.pending.push(...ops) }
     }
     const saved = (s.S?.workouts || []).some(w => w && String(w.id) === wid)
-    // A trainer closing their copy without saving only leaves; the client's own workout goes on.
-    if (!saved && acting()) { st.left.add(wid); detach(); hooks.toast?.('left'); return }
+    // A trainer closing their copy without saving only leaves when the client's own phone or page
+    // took part (the client may train on, a phone in a pocket included). With no client device ever (a workout the trainer runs for
+    // the client), Discard is a discard: the channel closes for everyone, so the gym list shows no
+    // workout that nobody runs any more (kl30.4, owner's report) and the server's auto finish never
+    // saves what the trainer threw away.
+    if (!saved && acting() && clientOn()) { st.left.add(wid); detach(); hooks.toast?.('left'); return }
     noteEnded(wid)
     const how = saved ? 'saved' : 'discarded'
     closeOut(wid, how)

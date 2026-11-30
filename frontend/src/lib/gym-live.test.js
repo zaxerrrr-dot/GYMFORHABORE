@@ -284,6 +284,26 @@ describe('live joint training (two app copies, the real channel)', () => {
   })
 })
 
+describe('a trainer\'s Discard of a workout only the trainer runs (kl30.4)', () => {
+  it('closes the channel for everyone: the gym list has nothing live, a later copy does not bring it back', async () => {
+    const trainer = device(server, { name: 'web1', actor: 'TR1', clock })
+    trainer.update(S => { S.active = startedWorkout() })
+    await trainer.tick(); await trainer.sync()
+    expect(server._load('CLI').wid).toBe(trainer.A().id)
+    later(); trainer.update(S => { Object.assign(S.active.entries[0].sets[0], { done: true, at: now }) })
+    await trainer.sync()
+    later(); trainer.update(S => { S.active = null })
+    await trainer.tick(); await trainer.tick()
+    expect(trainer.events).not.toContain('toast:left')
+    expect(server._load('CLI').ended.how).toBe('discarded')
+    expect(server.liveOf('CLI')).toBe(null)
+    // The client opening the app afterwards: nothing to join.
+    const phone = device(server, { name: 'phone1', clock })
+    await phone.sync()
+    expect(phone.A()).toBe(null)
+  })
+})
+
 describe('the merge rules (live-core.js)', () => {
   it('any order of the same ops gives the same workout', () => {
     const A = startedWorkout()
