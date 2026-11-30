@@ -1221,6 +1221,7 @@ export default {
   'System': 'सिस्टम',
   'Accent color': 'एक्सेंट रंग',
   'Keep screen awake': 'स्क्रीन चालू रखें',
+  'Keep the screen on during workouts': 'वर्कआउट के दौरान स्क्रीन चालू रखें',
   'The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.': 'वर्कआउट चलने के दौरान स्क्रीन चालू रहती है, ताकि सेट के बीच फ़ोन अनलॉक न करना पड़े।',
   'Weight unit': 'वज़न की इकाई',
   'Speed unit': 'गति की इकाई',

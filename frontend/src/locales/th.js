@@ -1227,6 +1227,7 @@ export default {
   'System': 'ระบบ',
   'Accent color': 'สีเน้น',
   'Keep screen awake': 'ไม่ให้จอปิด',
+  'Keep the screen on during workouts': 'ไม่ให้จอปิดระหว่างออกกำลังกาย',
   'The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.': 'จอจะไม่ปิดขณะออกกำลังกาย จะได้ไม่ต้องปลดล็อกโทรศัพท์ระหว่างเซ็ต',
   'Weight unit': 'หน่วยน้ำหนัก',
   'Speed unit': 'หน่วยความเร็ว',

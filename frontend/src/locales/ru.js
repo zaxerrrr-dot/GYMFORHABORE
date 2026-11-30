@@ -1211,6 +1211,7 @@ export default {
   'System': 'Системная',
   'Accent color': 'Акцентный цвет',
   'Keep screen awake': 'Не гасить экран',
+  'Keep the screen on during workouts': 'Не гасить экран во время тренировки',
   'The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.': 'Экран не гаснет, пока идёт тренировка, так что не нужно разблокировать телефон между подходами.',
   'Weight unit': 'Единица веса',
   'Speed unit': 'Единица скорости',

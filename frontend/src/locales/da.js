@@ -1246,6 +1246,7 @@ export default {
   "System": "System",
   "Accent color": "Accentfarve",
   "Keep screen awake": "Hold skærmen tændt",
+  "Keep the screen on during workouts": "Hold skærmen tændt under træning",
   "The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.": "Skærmen forbliver tændt under en træning, så du ikke skal låse telefonen op mellem sættene.",
   "Weight unit": "Vægtenhed",
   "Speed unit": "Hastighedsenhed",

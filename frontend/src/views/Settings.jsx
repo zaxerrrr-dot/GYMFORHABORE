@@ -730,7 +730,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           <Switch aria-label={t('Daily check-in')} checked={S.dailyForm === true} onChange={v => update(s => { s.dailyForm = v })} />
         </Row>}
         {(wakeOK || !MOBILE) && (
-          <Row icon="phoneScreen" iconTint="var(--yellow)" title={t('Keep screen awake')}
+          <Row icon="phoneScreen" iconTint="var(--yellow)" title={t('Keep the screen on during workouts')}
             subtitle={wakeOK ? t('The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.') : t('Not supported in this browser.')}>
             <Switch checked={wakeOK && S.keepAwake !== false} disabled={!wakeOK}
               onChange={v => update(s => { s.keepAwake = v })} />

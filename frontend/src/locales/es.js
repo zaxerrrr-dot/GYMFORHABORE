@@ -1221,6 +1221,7 @@ export default {
   'System': 'Sistema',
   'Accent color': 'Color de acento',
   'Keep screen awake': 'Mantener la pantalla encendida',
+  'Keep the screen on during workouts': 'Mantener la pantalla encendida al entrenar',
   'The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.': 'La pantalla se mantiene encendida mientras hay un entrenamiento en curso, así no tienes que desbloquear el móvil entre series.',
   'Weight unit': 'Unidad de peso',
   'Speed unit': 'Unidad de velocidad',

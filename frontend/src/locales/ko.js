@@ -1221,6 +1221,7 @@ export default {
   'System': '시스템',
   'Accent color': '강조 색상',
   'Keep screen awake': '화면 켜두기',
+  'Keep the screen on during workouts': '운동 중 화면 켜두기',
   'The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.': '운동이 진행되는 동안 화면이 켜져 있어 세트 사이에 잠금을 해제할 필요가 없습니다.',
   'Weight unit': '무게 단위',
   'Speed unit': '속도 단위',

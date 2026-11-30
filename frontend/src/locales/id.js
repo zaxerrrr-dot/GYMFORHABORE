@@ -1250,6 +1250,7 @@ export default {
   "System": "Sistem",
   "Accent color": "Warna aksen",
   "Keep screen awake": "Layar tetap menyala",
+  "Keep the screen on during workouts": "Layar tetap menyala saat latihan",
   "The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.": "Layar tetap menyala saat sesi latihan aktif, jadi kamu tidak perlu membuka kunci ponsel di sela-sela set.",
   "Weight unit": "Satuan berat",
   "Speed unit": "Satuan kecepatan",

@@ -1227,6 +1227,7 @@ export default {
   'System': 'Rendszer',
   'Accent color': 'Kiemelő szín',
   'Keep screen awake': 'Képernyő ébren tartása',
+  'Keep the screen on during workouts': 'Képernyő ébren tartása edzés közben',
   'The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.': 'A képernyő edzés közben bekapcsolva marad, így sorozatok között nem kell feloldanod a telefonod.',
   'Weight unit': 'Súlymértékegység',
   'Speed unit': 'Sebesség mértékegysége',

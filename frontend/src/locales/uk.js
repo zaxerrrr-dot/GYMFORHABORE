@@ -1071,6 +1071,7 @@ export default {
   'System': 'Системна',
   'Accent color': 'Акцентний колір',
   'Keep screen awake': 'Не гасити екран',
+  'Keep the screen on during workouts': 'Не гасити екран під час тренування',
   'The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.': 'Екран не гасне, поки триває тренування, тож не треба розблоковувати телефон між підходами.',
   'Weight unit': 'Одиниця ваги',
   'Week starts on': 'Тиждень починається з',

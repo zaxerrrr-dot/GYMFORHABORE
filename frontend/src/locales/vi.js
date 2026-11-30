@@ -1231,6 +1231,7 @@ export default {
   'System': 'Hệ thống',
   'Accent color': 'Màu chủ đạo',
   'Keep screen awake': 'Giữ màn hình luôn sáng',
+  'Keep the screen on during workouts': 'Giữ màn hình sáng khi tập',
   'The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.': 'Màn hình sẽ luôn bật khi đang trong buổi tập, giúp bạn không cần mở khóa điện thoại giữa các hiệp.',
   'Weight unit': 'Đơn vị mức tạ',
   'Speed unit': 'Đơn vị tốc độ',

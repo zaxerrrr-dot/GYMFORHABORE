@@ -1070,6 +1070,7 @@ export default {
   "System": "سیستم",
   "Accent color": "رنگ اصلی",
   "Keep screen awake": "روشن نگه داشتن صفحه",
+  "Keep the screen on during workouts": "روشن نگه داشتن صفحه هنگام تمرین",
   "The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.": "وقتی تمرین در حال اجرا است، صفحه نمایش روشن می‌ماند، بنابراین لازم نیست قفل گوشی خود را بین ست‌ها باز کنید.",
   "Weight unit": "واحد وزن",
   "Rest timer": "تایمر استراحت",

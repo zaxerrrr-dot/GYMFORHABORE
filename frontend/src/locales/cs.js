@@ -1231,6 +1231,7 @@ export default {
   'System': 'Systémový',
   'Accent color': 'Barva zvýraznění',
   'Keep screen awake': 'Nechat obrazovku zapnutou',
+  'Keep the screen on during workouts': 'Nezhasínat obrazovku při tréninku',
   'The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.': 'Obrazovka zůstane během tréninku zapnutá, takže mezi sériemi nemusíš odemykat telefon.',
   'Weight unit': 'Jednotka váhy',
   'Speed unit': 'Jednotka rychlosti',

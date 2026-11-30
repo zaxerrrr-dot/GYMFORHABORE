@@ -1217,6 +1217,7 @@ export default {
   'System': '跟隨系統',
   'Accent color': '強調色',
   'Keep screen awake': '保持螢幕恆亮',
+  'Keep the screen on during workouts': '訓練時保持螢幕恆亮',
   'The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.': '訓練進行期間螢幕保持開啟，組間休息時無需頻繁解鎖手機。',
   'Weight unit': '重量單位',
   'Speed unit': '速度單位',

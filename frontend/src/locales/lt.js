@@ -1231,6 +1231,7 @@ export default {
   "System": "Sistema",
   "Accent color": "Akcento spalva",
   "Keep screen awake": "Laikyti ekraną įjungtą",
+  "Keep the screen on during workouts": "Treniruotės metu laikyti ekraną įjungtą",
   "The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.": "Ekranas lieka įjungtas treniruotės metu, todėl nereikės atrakinti telefono tarp serijų.",
   "Weight unit": "Svorio vienetas",
   "Speed unit": "Greičio vienetas",

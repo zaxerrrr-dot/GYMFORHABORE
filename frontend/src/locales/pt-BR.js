@@ -1678,6 +1678,7 @@ export const PT_BR_OVERRIDES = {
   'Sign-in failed': 'Falha ao entrar',
   "This browser doesn't support passkeys, and this instance requires an account. Try a browser or device with passkey support.": 'Este navegador não oferece suporte a chaves de acesso e este servidor exige uma conta. Tente usar outro navegador ou dispositivo compatível.',
   'Keep screen awake': 'Manter a tela ligada',
+  'Keep the screen on during workouts': 'Manter a tela ligada durante o treino',
   'All data reset': 'Todos os dados redefinidos',
   'to install Habcore Gym as a full-screen app.': 'para instalar o Habcore Gym como aplicativo em tela cheia.',
   'Timezone: {0} (auto-detected, updates if you travel).': 'Fuso horário: {0} (detectado automaticamente e atualizado se você viajar).',

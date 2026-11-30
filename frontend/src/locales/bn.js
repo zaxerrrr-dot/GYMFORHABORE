@@ -1250,6 +1250,7 @@ export default {
   'System': 'সিস্টেম',
   'Accent color': 'অ্যাকসেন্ট রং',
   'Keep screen awake': 'স্ক্রিন চালু রাখুন',
+  'Keep the screen on during workouts': 'ওয়ার্কআউটের সময় স্ক্রিন চালু রাখুন',
   'The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.': 'ওয়ার্কআউট চলাকালীন স্ক্রিন চালু থাকে, তাই সেটের মাঝে ফোন আনলক করতে হয় না।',
   'Weight unit': 'ওজনের ইউনিট',
   'Speed unit': 'গতির ইউনিট',

@@ -1225,6 +1225,7 @@ export default {
   'System': 'Sistema',
   'Accent color': 'Colore accento',
   'Keep screen awake': 'Mantieni lo schermo acceso',
+  'Keep the screen on during workouts': 'Mantieni lo schermo acceso durante l’allenamento',
   'The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.': 'Lo schermo resta acceso mentre un allenamento è in corso, così non devi sbloccare il telefono tra una serie e l’altra.',
   'Weight unit': 'Unità di peso',
   'Speed unit': 'Unità di velocità',

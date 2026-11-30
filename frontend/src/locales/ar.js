@@ -1085,6 +1085,7 @@ export default {
   'System': 'النظام',
   'Accent color': 'اللون المميز',
   'Keep screen awake': 'إبقاء الشاشة مضاءة',
+  'Keep the screen on during workouts': 'إبقاء الشاشة مضاءة أثناء التمرين',
   'The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.': 'تبقى الشاشة مضاءة أثناء تشغيل التمرين، حتى لا تضطر إلى فتح قفل هاتفك بين المجموعات.',
   'Weight unit': 'وحدة الوزن',
   'Rest timer': 'مؤقت الراحة',

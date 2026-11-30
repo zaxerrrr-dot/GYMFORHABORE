@@ -1221,6 +1221,7 @@ export default {
   "System": "Systemowy",
   'Accent color': 'Kolor akcentu',
   'Keep screen awake': 'Nie wygaszaj ekranu',
+  'Keep the screen on during workouts': 'Nie wygaszaj ekranu podczas treningu',
   'The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.': 'Ekran pozostaje włączony w trakcie treningu, więc nie musisz odblokowywać telefonu między seriami.',
   'Weight unit': 'Jednostka wagi',
   'Speed unit': 'Jednostka prędkości',
