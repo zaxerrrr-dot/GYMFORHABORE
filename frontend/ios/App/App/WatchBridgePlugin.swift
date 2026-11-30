@@ -385,6 +385,10 @@ final class WatchLink: NSObject, WCSessionDelegate {
     /* ---------- a workout started on the watch, the app not in front (Habcore Gym, kl24) ---------- */
 
     static let startNoteId = "og-watch-start"
+    /// lib/forgotten-phone.js ASK_NOTIFICATION_ID (LocalNotifications names a request by its id).
+    static let stillTrainingId = "3100"
+    /// What the watch does in a workout (lib/watch-sync.js WORKOUT_EVENTS, its start and "Keep going").
+    static let workoutEvents: Set<String> = ["start", "setDone", "setHr", "finish", "discard", "rest", "addSet", "removeSet", "stillHere"]
 
     /// The watch started a workout while this app is in the background or not running: iOS woke it
     /// for the watch's message, but the page (which starts the workout here) runs only once the app is
@@ -471,6 +475,13 @@ final class WatchLink: NSObject, WCSessionDelegate {
         }
         // A new start from the watch (not a copy sent again): told, if the app is not in front.
         if added, (event["type"] as? String) == "start" { noteWatchStart() }
+        // The workout goes on at the wrist, or ended there (kl27): the phone's "Still training?"
+        // planned for 45 minutes after its own last look is taken back at once, page asleep or not.
+        // It went out after the workout had been finished on the watch (owner, twice). The page
+        // plans it again, from its newest set, when it runs and the workout still does.
+        if added, let type = event["type"] as? String, WatchLink.workoutEvents.contains(type) {
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [WatchLink.stillTrainingId])
+        }
         return stored ? id : nil
     }
 

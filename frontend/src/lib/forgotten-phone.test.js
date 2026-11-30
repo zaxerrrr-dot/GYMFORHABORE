@@ -159,3 +159,35 @@ describe('forgotten workouts on the phone', () => {
     expect(c.leftBody).toContain('10')
   })
 })
+
+describe('kl27: the question planned by an earlier run of the page', () => {
+  it('a page that starts with no workout takes back what iOS may still hold (the watch finished it meanwhile)', async () => {
+    vi.setSystemTime(last + 10 * MIN)
+    start(null)
+    await vi.waitFor(() => expect(ln.cancelled).toBe(1))
+    expect(ln.scheduled).toHaveLength(0)
+    // and only once: nothing planned now, later looks leave it alone
+    checkForgotten(); await flush(); await flush()
+    expect(ln.cancelled).toBe(1)
+  })
+  it('a workout ended right after a plan: the cancel comes after the schedule, never before', async () => {
+    vi.setSystemTime(last + MIN)
+    const { st } = start()
+    st.useStore.set({ ...st.useStore.getState().S, active: null })
+    await vi.waitFor(() => expect(ln.scheduled).toHaveLength(1))
+    await vi.waitFor(() => expect(ln.cancelled).toBeGreaterThanOrEqual(2))
+  })
+})
+
+
+describe('kl27: the iPhone takes the question back when the watch does something in the workout', () => {
+  it('WatchBridgePlugin removes the very request this file plans', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { resolve } = await import('node:path')
+    const { ASK_NOTIFICATION_ID } = await import('./forgotten-phone.js')
+    const bridge = readFileSync(resolve('ios/App/App/WatchBridgePlugin.swift'), 'utf8')
+    expect(bridge).toContain(`static let stillTrainingId = "${ASK_NOTIFICATION_ID}"`)
+    expect(bridge).toMatch(/removePendingNotificationRequests\(withIdentifiers: \[WatchLink\.stillTrainingId\]\)/)
+    for (const t of ['start', 'setDone', 'finish', 'discard']) expect(bridge).toMatch(new RegExp(`workoutEvents: Set<String> = \\[[^\\]]*"${t}"`))
+  })
+})
