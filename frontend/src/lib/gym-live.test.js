@@ -344,3 +344,65 @@ describe('kl24: a workout started on the Apple Watch', () => {
   })
 })
 
+
+describe('kl28: the client on the website comes back (background tab, iPhone screen off, network switch)', () => {
+  it('shown again: what the trainer changed meanwhile comes at once, without waiting for the stream', async () => {
+    const { phone, trainer } = await pair()
+    phone.client.pause()
+    later(120e3)
+    trainer.update(S => { S.active.entries[0].sets[0].w = 70; S.active.entries[0].sets.push({ w: 70, r: 6, done: false }) })
+    await trainer.sync()
+    expect(phone.A().entries[0].sets[0].w).toBe(80)
+    phone.client.resume('visible')
+    await phone.tick()
+    expect(phone.A().entries[0].sets[0].w).toBe(70)
+    expect(phone.A().entries[0].sets.length).toBe(4)
+    expect(view(phone.A())).toEqual(view(trainer.A()))
+  })
+
+  it('a set ticked offline goes out when the page is shown again, nothing lost on either side', async () => {
+    const { phone, trainer } = await pair()
+    phone.setOnline(false)
+    later(); phone.update(S => { Object.assign(S.active.entries[0].sets[1], { done: true, at: now }) })
+    await phone.tick(); await phone.client.flush(); await phone.tick()
+    later(); trainer.update(S => { S.active.entries[1].sets[0].r = 12 })
+    await trainer.sync()
+    phone.client.pause(); later(30e3); phone.setOnline(true)
+    phone.client.resume('online')
+    await phone.tick(); await phone.tick()
+    await trainer.sync()
+    expect(trainer.A().entries[0].sets[1].done).toBe(true)
+    expect(phone.A().entries[1].sets[0].r).toBe(12)
+    expect(view(phone.A())).toEqual(view(trainer.A()))
+  })
+
+  it('a stream that may have died while hidden is closed and opened again; a short focus does not', async () => {
+    const { phone } = await pair()
+    let closed = 0
+    phone.client.state.sse = { close: () => { closed++ } }; phone.client.state.sseOk = true; phone.client.state.sseAt = now
+    later(1000); phone.client.resume('focus')
+    expect(closed).toBe(0)
+    phone.client.pause(); later(10e3); phone.client.resume('visible')
+    expect(closed).toBe(1)
+    expect(phone.client.state.sse).toBe(null)
+    // The network back: always a new stream.
+    phone.client.state.sse = { close: () => { closed++ } }; phone.client.state.sseAt = now
+    phone.client.resume('online')
+    expect(closed).toBe(2)
+    await phone.tick()
+  })
+
+  it('a workout already saved is never finished a second time, even with a trainer\'s finish request on it', async () => {
+    const { phone, trainer } = await pair()
+    const wid = phone.A().id
+    // The trainer asked to finish, and the workout was then saved (by the trainer's device): both on the channel.
+    server.end('CLI', { wid, how: 'finish-request', dev: trainer.client.dev, actor: { id: 'TR1', name: 'Tomasz' } })
+    later(); server.end('CLI', { wid, how: 'saved', dev: trainer.client.dev, actor: { id: 'TR1', name: 'Tomasz' } })
+    phone.client.pause(); later(60e3); phone.client.resume('visible')
+    await phone.tick(); await phone.tick()
+    expect(phone.events).not.toContain('finish')
+    expect(phone.events).toContain('ended:saved')
+    expect(phone.A()).toBe(null)
+    expect(phone.get().S.workouts).toEqual([])
+  })
+})

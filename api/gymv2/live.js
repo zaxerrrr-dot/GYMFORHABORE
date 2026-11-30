@@ -288,7 +288,7 @@ export function liveRoutes({ live, json, readBody, sessionOf, resolve, log }) {
       });
       if (typeof res.flushHeaders === 'function') res.flushHeaders();
       let wid = null, seq = -1, marks = '';
-      const markOf = l => JSON.stringify([l.ended?.at || 0, l.finishReq?.at || 0, l.peers?.clientAt ? Math.floor(l.peers.clientAt / 30000) : 0, l.peers?.trainer?.name || ''])
+      const markOf = l => JSON.stringify([l.ended?.at || 0, l.finishReq?.at || 0, l.peers?.clientAt ? Math.floor(l.peers.clientAt / 10000) : 0, l.peers?.trainer?.name || ''])
       const send = () => {
         const a = live.answer(uid, wid, seq >= 0 ? seq : null);
         if (!a.live) { if (wid) { wid = null; seq = -1; res.write(`event: none\ndata: ${JSON.stringify({ now: a.now })}\n\n`); } return; }
@@ -302,9 +302,14 @@ export function liveRoutes({ live, json, readBody, sessionOf, resolve, log }) {
       res.write(`retry: 3000\nevent: hello\ndata: ${JSON.stringify(cur)}\n\n`);
       if (cur.live) { wid = cur.live.wid; seq = cur.live.seq; marks = markOf(cur.live); }
       const off = live.wait(uid, send);
-      // A comment every 15 s keeps every proxy on the way from closing an idle stream, and tells
-      // the server the device is still there.
-      const ping = setInterval(() => { live.seen(uid, dev, s.actor || null); res.write(`: ping ${Date.now()}\n\n`); }, 15000);
+      // A ping every 15 s keeps every proxy on the way from closing an idle stream, tells the server
+      // the device is still there, and tells the page its stream is alive (kl28: an event, not a
+      // comment, which a page never sees; a page silent for 40 s opens a new stream).
+      // The ping no longer counts the device as there (kl28): an iPhone's Safari asleep in the
+      // background keeps the connection open on the server's side for minutes, and a trainer's
+      // Finish then waited for a phone that could not answer. A page that is really there says so
+      // itself (gym-live.js: a short GET every 15 s while the workout is on screen).
+      const ping = setInterval(() => { res.write(`event: ping\ndata: {"now":${Date.now()}}\n\n`); }, 15000);
       const stop = () => { off(); clearInterval(ping); };
       req.on('close', stop);
       res.on('error', stop);

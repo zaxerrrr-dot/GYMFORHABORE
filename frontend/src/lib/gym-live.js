@@ -20,12 +20,24 @@
 //     workout; the client's Discard ends it for everyone.
 // Offline: changes wait here (and in localStorage) and go when the server answers again; the merge
 // on the server keeps, per field, the change made last, whoever sends it first.
+// Coming back (kl28): a page in a background tab, an iPhone's Safari after the screen was off, a
+// switch from Wi-Fi to LTE leave a stream or a long poll that looks open and never brings anything
+// again. resume() (the page shown again, focus, online) asks the server at once for what was
+// missed and opens a fresh stream; a stream silent for SSE_DEAD_MS (the server sends a ping every
+// 15 s) is opened again by the loop as well.
 import * as core from '../../../api/gymv2/live-core.js'
 
-export const CLIENT_AWAY_MS = 90 * 1000
+// A client's device not heard of for this long is away (kl28: 45 s, was 90 s; a page on screen
+// says it is there every 15 s, BEAT_MS, the phone app's long poll at least every 25 s).
+export const CLIENT_AWAY_MS = 45 * 1000
+const BEAT_MS = 15 * 1000
 const DIFF_MS = 120
 const IDLE_POLL_MS = 8000
 const LONG_WAIT_S = 25
+export const SSE_DEAD_MS = 40 * 1000     // no event (pings are every 15 s) for this long: the stream is dead
+const SSE_CHECK_MS = 5 * 1000
+const RESUME_AWAY_MS = 3000             // shown again after this long hidden: a new stream (the old one may be dead)
+const RESUME_QUIET_MS = 20 * 1000      // a stream silent this long when the page comes back or gets the focus: a new one
 const DEV_KEY = 'gym_live_dev'
 const STORE_KEY = uid => 'gym_live:' + uid
 const ENDED_KEY = 'gym_live_ended'
@@ -56,14 +68,14 @@ export function ensureIds(A) {
  *   request(method, path, body, opts)  → parsed JSON; throws { status, data } like lib/api.js
  *   storage           localStorage-like (or null)
  *   hooks             { toast(kind, info), adopted(A), ended(e), finish() } (the UI side)
- *   stream(dev, onAnswer, onFail) → close()  optional Server-Sent Events (browser only)
+ *   stream(dev, onAnswer, onFail, onPing) → close()  optional Server-Sent Events (browser only)
  */
 export function createLiveClient({ get, update, request, storage = null, hooks = {}, now = () => Date.now(), stream = null, timers = { setTimeout: (f, ms) => setTimeout(f, ms), clearTimeout: id => clearTimeout(id) } }) {
   const st = {
     wid: null, el: null, seq: -1, lastFlat: null, pending: [], offset: 0, peers: null,
     attached: false, attaching: null, applying: false, suppressEnd: null, blocked: new Set(), left: new Set(),
     finishSeen: 0, inflight: null, diffTm: null, retryTm: null, backoff: 1000, running: false, sse: null, sseOk: false,
-    lastAnswerAt: 0
+    lastAnswerAt: 0, sseAt: 0, hiddenAt: 0, lastResume: 0, beatAt: 0
   }
   const store = {
     get: k => { try { return storage ? storage.getItem(k) : null } catch { return null } },
@@ -202,12 +214,12 @@ export function createLiveClient({ get, update, request, storage = null, hooks =
     if (l.peers) st.peers = l.peers
     render()
     persist()
+    // Ended already (saved somewhere): never finished here a second time, a finish request or not.
+    if (l.ended) { handleEnded(l.ended); return }
     if (l.finishReq && l.finishReq.at > st.finishSeen && !acting()) {
       st.finishSeen = l.finishReq.at
       hooks.finish?.(l.finishReq)
-      return
     }
-    if (l.ended) handleEnded(l.ended)
   }
   async function resync() {
     try { const t0 = now(); const r = await request('GET', `/api/live?wid=${encodeURIComponent(st.wid)}&dev=${dev}`); learn(r, t0); receive(r) } catch { /* the loop tries again */ }
@@ -402,6 +414,33 @@ export function createLiveClient({ get, update, request, storage = null, hooks =
   /* ---------- the loop that listens ---------- */
   let wake = null
   function kick() { if (wake) { const w = wake; wake = null; w() } }
+  // A long poll the loop is waiting on is left behind when the page comes back (it may never answer).
+  let abandon = null
+  function dropStream() { if (st.sse) { try { st.sse.close?.() } catch { /* gone */ } st.sse = null; st.sseOk = false } }
+  /** The page is hidden (visibilitychange): remembered, so coming back after a while starts afresh. */
+  function pause() { if (!st.hiddenAt) st.hiddenAt = now() }
+  /**
+   * The page is shown again, got the focus, or the network is back: what was missed is asked for at
+   * once, unsent changes go, and a stream that may have died in the meantime is opened again.
+   */
+  function resume(why = 'visible') {
+    const t = now()
+    const away = st.hiddenAt ? t - st.hiddenAt : 0
+    st.hiddenAt = 0
+    if (why === 'focus' && t - st.lastResume < 2000) return
+    st.lastResume = t
+    if (!eligible()) return
+    const quiet = st.sse && t - (st.sseAt || 0) > RESUME_QUIET_MS
+    if (st.sse && (why === 'online' || away > RESUME_AWAY_MS || quiet)) dropStream()
+    if (abandon) { const a = abandon; abandon = null; a() }
+    if (st.attached && st.wid) { st.beatAt = t; resync() }
+    else if (!st.attaching) {
+      const t0 = now()
+      request('GET', `/api/live?dev=${dev}`).then(r => { learn(r, t0); receive(r) }, () => { /* the loop tries again */ })
+    }
+    if (st.pending.length) { timers.clearTimeout(st.retryTm); st.retryTm = null; st.backoff = 1000; flush() }
+    kick()
+  }
   const nap = ms => new Promise(r => { const tm = timers.setTimeout(() => { wake = null; r() }, ms); wake = () => { timers.clearTimeout(tm); r() } })
   async function loop() {
     if (st.running) return
@@ -410,13 +449,32 @@ export function createLiveClient({ get, update, request, storage = null, hooks =
     while (st.running) {
       if (!eligible() || (typeof document !== 'undefined' && document.hidden && !st.attached)) { await nap(5000); continue }
       if (stream && !st.sse && fails < 3) {
-        st.sse = stream(dev, a => { st.sseOk = true; learn(a, now()); receive(a) }, () => { st.sse = null; st.sseOk = false; fails++; kick() })
+        st.sseAt = now()
+        const mine = stream(dev, a => { if (st.sse !== mine) return; st.sseOk = true; st.sseAt = now(); learn(a, now()); receive(a) },
+          () => { if (st.sse !== mine) return; st.sse = null; st.sseOk = false; fails++; kick() },
+          () => { if (st.sse === mine) st.sseAt = now() })
+        st.sse = mine
       }
-      if (st.sse) { await nap(st.sseOk ? 30000 : 8000); if (!st.sseOk && st.sse) { st.sse.close?.(); st.sse = null; fails = 3 } continue }
+      if (st.sse) {
+        await nap(st.sseOk ? SSE_CHECK_MS : 8000)
+        if (!st.sseOk && st.sse) { dropStream(); fails = 3 }
+        else if (st.sse && now() - st.sseAt > SSE_DEAD_MS && !(typeof document !== 'undefined' && document.hidden)) {
+          // Silent past two pings: a dead connection that still looks open. A new one, and what was missed.
+          dropStream()
+          if (st.attached && st.wid) { st.beatAt = now(); resync() }
+        } else if (st.sse && st.attached && st.wid && now() - st.beatAt > BEAT_MS && !(typeof document !== 'undefined' && document.hidden)) {
+          // "Still here" while the workout is on screen (the stream's ping does not say so: kl28).
+          st.beatAt = now(); resync()
+        }
+        continue
+      }
       try {
         const t0 = now()
         if (st.attached && st.wid) {
-          const r = await request('GET', `/api/live?wid=${encodeURIComponent(st.wid)}&since=${st.seq}&wait=${LONG_WAIT_S}&dev=${dev}`, null, { timeout: (LONG_WAIT_S + 10) * 1000 })
+          const left = new Promise(r => { abandon = () => r(null) })
+          const r = await Promise.race([request('GET', `/api/live?wid=${encodeURIComponent(st.wid)}&since=${st.seq}&wait=${LONG_WAIT_S}&dev=${dev}`, null, { timeout: (LONG_WAIT_S + 10) * 1000 }), left])
+          abandon = null
+          if (r === null) continue
           learn(r, t0); receive(r)
         } else {
           const r = await request('GET', `/api/live?dev=${dev}`)
@@ -429,13 +487,13 @@ export function createLiveClient({ get, update, request, storage = null, hooks =
       }
     }
   }
-  function stop() { st.running = false; kick(); if (st.sse) { st.sse.close?.(); st.sse = null } }
+  function stop() { st.running = false; kick(); dropStream() }
 
   /** "Dołącz": the trainer wants the client's running workout back (after leaving it). */
   function rejoin(wid) { if (wid) { st.left.delete(wid); st.blocked.delete(wid) } kick() }
 
   return {
-    onStore, loop, stop, flush, finishGate, rejoin, diffNow, receive, kick,
+    onStore, loop, stop, flush, finishGate, rejoin, diffNow, receive, kick, pause, resume,
     get state() { return st }, get dev() { return dev },
     clientPresent: () => !!(st.peers?.clientAt && now() + st.offset - st.peers.clientAt < CLIENT_AWAY_MS)
   }

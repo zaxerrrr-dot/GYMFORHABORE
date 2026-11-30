@@ -12,7 +12,7 @@ const request = (method, path, body, opts = {}) => api(path, { method, ...(body 
 
 // A browser keeps one stream open (the cookie carries the session and a trainer's act cookie). The
 // phone app sends its tokens as headers, which EventSource cannot: it long-polls (gym-live.js loop).
-function sse(dev, onAnswer, onFail) {
+function sse(dev, onAnswer, onFail, onPing) {
   if (MOBILE || typeof EventSource !== 'function') return null
   let es
   try { es = new EventSource(appBase().replace(/\/$/, '') + '/api/live/stream?dev=' + encodeURIComponent(dev), { withCredentials: true }) } catch { return null }
@@ -20,6 +20,10 @@ function sse(dev, onAnswer, onFail) {
   es.addEventListener('hello', take)
   es.addEventListener('live', take)
   es.addEventListener('none', ev => { try { onAnswer({ live: null, now: JSON.parse(ev.data).now }) } catch { /* none */ } })
+  // The server's ping every 15 s (kl28): the stream is alive. A reconnect by the browser itself
+  // starts with a new hello, which carries everything.
+  es.addEventListener('ping', () => { try { onPing?.() } catch { /* none */ } })
+  es.addEventListener('open', () => { try { onPing?.() } catch { /* none */ } })
   es.onerror = () => { if (es.readyState === 2) onFail() }
   return { close: () => es.close() }
 }
@@ -64,8 +68,12 @@ export function initGymLive({ useStore, useUI, finish, toWorkout, toHome }) {
   useStore.subscribe((s, prev) => client.onStore(s, prev))
   client.onStore(useStore.getState(), useStore.getState())
   try {
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { client.kick(); client.flush() } })
-    window.addEventListener('online', () => { client.kick(); client.flush() })
+    // Back on the page (another tab, the iPhone's screen off, Safari in the background), the focus
+    // back, the network back: what was missed comes at once, a stream that died is opened again (kl28).
+    document.addEventListener('visibilitychange', () => { if (document.hidden) client.pause(); else client.resume('visible') })
+    window.addEventListener('pageshow', e => { if (e.persisted) client.resume('online') })
+    window.addEventListener('focus', () => client.resume('focus'))
+    window.addEventListener('online', () => client.resume('online'))
   } catch { /* no DOM */ }
   client.loop()
   return client
