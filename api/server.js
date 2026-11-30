@@ -70,11 +70,33 @@ import { oidcConfig } from './oidc/config.js';
 import { createProvider } from './oidc/provider.js';
 import { oidcRoutes } from './oidc/routes.js';
 import { gymV2 } from './gymv2/index.js';
+import { AsyncLocalStorage } from 'node:async_hooks';
 
 const PORT = +(process.env.PORT || 3000);
 const DATA = process.env.DATA_DIR || '/data';
 const RP_ID = process.env.RP_ID || 'localhost';
 const ORIGIN = process.env.ORIGIN || 'http://localhost:8080';
+// Habcore Gym (local patch 0029, Mikrus move): more addresses the same server answers on, comma
+// separated (ORIGINS=https://habcore.cytr.us,https://app.habcore.pl). ORIGIN stays the main one
+// (cookies' Secure flag, VAPID subject, OAuth issuer, error hints). For a request whose Host is
+// one of these, the passkey ceremonies use that address and its host as the RP ID, and the
+// calendar link is built on it; the same-origin check accepts any of them. A passkey stays bound
+// to the host it was made on (WebAuthn): one made on habcore.cytr.us does not sign in on
+// app.habcore.pl. Empty = only ORIGIN, exactly as before.
+const ALL_ORIGINS = [ORIGIN, ...String(process.env.ORIGINS || '').split(',')]
+  .map(o => o.trim().replace(/\/+$/, '')).filter(o => /^https?:\/\/[^/]+$/i.test(o))
+  .filter((o, i, a) => a.indexOf(o) === i);
+const rpIdOf = o => (o === ORIGIN.replace(/\/+$/, '') ? RP_ID : new URL(o).hostname);
+const ALL_RP_IDS = [...new Set(ALL_ORIGINS.map(rpIdOf))];
+const REQ_ORIGIN = new AsyncLocalStorage();
+// The address this request came in on, when it is one of ALL_ORIGINS; ORIGIN otherwise.
+function originOfRequest(req) {
+  const host = String(req.headers.host || '').split(',')[0].trim().toLowerCase();
+  if (!host) return ORIGIN;
+  return ALL_ORIGINS.find(o => new URL(o).host.toLowerCase() === host) || ORIGIN;
+}
+const curOrigin = () => REQ_ORIGIN.getStore() || ORIGIN;
+const curRpId = () => rpIdOf(curOrigin().replace(/\/+$/, ''));
 const RP_NAME = process.env.RP_NAME || 'Habcore Gym';
 // Admin dashboard (issue): admins are matched by uid (or the admin flag FIRST_USER_ADMIN sets);
 // INVITE_ONLY gates new signups behind a code the admin generates. Off by default, so a fresh
@@ -977,7 +999,7 @@ function csrfOk(req, key) {
   // Browsers put an Origin on every state-changing request and a page cannot suppress it, so the
   // forgery this exists to stop always carries one.
   if (!origin) return true;
-  return originsMatch(origin, ORIGIN);
+  return ALL_ORIGINS.some(o => originsMatch(origin, o));
 }
 
 /* ---------- challenge store (in-memory, 5 min TTL) ---------- */
@@ -1418,7 +1440,7 @@ const calKind = feed => (feed === 'trainer' ? 'calendar-trainer' : 'calendar');
 const calRow = (uid, kind = 'calendar') => (db.apiTokens || []).find(r => r && r.userId === uid && r.kind === kind && !(r.exp && r.exp <= Date.now())) || null;
 // The app's own prefix (BASE_PATH, e.g. /opengym) belongs in the address: without it the feed
 // pointed at the site's root, where nothing answers (Habcore Gym kl11: the calendar did not work).
-const calUrl = token => ORIGIN.replace(/\/$/, '') + String(process.env.BASE_PATH || '').replace(/\/+$/, '') + '/api/calendar/' + token + '.ics';
+const calUrl = token => curOrigin().replace(/\/$/, '') + String(process.env.BASE_PATH || '').replace(/\/+$/, '') + '/api/calendar/' + token + '.ics';
 // Habcore Gym (kl18): finished workouts are in a feed unless its owner switched them off. A feed made
 // before kl18 that nobody has touched since (`doneSet` unset) shows them; every POST records the choice.
 const calDone = r => (r.doneSet ? r.scopes?.workouts === 'view' : true);
@@ -1554,7 +1576,7 @@ async function passkeyStepUp(user, body) {
   if (!cred) return false;
   try {
     const v = await verifyAuthenticationResponse({
-      response: body.credential, expectedChallenge: c.challenge, expectedOrigin: ORIGIN, expectedRPID: RP_ID,
+      response: body.credential, expectedChallenge: c.challenge, expectedOrigin: ALL_ORIGINS, expectedRPID: ALL_RP_IDS,
       requireUserVerification: false,
       credential: { id: cred.id, publicKey: b64uToBuf(cred.publicKey), counter: cred.counter, transports: cred.transports }
     });
@@ -2102,7 +2124,7 @@ const notSignedIn = res => json(res, 401, { error: 'not signed in' });
 // profile has already are excluded, so an authenticator that holds one of them says so instead of
 // making a second.
 const moreOptions = user => generateRegistrationOptions({
-  rpName: RP_NAME, rpID: RP_ID,
+  rpName: RP_NAME, rpID: curRpId(),
   userID: Buffer.from(user.id), userName: user.name, userDisplayName: user.name,
   attestationType: 'none',
   authenticatorSelection: { residentKey: 'required', userVerification: 'preferred' },
@@ -2115,7 +2137,7 @@ async function newPasskey(req, res, c, body, ev, user) {
   let verification;
   try {
     verification = await verifyRegistrationResponse({
-      response: body.credential, expectedChallenge: c.challenge, expectedOrigin: ORIGIN, expectedRPID: RP_ID,
+      response: body.credential, expectedChallenge: c.challenge, expectedOrigin: ALL_ORIGINS, expectedRPID: ALL_RP_IDS,
       requireUserVerification: false
     });
   } catch (e) {
@@ -2827,7 +2849,7 @@ const routes = {
     }
     const uid = crypto.randomBytes(12).toString('base64url');
     const options = await generateRegistrationOptions({
-      rpName: RP_NAME, rpID: RP_ID,
+      rpName: RP_NAME, rpID: curRpId(),
       userID: Buffer.from(uid), userName: name, userDisplayName: name,
       attestationType: 'none',
       authenticatorSelection: { residentKey: 'required', userVerification: 'preferred' },
@@ -2849,8 +2871,8 @@ const routes = {
       verification = await verifyRegistrationResponse({
         response: body.credential,
         expectedChallenge: c.challenge,
-        expectedOrigin: ORIGIN,
-        expectedRPID: RP_ID,
+        expectedOrigin: ALL_ORIGINS,
+        expectedRPID: ALL_RP_IDS,
         requireUserVerification: false
       });
     } catch (e) {
@@ -2896,7 +2918,7 @@ const routes = {
 
   'POST /api/login/options': async (req, res) => {
     const options = await generateAuthenticationOptions({
-      rpID: RP_ID, userVerification: 'preferred', allowCredentials: []
+      rpID: curRpId(), userVerification: 'preferred', allowCredentials: []
     });
     const cid = putChallenge({ kind: 'login', challenge: options.challenge });
     json(res, 200, { cid, options });
@@ -2922,8 +2944,8 @@ const routes = {
       verification = await verifyAuthenticationResponse({
         response: body.credential,
         expectedChallenge: c.challenge,
-        expectedOrigin: ORIGIN,
-        expectedRPID: RP_ID,
+        expectedOrigin: ALL_ORIGINS,
+        expectedRPID: ALL_RP_IDS,
         requireUserVerification: false,
         credential: {
           id: cred.id,
@@ -3997,7 +4019,8 @@ function bodyDeadline(req) {
 // The Capacitor WebView origins of the Android and iOS app.
 const APP_ORIGINS = new Set(['https://localhost', 'capacitor://localhost', 'http://localhost']);
 
-const server = http.createServer(async (req, res) => {
+const server = http.createServer((req, res) => REQ_ORIGIN.run(originOfRequest(req), () => serve(req, res)));
+async function serve(req, res) {
   bodyDeadline(req);
   // Same-origin (the deployed nginx-proxied web app) never triggers CORS, so this only matters
   // for the paired mobile app calling in from its own WebView origin. It carries no cookie
@@ -4101,7 +4124,7 @@ const server = http.createServer(async (req, res) => {
     console.error(key, e);
     if (!res.headersSent) json(res, 500, { error: 'server error' });
   }
-});
+}
 // Node's default of 300 s for a whole request would answer 408 to a 40 MB video on a ~1 Mbit/s
 // uplink. Half an hour covers that; a stalled upload is cut much sooner by its own 60 s idle
 // timer in media.js, a client that never finishes its headers still meets headersTimeout, and

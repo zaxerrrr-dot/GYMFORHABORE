@@ -27,3 +27,22 @@ describe('normalizeServerUrl', () => {
     }
   })
 })
+
+// Habcore Gym (local patch 0029): a phone signed in at the old address moves to HABCORE_SERVER.
+import { movedRemote, LEGACY_SERVERS } from './remote.js'
+import { HABCORE_SERVER } from './habcore-server.js'
+describe('movedRemote', () => {
+  it('leaves a phone alone while HABCORE_SERVER is still the old address, or for another server', () => {
+    const same = { mode: 'remote', base: HABCORE_SERVER, token: 'T' }
+    expect(movedRemote(same)).toBe(null)
+    expect(movedRemote({ mode: 'remote', base: 'https://gym.example.com', token: 'T' })).toBe(null)
+    expect(movedRemote({ mode: 'local' })).toBe(null)
+    expect(movedRemote(null)).toBe(null)
+  })
+  it('moves a legacy address to HABCORE_SERVER, token and user kept', () => {
+    const legacy = LEGACY_SERVERS.find(b => b !== HABCORE_SERVER)
+    if (!legacy) return // this build still points at the old address
+    const r = { mode: 'remote', base: legacy + '/', token: 'T', user: { id: 'u' } }
+    expect(movedRemote(r)).toEqual({ ...r, base: HABCORE_SERVER })
+  })
+})

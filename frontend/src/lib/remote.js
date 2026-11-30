@@ -26,8 +26,23 @@ export function normalizeServerUrl(raw) {
   } catch (e) { return null }
 }
 
+// Habcore Gym (local patch 0029, Mikrus move): the addresses the gym's server had before. A phone
+// signed in at one of them moves to HABCORE_SERVER on its next start, token and all (the data and
+// the sessions moved with the server). A no-op while HABCORE_SERVER is still the old address.
+export const LEGACY_SERVERS = ['https://sv.metin2sp.pl/opengym']
+export function movedRemote(remote) {
+  if (!remote || remote.mode !== 'remote') return null
+  const base = normalizeServerUrl(remote.base)
+  if (!base || base === HABCORE_SERVER || !LEGACY_SERVERS.includes(base)) return null
+  return { ...remote, base: HABCORE_SERVER }
+}
+
 export async function loadRemote() {
-  return loadRemoteFile()
+  const remote = await loadRemoteFile()
+  const moved = movedRemote(remote)
+  if (!moved) return remote
+  try { await saveRemoteFile(moved) } catch { /* the next start tries again; this one uses the new address anyway */ }
+  return moved
 }
 
 export async function chooseLocal() {

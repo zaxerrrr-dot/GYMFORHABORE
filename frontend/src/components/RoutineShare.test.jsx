@@ -31,7 +31,7 @@ vi.mock('../store/useUI.js', () => {
 vi.mock('../lib/nav.js', () => ({ nav: to => m.navs.push(to) }))
 
 import { shareRoutineSheet, openRoutinePayload, incomingLink, _resetRoutineLinksForTests } from './RoutineShare.jsx'
-import { routinePayloadFromUrl, decodePayload, encodePayload, routineLinkBundle } from '../lib/routine-link.js'
+import { routinePayloadFromUrl, decodePayload, encodePayload, routineLinkBundle, LINK_BASE } from '../lib/routine-link.js'
 import { EXIDX } from '../lib/exercises.js'
 
 const BENCH = '0025'
@@ -69,7 +69,7 @@ describe('Share with a friend', () => {
     await vi.waitFor(() => expect(share).toHaveBeenCalledTimes(1), { timeout: 5000 })
     const { url, text } = share.mock.calls[0][0]
     expect(text).toBe('Here’s my Push Day on Habcore Gym 💪')
-    expect(url.startsWith('https://sv.metin2sp.pl/opengym/#/r/1.')).toBe(true)
+    expect(url.startsWith(LINK_BASE + '1.')).toBe(true)
     const data = await decodePayload(routinePayloadFromUrl(url))
     expect(data.routines[0].ex[0].weight).toBeUndefined()
     expect(data.from).toBeUndefined()

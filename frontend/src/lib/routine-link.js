@@ -19,11 +19,13 @@
 import { EXIDX, isCustomEx } from './exercises.js'
 import { buildPlanBundle, parsePlan, mergePlan } from './plan-share.js'
 import { t } from './i18n-core.js'
+import { HABCORE_SERVER } from './habcore-server.js'
 
 export const LINK_FMT = 1
 // Habcore Gym (local patch 0010): a shared routine opens in our own web app (its #/r/<payload>
 // route), not on the upstream website. Links from opengym.ch are still read (routinePayloadFromUrl).
-export const LINK_BASE = 'https://sv.metin2sp.pl/opengym/#/r/'
+// The address follows HABCORE_SERVER (lib/habcore-server.js), so a move changes it in one place.
+export const LINK_BASE = HABCORE_SERVER + '/#/r/'
 // Past this a link starts breaking in chat apps and SMS: the share falls back to a plan file.
 export const MAX_LINK = 2000
 // What a link may hold at all, before and after inflating: far past any real routine.
