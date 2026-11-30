@@ -22,6 +22,11 @@ Czeka na polecenie „wydanie” (merge `next` → `main` → build-ios). Serwer
 - **Tylko pion** (iPhone i Android): aplikacja nie obraca się w poziom przy włączonym autoobracaniu. Na Androidzie znika
   Ustawienia → Trening → „Orientacja ekranu” (wcześniejszy wybór „Poziomo” przestaje działać). iPad zostaje obrotowy
   (wielozadaniowość iPadOS tego wymaga). Filmy ćwiczeń na pełnym ekranie też w pionie (z czarnymi paskami).
+- **Nie wygaszaj ekranu podczas treningu** (kl29): w aplikacji natywnie – iPhone: wyłączona autoblokada (UIApplication
+  isIdleTimerDisabled, każdy iOS), Android: FLAG_KEEP_SCREEN_ON – tylko gdy trwa trening (zwykły, na żywo z trenerem, z kumplem,
+  prowadzony przez trenera), nie w pauzie, z powrotem po zakończeniu / odrzuceniu. Przełącznik w Ustawienia → Trening (domyślnie
+  włączony). Na stronie www działało już wcześniej (Screen Wake Lock: Safari iOS 16.4+, Chrome); w aplikacji wcześniej nie działało,
+  bo WebView na iPhonie ma tę funkcję dopiero od iOS 18.4 (i niepewnie), a na Androidzie wcale. Nowa wtyczka KeepAwake (iOS + Android).
 - **Ważenia z Apple Zdrowie** (błąd habcore-20): import był, ale za przełącznikiem Ustawienia → Integracje → Apple Zdrowie →
   „Ważenia z innych aplikacji”, domyślnie wyłączonym na każdym nowym telefonie (Habcore = nowa aplikacja dla iOS) – stąd ani jedno
   ważenie. Teraz: telefon, który zapisuje do Apple Zdrowie (uprawnienie do Wagi jest wtedy dane), pobiera ważenia sam; w **Ciało** stały
@@ -69,6 +74,11 @@ Clean Build Folder → Run (na starą wersję). Xcode doda jeden nowy App ID (li
 8. Ważenia: otwórz Ciało → przełącznik „Pobieraj ważenia z Apple Zdrowie” jest włączony (sam, gdy zapis do Zdrowia był włączony) →
    po chwili na liście ważenia z ostatnich dni (np. 27.11 – 84 kg) z ikoną Zdrowia, każde raz; nowe ważenie z wagi → otwórz aplikację →
    pojawia się w ciągu kilku sekund.
+9. **Nie wygaszaj ekranu podczas treningu** (kl29): Ustawienia → Trening → przełącznik włączony (domyślnie). Ustaw autoblokadę
+   iPhone'a na 30 s → zacznij trening i odłóż telefon na 2 min → ekran nie gaśnie. Zakończ albo odrzuć trening → po 30 s ekran
+   gaśnie jak zwykle. Wstrzymany trening też pozwala ekranowi zgasnąć. Wyłącz przełącznik → w treningu ekran gaśnie po 30 s.
+   Wyjście do innej aplikacji i powrót → nadal nie gaśnie. Na Androidzie tak samo (limit czasu ekranu z ustawień telefonu).
+   Działa też w treningu na żywo z trenerem i w Treningu z kumplem.
 
 ---
 

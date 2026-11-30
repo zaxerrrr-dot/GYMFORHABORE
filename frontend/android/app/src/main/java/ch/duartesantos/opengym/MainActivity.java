@@ -44,6 +44,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WidgetBridgePlugin.class);
         registerPlugin(WatchBridgePlugin.class);
         registerPlugin(OrientationPlugin.class);
+        registerPlugin(KeepAwakePlugin.class);
         registerPlugin(ReminderSoundPlugin.class);
         // Text size "Like the phone": the system font scale goes to the page, not to the WebView's zoom.
         registerPlugin(TextScalePlugin.class);
