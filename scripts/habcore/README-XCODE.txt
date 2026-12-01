@@ -83,7 +83,7 @@ KROK PO KROKU
 9. Zdrowie: w aplikacji na iPhonie Ustawienia > Zdrowie > wlacz. Pokaze sie systemowe okno Apple Zdrowie
    - zaznacz wszystko. Trening na zegarku zapisuje sie w Apple Zdrowie (tetno, kalorie).
 
-10. Polaczenie z serwerem: "Polacz z moim serwerem" (adres https://sv.metin2sp.pl/opengym jest wpisany),
+10. Polaczenie z serwerem: "Polacz z moim serwerem" (adres https://app.habcore.pl jest wpisany),
     kod z przegladarki: Ustawienia > Konto > "Paruj aplikacje mobilna".
 
 CO 7 DNI
