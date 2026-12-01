@@ -8,7 +8,9 @@
  *   legal: { v: '<version>', at: '<ISO time>', terms: true, health: true, via: 'register' | 'invite' | 'prompt' }
  * The documents themselves are static pages of the web image (frontend/public/regulamin, prywatnosc,
  * terms, privacy). Raising LEGAL_VERSION asks everyone again. */
-export const LEGAL_VERSION = '2026-11-28';
+// 2026-12-01: move to Mikrus (app.habcore.pl), Cytrus + Cloudflare in the documents. Owner: existing accounts got this
+// version accepted by a one-off data migration at the move (via 'move-2026-12-01'), no prompt.
+export const LEGAL_VERSION = '2026-12-01';
 export const legalOn = env => /^(1|true|yes|on)$/i.test(String(env || ''));
 /** Whether a request body's `legal` is a full acceptance of the current version. */
 export const legalAccepted = b => !!b && typeof b === 'object' && b.v === LEGAL_VERSION && b.terms === true && b.health === true;

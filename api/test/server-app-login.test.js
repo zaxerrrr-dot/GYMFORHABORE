@@ -11,6 +11,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { hashPassword } from '../password.js';
+import { LEGAL_VERSION } from '../legal.js';
 import { boundPort } from './helpers.mjs';
 
 const API = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -85,10 +86,10 @@ test('app registration takes the invite code and the Terms, and answers a bearer
   const h = await startServer(t, { env: { INVITE_ONLY: '1', LEGAL: 'on' }, invites: [{ code: 'ABCD2345', created: new Date().toISOString() }] });
   const noLegal = await h.post('/api/app/register', { name: 'Bob', password: GOOD, code: 'ABCD2345' });
   assert.equal(noLegal.status, 400);
-  const noCode = await h.post('/api/app/register', { name: 'Bob', password: GOOD, code: 'WRONG', legal: { v: '2026-11-28', terms: true, health: true } });
+  const noCode = await h.post('/api/app/register', { name: 'Bob', password: GOOD, code: 'WRONG', legal: { v: LEGAL_VERSION, terms: true, health: true } });
   assert.equal(noCode.status, 403);
   const cfg = await (await h.get('/api/config')).json();
-  const legal = { v: cfg.legal?.v || '2026-11-28', terms: true, health: true };
+  const legal = { v: cfg.legal?.v || LEGAL_VERSION, terms: true, health: true };
   const r = await h.post('/api/app/register', { name: 'Bob', password: GOOD, code: 'abcd2345', legal });
   assert.equal(r.status, 200, await r.clone().text());
   assert.equal(r.headers.get('set-cookie'), null);

@@ -32,7 +32,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;color:v
 <main>
 <header><a href="./">Habcore Gym</a><nav><a href="terms">Terms</a><a href="privacy">Privacy policy</a><a href="prywatnosc" lang="pl">Polski</a></nav></header>
 <h1>Privacy policy</h1>
-<p class="meta">Version 2026-11-28 · effective 28 November 2026 · English translation; the <a href="prywatnosc">Polish version</a> is binding</p>
+<p class="meta">Version 2026-12-01 · effective 1 December 2026 · English translation; the <a href="prywatnosc">Polish version</a> is binding</p>
 
 <div class="box">In short: we process only what the app needs to work – your account, your workouts and measurements (these are health data, so we ask for your explicit consent) and whatever you add yourself. No ads, no analytics, no profiling, no selling of data. You can delete your account and all its data in the app yourself: <b>Settings → Account → Delete my account</b>.</div>
 
@@ -41,7 +41,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;color:v
 Contact for anything about your data: e-mail <a href="mailto:habcoregym@gmail.com">habcoregym@gmail.com</a>, phone <a href="tel:+48517927207">+48 517 927 207</a>, or by post to the address above. We have not appointed a data protection officer (we are not required to).</p>
 
 <h2>2. Scope</h2>
-<p>This policy covers Habcore Gym: the website <code>https://sv.metin2sp.pl/opengym/</code> (or any other address where we provide the app – see section 7), and the iPhone, Apple Watch and Android apps when used with an account on our server. Habcore Gym is built on open-source software (AGPL-3.0, see <a href="./#/settings/licenses">Licences</a>).</p>
+<p>This policy covers Habcore Gym: the website <code>https://app.habcore.pl/</code> (until 1 December 2026 <code>https://sv.metin2sp.pl/opengym/</code>, which now redirects to the new address – see section 7), and the iPhone, Apple Watch and Android apps when used with an account on our server. Habcore Gym is built on open-source software (AGPL-3.0, see <a href="./#/settings/licenses">Licences</a>).</p>
 
 <h2>3. Data we process</h2>
 <table>
@@ -52,7 +52,7 @@ Contact for anything about your data: e-mail <a href="mailto:habcoregym@gmail.co
 <tr><td>Community (voluntary, section 6a)</td><td>the text, version and date of your consent to take part and the date you withdrew it; privacy settings; whom you follow and who follows you; likes and comments; people you block; reports; the Community’s notification list; a note that the gym paused your part in it. Other participants are shown: your name, profile picture, the month your account was created, the workouts you mark as public (name, date, duration, exercises, sets, loads, volume, records, who led it) and the stats counted from them (number of workouts, volume, streak, favourite exercises, records), and your body weight only if you switch it on separately</td><td>you and other participants</td></tr>
 <tr><td>Training with a buddy (voluntary, section 6b)</td><td>who invited whom, the invitation code, whether the invitation was accepted or declined, when the joint workout started and ended; in the saved workout – the name of the person you trained with. During the joint workout your partner sees your exercises, their order and your sets (weight, reps, ticked)</td><td>you and your partner</td></tr>
 <tr><td>Live and group training</td><td>the running workout (exercises, sets, state), kept on the server while it runs</td><td>your device and the trainer’s</td></tr>
-<tr><td>Technical data</td><td>sign-in session (cookie or token), push subscription (if you turn notifications on), the private calendar address (if you make one – anyone with that link sees your training plan), security event log (e.g. sign-in, password change – without IP addresses), web server logs (IP address, time, requested address, browser)</td><td>automatically</td></tr>
+<tr><td>Technical data</td><td>sign-in session (cookie or token), push subscription (if you turn notifications on), the private calendar address (if you make one – anyone with that link sees your training plan), security event log (e.g. sign-in, password change – without IP addresses), web server logs (IP address, time, requested address, browser); the traffic intermediaries (Cytrus, Cloudflare – section 7) also see the IP address and connection data</td><td>automatically</td></tr>
 </table>
 <p>We do not collect your location on the server (the gym reminder works only on your phone), we have no access to your photo library (the app can only save a picture to it when you ask) and we do not read your contacts.</p>
 
@@ -96,6 +96,7 @@ Contact for anything about your data: e-mail <a href="mailto:habcoregym@gmail.co
 <p>We do not sell data and do not pass it to anyone for their own purposes. <b>The app does not use any artificial intelligence (AI) services and passes no data to AI providers.</b> There are no integrations with other services either (e.g. Strava, webhooks, backups to external storage) and no access to data through API tokens. Data may reach only:</p>
 <ul>
 <li><b>The hosting provider</b> – the server the app runs on (it stores the accounts and training data). See the box below.</li>
+<li><b>Traffic intermediaries</b> – Cytrus (Mikrus) and Cloudflare: they carry connections between your device and the server and protect it from attacks; they process data only in transit and in their technical logs (box below, section 8).</li>
 <li><b>The trainers of your gym</b> – only if you join it (section 6).</li>
 <li><b>Other participants of the Community</b> – only if you join it, and only what section 6a describes.</li>
 <li><b>Your partner in a joint workout</b> – only during the workout and only what section 6b describes.</li>
@@ -107,22 +108,24 @@ Contact for anything about your data: e-mail <a href="mailto:habcoregym@gmail.co
 <li><b>Apple</b> – if you use Apple Health, the data in Apple Health is kept by Apple under its own terms.</li>
 <li>Public authorities – only where the law requires it.</li>
 </ul>
-<!-- HOSTING: when moving, replace only this box (EN) and the same box in prywatnosc.html (PL), and the version date at the top. -->
-<div class="box" id="hosting"><b>Hosting provider</b> (as of 28 November 2026):<br>
-UW-TEAM.org Jakub Mrugalski (the <b>Mikrus</b> service, mikr.us), NIP 6821639338, Miłocice, Poland – provider of the VPS the app runs on. Mikrus servers are in the Hetzner data centre in Helsinki (Finland, EU); the provider has also announced a data centre in Poland. We will state our server’s exact location here once it is running.<br>
-Until the move, a test version of the app runs on a server in Poland (SkillHost, network of SkyPass Solutions Sp. z o.o., Wrocław); it holds no client data.</div>
+<!-- HOSTING: on the next change replace this box (EN) and the same box in prywatnosc.html (PL), and the version date at the top. -->
+<div class="box" id="hosting"><b>Hosting provider and traffic intermediaries</b> (as of 1 December 2026):<br>
+<b>Server:</b> UW-TEAM.org Jakub Mrugalski (the <b>Mikrus</b> service, mikr.us), NIP 6821639338, Miłocice, Poland – provider of the VPS the app runs on, which stores the accounts and training data (including health data). Our server is in the Hetzner data centre in Helsinki (Finland, EU).<br>
+<b>HTTPS connection:</b> traffic to <code>app.habcore.pl</code> passes through <b>Cytrus</b> – the HTTPS proxy of the same provider (UW-TEAM.org, Mikrus) – and through <b>Cloudflare</b> (Cloudflare, Inc., 101 Townsend St., San Francisco, USA), whose services (CDN / proxy network, attack protection) Mikrus uses. Cloudflare ends the encrypted connection with your device and passes it on to the server, so while data is in transit it sees the content of requests (including the training and health data you send or load), your IP address and technical connection data; it does not store your account or training log. It may keep its own technical logs and process data in its server network, including outside the EEA (section 8). Your browser may also send Cloudflare technical network error reports (Network Error Logging).<br>
+<b>Backups:</b> daily on the Mikrus server (up to 14 days) and a copy on our second server at OVH (OVH SAS, Roubaix, France; data centre in Gravelines, France, EU), accessible only to us (up to 30 days).<br>
+<b>Previous server:</b> until 1 December 2026 the app ran at <code>https://sv.metin2sp.pl/opengym/</code> on a server in Poland (SkillHost, network of SkyPass Solutions Sp. z o.o., Wrocław). For a transition period that address redirects to the new one, and requests from older app versions and calendars are only passed on through it to the new server (no data stored; web server logs up to 14 days). The last copy of the data on that server will be deleted by 31 December 2026 at the latest.</div>
 
 <h2>8. Transfers outside the EEA</h2>
-<p>Accounts and training data are stored in the European Union. Data may leave the EEA only if you turn on push notifications in a browser: they go through your browser’s push service (e.g. Google, Apple – they may process data in the USA). This relies on the European Commission’s adequacy decision (EU-US Data Privacy Framework – for companies certified under it) or on standard contractual clauses; write to us for a copy of the safeguards.</p>
+<p>Accounts and training data are stored in the European Union (server in Finland, backups in Finland and France). Data may leave the EEA in two cases. First, every connection to the app passes through the <b>Cloudflare</b> network (section 7) – Cloudflare, Inc. is based in the USA and may process connection data (including the content in transit and the IP address) on servers outside the EEA, in particular in the USA. Second, if you turn on push notifications in a browser: they go through your browser’s push service (e.g. Google, Apple – they may process data in the USA). This relies on the European Commission’s adequacy decision (EU-US Data Privacy Framework – for companies certified under it) or on standard contractual clauses; write to us for a copy of the safeguards.</p>
 
 <h2>9. How long we keep data</h2>
 <ul>
 <li>Account and training data – until you delete the account. Deleting the account removes from the server at once: the account, the training log, photos and videos, gym membership, the change log and any live-workout state, and everything you have in the Community (profile, likes, comments, follows, the consent).</li>
 <li>Community data – until you withdraw the consent, leave the gym or delete the account; then it is deleted at once (section 6a). The record of giving and withdrawing the consent – until the account is deleted. Reports – until the account of the reporter or of the reported person is deleted.</li>
 <li>Invitations and joint workouts with a buddy – 30 minutes after the workout ends (section 6b); the partner’s name in a saved workout – together with that workout.</li>
-<li>Server backups – up to 30 days, then overwritten.</li>
+<li>Server backups – on the Mikrus server up to 14 days, the copy on our second server (OVH, France) up to 30 days; then deleted.</li>
 <li>Security event log – up to 90 days (no IP addresses).</li>
-<li>Web server logs (with IP addresses) – up to 14 days.</li>
+<li>Web server logs (with IP addresses) – up to 14 days. Technical logs of the traffic intermediaries (Cytrus, Cloudflare) – under those providers’ rules.</li>
 <li>The invite code and the date of your acceptance – while the account exists; where needed to defend against claims – until they are time-barred.</li>
 <li>Correspondence with us – up to 1 year after the matter is closed (complaints – until the limitation periods expire).</li>
 </ul>
@@ -148,7 +151,7 @@ Until the move, a test version of the app runs on a server in Poland (SkillHost,
 <p>The app is meant for people aged <b>16 or older</b>. A younger person may use it only with the consent of a parent or legal guardian, who accepts the Terms, this policy and the health-data consent on their behalf. If we learn that a child created an account without such consent, we will delete it.</p>
 
 <h2>14. Security</h2>
-<p>Connections are encrypted (HTTPS), passwords are stored as scrypt hashes, sign-in attempts are rate-limited, sessions can be ended on all devices, and only authorised people have access to the server.</p>
+<p>Connections are encrypted (HTTPS) – encryption with your device ends at Cloudflare’s servers, from there traffic reaches our server through the Mikrus proxy (Cytrus) within those providers’ networks (section 7); passwords are stored as scrypt hashes, sign-in attempts are rate-limited, sessions can be ended on all devices, and only authorised people have access to the server.</p>
 
 <h2>15. Changes</h2>
 <p>We announce changes in the app at least 14 days before they take effect (a change of hosting provider in section 7 – without delay). If a change concerns consents, we ask for them again at sign-in. Earlier versions are available on request.</p>

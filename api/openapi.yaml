@@ -1899,7 +1899,7 @@ paths:
                     v: { type: string }
                     terms: { type: boolean, enum: [true] }
                     health: { type: boolean, enum: [true] }
-            example: { legal: { v: "2026-11-28", terms: true, health: true } }
+            example: { legal: { v: "2026-12-01", terms: true, health: true } }
       responses:
         '200':
           description: Accepted; the profile as /api/me shows it.
