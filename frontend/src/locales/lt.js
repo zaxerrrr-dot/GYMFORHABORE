@@ -621,6 +621,7 @@ export default {
   "Your workouts. Your weights. Your profile.": "Jūsų treniruotės. Jūsų svoriai. Jūsų profilis.",
   "Sign in with passkey": "Prisijungti su prieigos raktu",
   "Create new profile": "Sukurti naują profilį",
+  "Snow, fairy lights and a sleigh until the end of December. Never on your sets.": "Sniegas, lemputės ir rogės iki gruodžio pabaigos. Niekada ant tavo priėjimų.",
   "All sets done. Add the next exercise, or finish with the button at the bottom.": "Visi priėjimai atlikti. Pridėk kitą pratimą arba baik mygtuku apačioje.",
   "Trainers’ favourites": "Trenerių mėgstami",
   "Most used": "Dažniausi",

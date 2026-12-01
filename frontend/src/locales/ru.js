@@ -601,6 +601,7 @@ export default {
   'Your workouts. Your weights. Your profile.': 'Ваши тренировки. Ваши веса. Ваш профиль.',
   'Sign in with passkey': 'Войти по ключу доступа',
   'Create new profile': 'Создать новый профиль',
+  "Snow, fairy lights and a sleigh until the end of December. Never on your sets.": "Снег, гирлянды и сани до конца декабря. Никогда на ваших подходах.",
   "All sets done. Add the next exercise, or finish with the button at the bottom.": "Все подходы выполнены. Добавьте следующее упражнение или завершите кнопкой внизу.",
   "Trainers’ favourites": "Избранное тренеров",
   "Most used": "Чаще всего",

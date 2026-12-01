@@ -5,7 +5,7 @@
 // are the English keys the pages render with t(), so a search hit can find its row on the page
 // by the same text and flash it (views/Settings.jsx). settings-pages.test.jsx renders every page
 // and checks that each entry below really is a row there.
-import { AI_BUILT, ZEPP_BUILT, HABCORE_OFF_SEARCH, ORIENTATION_CHOICE } from '../lib/habcore-off.js'
+import { AI_BUILT, ZEPP_BUILT, HABCORE_OFF_SEARCH, ORIENTATION_CHOICE, ADVENT_BUILT } from '../lib/habcore-off.js'
 import { t } from '../lib/i18n.js'
 import { ACCENT_NAMES } from '../lib/format.js'
 import { MODULES } from '../lib/modules.js'
@@ -148,7 +148,7 @@ const MODULE_KW = {
 }
 // The words for a theme that only exists in its own weeks (lib/seasonal.js `hidden`): outside
 // December "christmas" or "advent" finds nothing at all.
-const SEASON_KW = { christmas: 'christmas xmas advent calendar snow santa december' }
+const SEASON_KW = { christmas: ADVENT_BUILT ? 'christmas xmas advent calendar snow santa december' : 'christmas xmas snow santa december' }
 const seasonKw = () => shownThemes().map(th => SEASON_KW[th.id] || '').join(' ')
 export const SEARCH = [
   // Modules
@@ -293,7 +293,7 @@ export const SEARCH = [
   { page: 'themes', title: 'Halloween', icon: 'pumpkin', tint: 'var(--orange)', kw: 'halloween seasonal theme spooky spider pumpkin bats witch october decoration', opts: ['Auto', 'On', 'Off'] },
   { page: 'themes', title: 'Also during workouts', icon: 'play', tint: 'var(--green)', kw: 'halloween seasonal workout training decoration' },
   { page: 'themes', title: 'Spooky colors', icon: 'palette', tint: 'var(--purple)', kw: 'halloween orange purple accent color colour seasonal' },
-  { page: 'themes', title: 'Christmas', icon: 'gift', tint: 'var(--red)', kw: 'christmas xmas seasonal theme snow santa sleigh reindeer advent calendar december decoration on off', when: () => available('christmas') },
+  { page: 'themes', title: 'Christmas', icon: 'gift', tint: 'var(--red)', kw: 'christmas xmas seasonal theme snow santa sleigh reindeer ' + (ADVENT_BUILT ? 'advent calendar ' : '') + 'december decoration on off', when: () => available('christmas') },
   { page: 'themes', title: 'Festive colors', icon: 'palette', tint: 'var(--purple)', kw: 'christmas red green accent color colour seasonal', when: () => available('christmas') },
   { page: 'look', title: 'Motion', icon: 'sparkles', tint: 'var(--teal)', kw: 'reduce motion animation animations accessibility calm still vestibular', opts: ['Like the phone', 'Less'] },
   { page: 'look', title: 'Text size', icon: 'note', tint: 'var(--blue)', kw: 'text size font fonts letters type typeface bigger larger smaller tiny huge big small scale dynamic accessibility zoom read reading eyes glasses', opts: ['Smallest', 'Small', 'Default', 'Large', 'Larger', 'Largest'], tkw: () => t('font text size bigger smaller letters') },

@@ -611,6 +611,7 @@ export default {
   'Your workouts. Your weights. Your profile.': 'I tuoi allenamenti. I tuoi pesi. Il tuo profilo.',
   'Sign in with passkey': 'Accedi con passkey',
   'Create new profile': 'Crea nuovo profilo',
+  "Snow, fairy lights and a sleigh until the end of December. Never on your sets.": "Neve, lucine e una slitta fino alla fine di dicembre. Mai sulle tue serie.",
   "All sets done. Add the next exercise, or finish with the button at the bottom.": "Tutte le serie fatte. Aggiungi il prossimo esercizio o termina con il pulsante in basso.",
   "Trainers’ favourites": "Preferiti dei trainer",
   "Most used": "Più usati",

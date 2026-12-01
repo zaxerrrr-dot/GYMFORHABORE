@@ -609,6 +609,7 @@ export default {
   'Your workouts. Your weights. Your profile.': 'आपके वर्कआउट। आपके वज़न। आपकी प्रोफ़ाइल।',
   'Sign in with passkey': 'पासकी से साइन इन करें',
   'Create new profile': 'नई प्रोफ़ाइल बनाएँ',
+  "Snow, fairy lights and a sleigh until the end of December. Never on your sets.": "दिसंबर के अंत तक बर्फ़, रोशनी और स्लेज। आपके सेट पर कभी नहीं।",
   "All sets done. Add the next exercise, or finish with the button at the bottom.": "सभी सेट पूरे। अगली एक्सरसाइज़ जोड़ें, या नीचे के बटन से खत्म करें।",
   "Trainers’ favourites": "ट्रेनर पसंदीदा",
   "Most used": "सबसे ज़्यादा इस्तेमाल",

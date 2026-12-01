@@ -25,6 +25,7 @@
    walks every way in). */
 import { isOn } from './modules.js'
 import { seasonNow } from './season-clock.js'
+import { ADVENT_BUILT } from './habcore-off.js'
 
 export const THEMES = [
   {
@@ -41,7 +42,7 @@ export const THEMES = [
     from: [12, 1], to: [12, 31], hidden: true,
     colors: 'red', colorsTitle: 'Festive colors', colorsNote: 'A berry red accent while Christmas shows. Your own color comes back after.',
     workoutTitle: 'Also during workouts', workoutNote: 'A few snowflakes behind the cards, a bauble in the header, presents on the finish screen. Never on your sets.',
-    during: 'Snow, fairy lights, a sleigh and an advent calendar until the end of December. Never on your sets.',
+    during: ADVENT_BUILT ? 'Snow, fairy lights, a sleigh and an advent calendar until the end of December. Never on your sets.' : 'Snow, fairy lights and a sleigh until the end of December. Never on your sets.',
     back: 'Back next December. The elves are on a tea break.',
     appIcon: 'christmas', appIconTitle: 'Try the Christmas app icon',
   },

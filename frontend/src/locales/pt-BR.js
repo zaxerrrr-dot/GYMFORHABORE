@@ -1043,6 +1043,7 @@ export const PT_BR_OVERRIDES = {
   'Create passkey': 'Criar chave de acesso',
   'Your workouts. Your weights. Your profile.': 'Seus treinos. Seus pesos. Seu perfil.',
   'Create new profile': 'Criar novo perfil',
+  "Snow, fairy lights and a sleigh until the end of December. Never on your sets.": "Neve, luzinhas e um trenó até o fim de dezembro. Nunca nas suas séries.",
   "All sets done. Add the next exercise, or finish with the button at the bottom.": "Todas as séries feitas. Adicione o próximo exercício ou termine com o botão embaixo.",
   "Trainers’ favourites": "Favoritos dos treinadores",
   "Most used": "Mais usados",

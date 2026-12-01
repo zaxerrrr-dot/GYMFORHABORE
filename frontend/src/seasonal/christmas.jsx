@@ -9,6 +9,7 @@ import {
   DOORS, LAYOUT, OPEN_DEG, inAdvent, adventOpenable, adventOf, doorState, openDoor, markDone, nextDoor,
   countReps, repsDone, adventLit, treeOf, dragAngle, releaseOpens, springStep, springSettled,
 } from '../lib/advent.js'
+import { ADVENT_BUILT } from '../lib/habcore-off.js'
 import { MOBILE } from '../lib/mobile.js'
 import { appIconState, setAppIcon } from '../lib/app-icon.js'
 import { yearStats, workoutsOfYear } from '../lib/wrapped.js'
@@ -362,7 +363,7 @@ function art(spot) {
       <span className="xm-peek xm-peek-snowman xm-peek-home" aria-hidden="true" data-snowman><span className="xm-pk"><Snowman wave /></span></span></>
     case 'home-streak': return <><PeekPresent /><span className="xm-peek xm-peek-mini" aria-hidden="true"><span className="xm-pk"><DecoTree /></span></span></>
     case 'streak-flame': return <FlameHat />
-    case 'home-advent': return <><IconSuggest /><AdventCard /></>
+    case 'home-advent': return <><IconSuggest />{ADVENT_BUILT && <AdventCard />}</>
     // Plan: a decorated tree and a present in the empty top corner of How you train.
     case 'plan-card': return <span className="xm-plandeco" aria-hidden="true"><span className="xm-pk"><DecoTree /></span><span className="xm-pk xm-pk-gift"><Present hue={1} /></span></span>
     // Stats: lights along the header, two baubles in the lifetime tile, a gingerbread person
@@ -582,7 +583,7 @@ function IconSuggest() {
 
 /** Opens something from outside the chunk (components/Seasonal.jsx openSeasonal). Only in December. */
 export function open(what) {
-  if (what !== 'advent' || !adventOpenable()) return false
+  if (what !== 'advent' || !ADVENT_BUILT || !adventOpenable()) return false
   openAdvent()
   return true
 }

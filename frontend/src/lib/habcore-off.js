@@ -13,6 +13,10 @@ const env = import.meta.env || {}
 export const AI_BUILT = env.VITE_AI_COACH === '1'
 export const ZEPP_BUILT = env.VITE_ZEPP === '1'
 export const CHECKIN_BUILT = env.VITE_CHECKIN === '1'
+//   VITE_ADVENT    the Christmas theme's advent calendar (kl30.5, owner): no Home card, no Settings row, no
+//                  doors, tree or baubles, no search hit. Snow, lights and the rest of Christmas stay;
+//                  what people opened before stays in their data (S.advent), unshown.
+export const ADVENT_BUILT = env.VITE_ADVENT === '1'
 // The integrations below come back only with VITE_INTEGRATIONS_FULL=1 (the test suite).
 export const INTEGRATIONS_FULL = env.VITE_INTEGRATIONS_FULL === '1'
 export const WEBDAV_BUILT = INTEGRATIONS_FULL

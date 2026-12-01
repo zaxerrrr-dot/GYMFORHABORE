@@ -640,6 +640,7 @@ export default {
   "Your workouts. Your weights. Your profile.": "Latihanmu. Bebanmu. Profilmu.",
   "Sign in with passkey": "Masuk dengan kunci sandi",
   "Create new profile": "Buat profil baru",
+  "Snow, fairy lights and a sleigh until the end of December. Never on your sets.": "Salju, lampu hias, dan kereta luncur hingga akhir Desember. Tidak pernah di set kamu.",
   "All sets done. Add the next exercise, or finish with the button at the bottom.": "Semua set selesai. Tambahkan latihan berikutnya, atau selesaikan dengan tombol di bawah.",
   "Trainers’ favourites": "Favorit pelatih",
   "Most used": "Paling sering",

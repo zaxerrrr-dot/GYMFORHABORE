@@ -125,7 +125,7 @@ import { offlineBuild } from '../lib/build-caps.js'
 import NetworkLogPage, { NetworkLogRow } from './NetworkLog.jsx'
 import LicensesPage, { licT } from './Licenses.jsx'
 import { legalUrl } from '../lib/legal.jsx'
-import { AI_BUILT, WEBDAV_BUILT, SELF_HOST_COPY, ORIENTATION_CHOICE } from '../lib/habcore-off.js'
+import { AI_BUILT, WEBDAV_BUILT, SELF_HOST_COPY, ORIENTATION_CHOICE, ADVENT_BUILT } from '../lib/habcore-off.js'
 import ReminderSounds from '../components/ReminderSounds.jsx'
 import DisplayRows from '../components/DisplayRows.jsx'
 import { remindBefore, REMIND_CHOICES } from '../lib/sessions-core.js'
@@ -1231,7 +1231,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
         </Section>
       })}
       {/* Christmas: the advent calendar, for all of December (lib/advent.js), from the theme's chunk. */}
-      {activeSeason(S) === 'christmas' && adventOpenable() && <Section>
+      {ADVENT_BUILT && activeSeason(S) === 'christmas' && adventOpenable() && <Section>
         <Row icon="tree" iconTint="var(--green)" title={t('Advent calendar')}
           subtitle={t('{0} of 24 doors open', adventOf(S).opened.length)} accessory="chevron"
           onClick={() => openSeasonal('christmas', 'advent')} />

@@ -621,6 +621,7 @@ export default {
   'Your workouts. Your weights. Your profile.': 'Buổi tập của bạn. Mức tạ của bạn. Hồ sơ của bạn.',
   'Sign in with passkey': 'Đăng nhập bằng passkey',
   'Create new profile': 'Tạo hồ sơ mới',
+  "Snow, fairy lights and a sleigh until the end of December. Never on your sets.": "Tuyết, đèn nháy và xe trượt tuyết đến hết tháng 12. Không bao giờ trên các hiệp của bạn.",
   "All sets done. Add the next exercise, or finish with the button at the bottom.": "Đã xong mọi hiệp. Thêm bài tập tiếp theo hoặc kết thúc bằng nút ở dưới.",
   "Trainers’ favourites": "Yêu thích của huấn luyện viên",
   "Most used": "Dùng nhiều nhất",

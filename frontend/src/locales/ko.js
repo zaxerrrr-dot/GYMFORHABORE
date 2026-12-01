@@ -609,6 +609,7 @@ export default {
   'Your workouts. Your weights. Your profile.': '당신의 운동. 당신의 무게. 당신의 프로필.',
   'Sign in with passkey': '패스키로 로그인',
   'Create new profile': '새 프로필 만들기',
+  "Snow, fairy lights and a sleigh until the end of December. Never on your sets.": "12월 말까지 눈, 꼬마전구, 썰매. 세트 위에는 절대 없습니다.",
   "All sets done. Add the next exercise, or finish with the button at the bottom.": "모든 세트 완료. 다음 동작을 추가하거나 아래 버튼으로 마치세요.",
   "Trainers’ favourites": "트레이너 즐겨찾기",
   "Most used": "가장 많이 사용",

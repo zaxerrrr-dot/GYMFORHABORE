@@ -640,6 +640,7 @@ export default {
   'Your workouts. Your weights. Your profile.': 'আপনার ওয়ার্কআউট। আপনার ওজন। আপনার প্রোফাইল।',
   'Sign in with passkey': 'পাসকি দিয়ে সাইন ইন করুন',
   'Create new profile': 'নতুন প্রোফাইল তৈরি করুন',
+  "Snow, fairy lights and a sleigh until the end of December. Never on your sets.": "ডিসেম্বরের শেষ পর্যন্ত তুষার, আলো আর স্লেজ। আপনার সেটে কখনও না।",
   "All sets done. Add the next exercise, or finish with the button at the bottom.": "সব সেট শেষ। পরের ব্যায়াম যোগ করুন, অথবা নিচের বোতাম দিয়ে শেষ করুন।",
   "Trainers’ favourites": "ট্রেনারদের প্রিয়",
   "Most used": "সবচেয়ে বেশি ব্যবহৃত",

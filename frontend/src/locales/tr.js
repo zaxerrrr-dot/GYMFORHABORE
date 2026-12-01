@@ -609,6 +609,7 @@ export default {
   'Your workouts. Your weights. Your profile.': 'Senin antrenmanların. Senin ağırlıkların. Senin profilin.',
   'Sign in with passkey': 'Geçiş anahtarıyla giriş yap',
   'Create new profile': 'Yeni profil oluştur',
+  "Snow, fairy lights and a sleigh until the end of December. Never on your sets.": "Aralık sonuna kadar kar, ışıklar ve bir kızak. Setlerinde asla.",
   "All sets done. Add the next exercise, or finish with the button at the bottom.": "Tüm setler tamam. Sonraki egzersizi ekle ya da alttaki düğmeyle bitir.",
   "Trainers’ favourites": "Antrenör favorileri",
   "Most used": "En çok kullanılan",

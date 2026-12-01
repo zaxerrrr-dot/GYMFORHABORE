@@ -614,6 +614,7 @@ export default {
   'Your workouts. Your weights. Your profile.': 'การออกกำลังกายของคุณ น้ำหนักของคุณ โปรไฟล์ของคุณ',
   'Sign in with passkey': 'เข้าสู่ระบบด้วยพาสคีย์',
   'Create new profile': 'สร้างโปรไฟล์ใหม่',
+  "Snow, fairy lights and a sleigh until the end of December. Never on your sets.": "หิมะ ไฟประดับ และเลื่อน จนถึงสิ้นเดือนธันวาคม ไม่แสดงบนเซ็ตของคุณ",
   "All sets done. Add the next exercise, or finish with the button at the bottom.": "ทำครบทุกเซ็ตแล้ว เพิ่มท่าถัดไป หรือจบด้วยปุ่มด้านล่าง",
   "Trainers’ favourites": "รายการโปรดของเทรนเนอร์",
   "Most used": "ใช้บ่อยที่สุด",

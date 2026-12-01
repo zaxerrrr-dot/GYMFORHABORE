@@ -605,6 +605,7 @@ export default {
   'Your workouts. Your weights. Your profile.': '掌控你的訓練、重量與個人檔案。',
   'Sign in with passkey': '使用通行密鑰登入',
   'Create new profile': '建立新個人檔案',
+  "Snow, fairy lights and a sleigh until the end of December. Never on your sets.": "雪花、燈飾和雪橇，持續到十二月底。絕不出現在你的組上。",
   "All sets done. Add the next exercise, or finish with the button at the bottom.": "所有組已完成。加入下一個動作，或用底部按鈕結束。",
   "Trainers’ favourites": "教練收藏",
   "Most used": "最常用",

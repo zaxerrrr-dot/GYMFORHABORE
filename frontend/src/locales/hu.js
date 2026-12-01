@@ -614,6 +614,7 @@ export default {
   'Your workouts. Your weights. Your profile.': 'A te edzéseid. A te súlyaid. A te profilod.',
   'Sign in with passkey': 'Bejelentkezés jelszókulccsal',
   'Create new profile': 'Új profil létrehozása',
+  "Snow, fairy lights and a sleigh until the end of December. Never on your sets.": "Hó, fényfüzér és szán december végéig. Soha a sorozataidon.",
   "All sets done. Add the next exercise, or finish with the button at the bottom.": "Minden sorozat kész. Add hozzá a következő gyakorlatot, vagy fejezd be a lenti gombbal.",
   "Trainers’ favourites": "Edzők kedvencei",
   "Most used": "Leggyakoribb",
