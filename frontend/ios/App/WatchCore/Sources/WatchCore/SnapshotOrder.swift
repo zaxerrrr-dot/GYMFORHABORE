@@ -19,6 +19,17 @@ enum SnapshotOrder {
         return at >= last || last - at > clockJump
     }
 
+    /// The application context read again by the watch itself (a wake, kl29 Habcore Gym): only
+    /// before anything was applied in this run of the app, or when it is not older than the newest
+    /// applied. Never the clock-jump way: the context the system holds can be hours old (the last
+    /// one it handed over), and taken for a phone whose clock went back it ended the running
+    /// workout at every wake ("ended on your iPhone", calories back to 0).
+    static func acceptContext(_ at: Double?, after last: Double?) -> Bool {
+        guard let last = last, last.isFinite else { return true }
+        guard let at = at, at.isFinite, at > 0 else { return false }
+        return at >= last
+    }
+
     /// The stamp to remember once a snapshot was accepted.
     static func next(_ at: Double?, after last: Double?) -> Double? {
         guard let at = at, at.isFinite, at > 0 else { return last }

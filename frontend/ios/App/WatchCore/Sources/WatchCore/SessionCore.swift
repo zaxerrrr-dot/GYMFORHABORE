@@ -136,6 +136,12 @@ enum SessionCore {
         guard var next = snap.active, !(next.id.map { s.finishedHere.contains($0) } ?? false) else {
             // No workout on the phone, or one the watch has finished already.
             if unconfirmed { return s }
+            // kl29: the phone says which workouts it saved; one it does not name (nor discarded)
+            // has not ended there: this snapshot is simply older than it (a stale context).
+            if let w = s.workout?.id, let ended = snap.ended, !ended.contains(w), !discarded(w, in: snap),
+               !(snap.active?.id.map { s.finishedHere.contains($0) } ?? false) {
+                return s
+            }
             s.workout = nil
             s.pending = [:]
             s.restAt = nil

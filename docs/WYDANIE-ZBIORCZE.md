@@ -1,3 +1,30 @@
+# Habcore Gym – następne wydanie (habcore-22): zegarek bez „Zakończony na iPhonie” po wybudzeniu, tętno i kcal na żywo (kl29) – NA `next`, BEZ WYDANIA
+
+**Co było źle (habcore-21):** przy każdym wybudzeniu zegarek czytał jeszcze raz ostatni kontekst od iPhone'a, jaki system
+miał – często sprzed treningu, kilka godzin stary. Zegarek brał go za telefon z cofniętym zegarem i „widział”, że na
+iPhonie nie ma treningu: pokazywał „Zakończony na iPhonie”, **kończył i zapisywał sesję Apple Zdrowie**, a gdy chwilę później
+przyszedł aktualny stan, zaczynał nową – stąd kcal od 0 i dziury w tętnie. (Błąd przyszedł z kl24b „zegarek pyta telefon”;
+w openGym kontekst czytany jest tylko przy uruchomieniu, więc tam tego nie ma.) Do treningu na koniec trafiały kcal tylko
+z ostatniego kawałka sesji, a w Apple Zdrowie było kilka krótkich treningów.
+
+**Co nowego**
+- Po wybudzeniu zegarek pokazuje od razu ostatni znany stan i liczby z trwającej sesji (bez zerowania); stary kontekst nie
+  jest już brany. Trening na zegarku kończy się tylko wtedy, gdy telefon jawnie poda, że go zapisał albo odrzucił
+  (nowa lista `ended` w danych dla zegarka) – nigdy z braku danych. Jedna sesja Apple Zdrowie na cały trening.
+- **Tętno i aktywne kcal na żywo** jak w aplikacji Trening: na zegarku tętno co ~2 s, kcal co ~3 s (suma z sesji, rośnie przez
+  cały trening); na iPhonie w nagłówku treningu „· ❤ 128 · 85 kcal” i tętno w Live Activity / Dynamic Island – zegarek wysyła
+  je co ~5 s, gdy telefon jest w zasięgu. Na koniec zapis sumy kcal do treningu (jak dotąd).
+- Typ sesji bez zmian: trening siłowy (`traditionalStrengthTraining`), sesja treningowa z `HKLiveWorkoutDataSource`.
+- Trener w panelu na żywo nie widzi jeszcze tętna / kcal na bieżąco (tylko tętno serii) – na później.
+
+**Test:** trening na iPhonie → zegarek go pokazuje → opuść rękę na 1–2 min, podnieś (kilka razy) → nie ma „Zakończony na
+iPhonie”, kcal na zegarku rośnie i nie wraca do 0, tętno bez przerwy; na iPhonie w nagłówku treningu tętno i kcal zmieniają się
+co kilka sekund → zakończ → w Apple Zdrowie **jeden** trening z pełnym czasem i kcal, w aplikacji te same kcal.
+
+**Budowa w Xcode – jak przy habcore-21** (ten sam identyfikator, trzy targety, Clean Build Folder, Run).
+
+---
+
 # Habcore Gym – wydanie zbiorcze habcore-21 (kl26–kl30, nowy adres app.habcore.pl), 1.12.2026
 
 **Nowy adres serwera w aplikacji: `https://app.habcore.pl`** (przeprowadzka na Mikrusa). **Zainstaluj tę wersję dopiero po

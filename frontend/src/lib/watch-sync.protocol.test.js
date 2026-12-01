@@ -264,7 +264,9 @@ describe('the Apple Watch never applies an older snapshot over a newer one', () 
     const { resolve } = await import('node:path')
     const store = readFileSync(resolve('ios/App/Watch/SessionStore.swift'), 'utf8')
     expect(store).not.toMatch(/\["snapshot"\] as\? String \{ (self\.)?apply\(json/)
-    expect(store.match(/receive\((applicationContext|message(, live: true)?|session\.receivedApplicationContext|WCSession\.default\.receivedApplicationContext)\)/g)).toHaveLength(4)
+    expect(store.match(/receive\((applicationContext|context|message(, live: true)?|session\.receivedApplicationContext|WCSession\.default\.receivedApplicationContext)\)/g)).toHaveLength(4)
+    // kl29: the context read again at a wake only when not older than what was applied
+    expect(store).toMatch(/if SnapshotOrder\.acceptContext\(SnapshotOrder\.stamp\(context\), after: self\.snapshotAt\) \{ self\.receive\(context\) \}/)
     // watch-apple, protocol 2 rule 1: only a message gives a clock sample, never the application context
     expect(store).toMatch(/receive\(message, live: true\)/)
     expect(store).not.toMatch(/receive\((applicationContext|session\.receivedApplicationContext|WCSession\.default\.receivedApplicationContext), live: true\)/)

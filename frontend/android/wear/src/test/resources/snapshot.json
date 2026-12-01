@@ -3,6 +3,9 @@
   "unit": "kg",
   "restSec": 90,
   "ready": null,
+  "ended": [
+    "old"
+  ],
   "active": {
     "id": "w-1",
     "name": "Push day",

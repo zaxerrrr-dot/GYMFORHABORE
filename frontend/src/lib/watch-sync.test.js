@@ -39,7 +39,7 @@ describe('the snapshot', () => {
   })
 
   it('says there is no workout when none runs, and no rest when it is paused or over', () => {
-    expect(buildSnapshot({ unit: 'kg' })).toEqual({ v: SNAPSHOT_VERSION, unit: 'kg', restSec: 0, active: null, ready: null })
+    expect(buildSnapshot({ unit: 'kg' })).toEqual({ v: SNAPSHOT_VERSION, unit: 'kg', restSec: 0, active: null, ready: null, ended: [] })
     expect(buildSnapshot(state(), { timer: { endsAt: 5, paused: true } }).active.rest).toBeNull()
     expect(buildSnapshot(state(), { timer: { endsAt: 5, ready: true } }).active.rest).toBeNull()
     // #1149: a paused rest says so, so the watch keeps its countdown; a skipped one (no timer) does not
@@ -353,5 +353,17 @@ describe('the birth year for the watch zones', () => {
     // the stored prefs keep the switch, so the off reaches watchExtras
     const off = readWatchPrefs({ getItem: () => JSON.stringify({ show: { zones: false } }) }).show
     expect(watchExtras({ birthYear: y - 38 }, off)).not.toHaveProperty('birthYear')
+  })
+})
+
+// kl29: a watch ends its workout on a snapshot without one only when the phone names it saved.
+describe('the workouts saved lately (ended)', () => {
+  it('names the newest saved workouts of the last two days, newest first', async () => {
+    const { endedFor, ENDED_MAX } = await import('./watch-sync.js')
+    const now = Date.UTC(2026, 11, 1, 18)
+    const ws = [{ id: 'old', end: now - 3 * 864e5 }, { id: 7, end: now - 3600e3 }, { id: 'w2', start: now - 600e3 }, null]
+    expect(endedFor({ workouts: ws }, now)).toEqual(['w2', '7'])
+    expect(endedFor({ workouts: Array.from({ length: 30 }, (_, i) => ({ id: 'x' + i, end: now })) }, now)).toHaveLength(ENDED_MAX)
+    expect(endedFor(null, now)).toEqual([])
   })
 })

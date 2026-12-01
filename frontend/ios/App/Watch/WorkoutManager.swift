@@ -325,7 +325,7 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
         }
         guard let last = samples.last?.1 else { return }
         let now = Date()
-        if heartRate == nil || abs((heartRate ?? 0) - last) >= 5 || now.timeIntervalSince(shownAt) >= 4 {
+        if heartRate == nil || abs((heartRate ?? 0) - last) >= 3 || now.timeIntervalSince(shownAt) >= 2 {
             if heartRate != last { heartRate = last }
             shownAt = now
         }
@@ -429,7 +429,23 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
 
     func workoutBuilderDidCollectEvent(_ workoutBuilder: HKLiveWorkoutBuilder) {}
 
-    /// Active calories so far, for the workout screen when it shows them (at most every 10 s).
+    /// The app back in front (kl29): heart rate and calories read from the builder of the session
+    /// that kept running meanwhile, so the screen shows them at once and never starts from 0.
+    func refreshNow() {
+        guard let b = builder else { return }
+        if let kcalType = HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned),
+           let kcal = b.statistics(for: kcalType)?.sumQuantity()?.doubleValue(for: .kilocalorie()) {
+            caloriesAt = Date()
+            let rounded = kcal.rounded()
+            if calories != rounded { calories = rounded }
+        }
+        if let hrType = HKQuantityType.quantityType(forIdentifier: .heartRate),
+           let stats = b.statistics(for: hrType), let value = stats.mostRecentQuantity()?.doubleValue(for: bpm) {
+            add([(stats.mostRecentQuantityDateInterval()?.end ?? Date(), value)])
+        }
+    }
+
+    /// Active calories so far, for the workout screen when it shows them (every few seconds).
     @Published private(set) var calories: Double?
     private var caloriesAt = Date.distantPast
 
@@ -438,7 +454,8 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
            let kcal = workoutBuilder.statistics(for: kcalType)?.sumQuantity()?.doubleValue(for: .kilocalorie()) {
             DispatchQueue.main.async {
                 let now = Date()
-                guard now.timeIntervalSince(self.caloriesAt) >= 10 || self.calories == nil else { return }
+                // kl29: every few seconds, as the Workout app counts them (was 10 s).
+                guard now.timeIntervalSince(self.caloriesAt) >= 3 || self.calories == nil else { return }
                 self.caloriesAt = now
                 let rounded = kcal.rounded()
                 if self.calories != rounded { self.calories = rounded }

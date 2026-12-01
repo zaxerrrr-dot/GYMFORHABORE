@@ -446,6 +446,12 @@ final class WatchLink: NSObject, WCSessionDelegate {
         replyHandler(answer)
     }
 
+    /// The running workout's heart rate and active calories from the watch, live (kl29: at most
+    /// every 5 s): handed to a page that is there; nothing kept (a newer one is on its way).
+    public func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        if let live = message["live"] as? [String: Any] { tell("watchLive", live) }
+    }
+
     /* ---------- the watch's side ---------- */
 
     public func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {

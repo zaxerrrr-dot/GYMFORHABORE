@@ -421,12 +421,32 @@ const muscleNames = entries => {
   return Object.keys(names).length ? { muscleNames: names } : {}
 }
 
+/**
+ * kl29: the workouts saved here lately (newest first, ended in the last two days): a watch ends its
+ * running workout on a snapshot without one only when it is named here (or discarded). Without the
+ * list, an old application context read again at a wake ended the workout on the watch every time.
+ */
+export const ENDED_MAX = 12
+export function endedFor (S, now = Date.now()) {
+  const ws = Array.isArray(S?.workouts) ? S.workouts : []
+  const out = []
+  for (let i = ws.length - 1; i >= 0 && out.length < ENDED_MAX; i--) {
+    const w = ws[i]
+    if (!w || w.id == null) continue
+    const end = num(w.end) || num(w.start) || 0
+    if (end && now - end > 2 * 864e5) continue
+    out.push(String(w.id))
+  }
+  return out
+}
+
 /** What the watch needs to run the session: plain data, no media (licence: text only). */
 export function buildSnapshot(S, { timer = null, ready = null, activeAt = null, restAt = 0 } = {}) {
   const A = S && S.active
   const unit = S && S.unit === 'lb' ? 'lb' : 'kg'
   const restSec = num(S && S.restSec) || 0
-  if (!A || !Array.isArray(A.entries)) return { v: SNAPSHOT_VERSION, unit, restSec, active: null, ready }
+  const ended = endedFor(S)
+  if (!A || !Array.isArray(A.entries)) return { v: SNAPSHOT_VERSION, unit, restSec, active: null, ready, ended }
   let H = null
   try { H = sessionHistory(S) } catch { H = null }
   const healthType = plannedType(A.entries)
@@ -435,6 +455,7 @@ export function buildSnapshot(S, { timer = null, ready = null, activeAt = null, 
     unit,
     restSec,
     ready,
+    ended,
     active: {
       id: A.id || null,
       name: A.name || '',
@@ -1367,6 +1388,10 @@ async function runLink (p, { useStore, useUI }, { health = true, clips: withClip
   let offLang = () => {}
   try { offLang = onLangChange(() => schedule()) } catch { /* a test without i18n */ }
   const sub = await p.WatchBridge.addListener('watchEvent', () => { drainWatchEvents() })
+  // kl29: the watch's heart rate and calories, live, for the workout header and the Live Activity.
+  const subLive = withGarmin ? await Promise.resolve(p.WatchBridge.addListener('watchLive', e => {
+    import('./phone-workout.js').then(m => m.noteWatchLive(e, useStore.getState().S?.active?.id ?? null)).catch(() => {})
+  })).catch(() => null) : null
   // The link itself changed (the session finished activating after launch, a watch was paired, the
   // app was installed on it): asked again, and the snapshot sent when there is a watch now.
   // Sent again even when unchanged: a reinstalled watch app starts with nothing.
@@ -1395,7 +1420,7 @@ async function runLink (p, { useStore, useUI }, { health = true, clips: withClip
   }
   schedule()
   drainWatchEvents()
-  return () => { ackListeners.delete(onAcked); circuitListeners.delete(schedule); offStore(); offUI(); offPrefs(); offForgotten(); offHealth(); offLang(); sub?.remove?.(); subLink?.remove?.(); document.removeEventListener('visibilitychange', onVisible); clearTimeout(tm) }
+  return () => { ackListeners.delete(onAcked); circuitListeners.delete(schedule); offStore(); offUI(); offPrefs(); offForgotten(); offHealth(); offLang(); sub?.remove?.(); subLink?.remove?.(); subLive?.remove?.(); document.removeEventListener('visibilitychange', onVisible); clearTimeout(tm) }
 }
 
 // Test seams.
