@@ -37,10 +37,41 @@ export function movedRemote(remote) {
   return { ...remote, base: HABCORE_SERVER }
 }
 
-export async function loadRemote() {
+// habcore-21: the new address may not answer yet (installed before the move, DNS not there, the new
+// server down). A phone then stays on (or a new one signs in at) the old address that still answers,
+// and moves by itself on a later start once the new one does. Never more than ~4 s on a start.
+export async function serverReachable(base, ms = 4000, f = globalThis.fetch) {
+  if (!base || typeof f !== 'function') return false
+  let tm = null
+  try {
+    const c = typeof AbortController === 'function' ? new AbortController() : null
+    tm = setTimeout(() => c?.abort(), ms)
+    const r = await f(base + '/api/health', { cache: 'no-store', credentials: 'omit', ...(c ? { signal: c.signal } : {}) })
+    // Any HTTP answer counts (a server that is there); only no answer at all (no DNS record, no
+    // connection, the time out) sends a phone to the old address.
+    return !!r && Number(r.status) > 0 && Number(r.status) < 500
+  } catch { return false } finally { clearTimeout(tm) }
+}
+let liveP = null
+/** The gym's server for a phone with no address yet: HABCORE_SERVER, or an old address when only that answers. */
+export function liveServer(f = globalThis.fetch) {
+  if (!liveP) {
+    liveP = (async () => {
+      if (await serverReachable(HABCORE_SERVER, 4000, f)) return HABCORE_SERVER
+      for (const b of LEGACY_SERVERS) if (b !== HABCORE_SERVER && await serverReachable(b, 4000, f)) return b
+      return HABCORE_SERVER
+    })()
+  }
+  return liveP
+}
+export const _resetLiveServer = () => { liveP = null }
+
+export async function loadRemote(f = globalThis.fetch) {
   const remote = await loadRemoteFile()
   const moved = movedRemote(remote)
   if (!moved) return remote
+  // Not before the new address answers: the old one keeps working (it forwards to the new server).
+  if (!(await serverReachable(HABCORE_SERVER, 4000, f))) return remote
   try { await saveRemoteFile(moved) } catch { /* the next start tries again; this one uses the new address anyway */ }
   return moved
 }
@@ -94,7 +125,7 @@ export function appServer(remote) {
   return normalizeServerUrl(remote?.base) || HABCORE_SERVER
 }
 async function appAuth(path, body) {
-  const base = currentRemoteBase() || HABCORE_SERVER
+  const base = currentRemoteBase() || await liveServer()
   const { token, user } = await appSignInRequest(base, path, body)
   setRemoteAuth(base, token)
   await saveRemoteFile({ mode: 'remote', base, token, user })
