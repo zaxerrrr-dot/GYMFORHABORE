@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, forwardRef, useSyncExternalStore } from 'r
 import { useNavigate, useParams, useLocation, Navigate } from 'react-router-dom'
 import { useStore, DEF, hasData } from '../store/useStore.js'
 import { readWatchPrefs, writeWatchPrefs } from '../lib/watch-settings.js'
-import { healthStatus, loadHealth, enableHealth, disableHealth, openHealthConnect, onHealthChange, enableRead, disableRead, allowBirthDate } from '../lib/health-sync.js'
+import { healthStatus, loadHealth, enableHealth, disableHealth, openHealthConnect, onHealthChange, enableRead, disableRead, allowBirthDate, syncHealth } from '../lib/health-sync.js'
 import { phoneSessionSupported } from '../lib/phone-workout.js'
 import { workoutControls } from '../lib/workout-controls.js'
 import { speedUnitOf } from '../lib/speed.js'
@@ -2247,6 +2247,25 @@ function HealthConnectCard({ S, toast, android, page = false }) {
     setBusy(false)
   }
   const reading = h.readHr || h.readWeight || h.readBody || h.readVitals || h.readSport
+  const recount = async () => {
+    if (busy) return
+    setBusy(true)
+    try {
+      const m = await import('../lib/health-kcal.js')
+      const changes = await m.kcalChanges(getState(), m.readEnergy)
+      if (!changes.length) { toast(t('Nothing to change: the calories match Apple Health.')); return }
+      const byId = Object.fromEntries((getState().workouts || []).map(w => [String(w.id), w]))
+      const lines = changes.map(c => `${byId[c.id]?.name || t('Workout')} (${byId[c.id]?.d || ''}): ${c.from || '–'} → ${c.to} kcal`).join('\n')
+      confirmSheet({
+        title: t('Recount calories?'), message: lines, confirmText: t('Change'),
+        onConfirm: () => {
+          useStore.getState().update(x => { m.applyKcalChanges(x, changes, { rewrite: true }) })
+          syncHealth(useStore.getState().S).catch(() => {})
+          toast(t('Calories recounted: {0}', changes.length))
+        },
+      })
+    } catch { toast(c.failed) } finally { setBusy(false) }
+  }
 
   // Off can mean two things for what is already there, so it asks; closing the sheet keeps it on.
   const askOff = () => menuSheet({
@@ -2267,6 +2286,11 @@ function HealthConnectCard({ S, toast, android, page = false }) {
       </Row>
       {h.on && h.error === 'permission' && <Row icon="warning" iconTint="var(--orange)"
         title={t('Permission withdrawn. Tap to allow again')} accessory="chevron" onClick={turnOn} />}
+      {/* kl29: the calories of the last week's workouts from what Apple Health measured (the watch's
+          whole workout), shown first and changed only on a yes (lib/health-kcal.js). */}
+      {h.on && ios && <Row icon="flame" iconTint="var(--orange)" title={t('Recount calories from Apple Health')}
+        subtitle={t('Workouts of the last 7 days get the calories Apple Health measured, also in Apple Health itself. You see the changes first.')}
+        accessory="chevron" onClick={recount} />}
       <Row icon="heart" iconTint="var(--red)" title={t('Heart rate from your watch')}
         subtitle={t('After a workout, each set gets the heart rate your watch saved. Garmin, Fitbit, Galaxy Watch and friends welcome.')}>
         <Switch checked={!!h.readHr} disabled={busy} onChange={toggleRead('hr')} />

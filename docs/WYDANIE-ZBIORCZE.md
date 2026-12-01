@@ -25,13 +25,23 @@ z ostatniego kawałka sesji, a w Apple Zdrowie było kilka krótkich treningów.
   starcie sesji i potem się nie zmienia. „Indoor Walk” oznacza, że w chwili startu sesji trening miał tylko kardio
   (np. marsz, a ćwiczenia siłowe doszły później) – przy ciągłym restartowaniu w habcore-21 powtarzało się to wiele razy.
   Propozycja na później (decyzja właściciela): typ „Trening siłowy”, gdy w planie są jakiekolwiek ćwiczenia siłowe.
+- **Kalorie jak w aplikacji Trening.** Trening zapisuje do Zdrowia zegarek (jedna sesja, Active + spoczynkowe =
+  Total, źródło Apple Watch); iPhone nie dokłada drugiego. Gdy zapisuje iPhone (trening bez zegarka): aktywne kcal =
+  **suma z Apple Zdrowie za cały czas treningu** (wszystko, co zmierzył zegarek, w dowolnych kawałkach), plus energia
+  spoczynkowa → Total. Szacunek tylko, gdy w Zdrowiu nie ma żadnych danych. iPhone zapyta raz o zgodę na
+  „Energię spoczynkową” (zaznacz).
+- **W Habcore** świeży trening bez zmierzonych kcal dostaje tę samą sumę z Apple Zdrowie sam (do 12 h po końcu).
+- **Poprawa starszych treningów – tylko za zgodą:** Ustawienia → Apple Zdrowie → „Przelicz kalorie z Apple Zdrowie”
+  → lista „trening: stare → nowe kcal” (ostatnie 7 dni) → „Zmień”. Zmienia kcal w Habcore i zapisuje te treningi do
+  Apple Zdrowie jeszcze raz (zastępuje kopię iPhone'a, np. 138 → ~438 kcal). Kopii zapisanych przez zegarek nie rusza.
 - Trener w panelu na żywo nie widzi jeszcze tętna / kcal na bieżąco (tylko tętno serii) – na później.
 
 **Test:** trening na iPhonie → zegarek go pokazuje → opuść rękę na 1–2 min, podnieś (kilka razy) → nie ma „Zakończony na
 iPhonie”, kcal na zegarku rośnie i nie wraca do 0, tętno bez przerwy; na iPhonie w nagłówku treningu tętno i kcal zmieniają się
 co kilka sekund → zakończ → w Apple Zdrowie **jeden** trening z pełnym czasem i kcal, w aplikacji te same kcal.
 Potem: zegarek → „Puste treningi” → „Usuń puste treningi” → w Fitness znikają krótkie „Indoor Walk” z habcore-21
-(prawdziwe treningi zostają).
+(prawdziwe treningi zostają). Na iPhonie: Ustawienia → Apple Zdrowie → „Przelicz kalorie z Apple Zdrowie” → przy
+treningu z 1.12 widać np. 138 → ok. 438 kcal → „Zmień” → w Fitness ten trening ma nowe Active i Total.
 
 **Budowa w Xcode – jak przy habcore-21** (ten sam identyfikator, trzy targety, Clean Build Folder, Run).
 

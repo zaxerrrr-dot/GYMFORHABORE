@@ -146,6 +146,8 @@ export function sessionRecord(w, { unit, nameOf, speedUnit, kg = null, segments 
     type: sessionType(w),
     title: clip(String(w.name || '').trim()),
     notes: sessionNotes(w, { unit, nameOf, speedUnit }),
+    // kl29: calories measured again from Apple Health (lib/health-kcal.js): a new revision writes it again.
+    ...(Number(w.healthRev) > 0 ? { rev: Number(w.healthRev) } : {}),
   }
   // The estimated active energy (lib/active-energy.js), only when the hub lets Habcore Gym write it:
   // `kg` is then the body weight to work it out with.
