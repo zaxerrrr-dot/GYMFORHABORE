@@ -46,3 +46,26 @@ describe('movedRemote', () => {
     expect(movedRemote(r)).toEqual({ ...r, base: HABCORE_SERVER })
   })
 })
+
+// habcore-21: the new address does not answer yet -> the phone stays on / signs in at the old one.
+describe('server address fallback (habcore-21)', () => {
+  it('serverReachable: any answer below 500 counts, a network error or 5xx does not', async () => {
+    const { serverReachable } = await import('./remote.js')
+    expect(await serverReachable('https://a', 100, async () => ({ ok: true, status: 200 }))).toBe(true)
+    expect(await serverReachable('https://a', 100, async () => ({ ok: false, status: 404 }))).toBe(true)
+    expect(await serverReachable('https://a', 100, async () => ({ ok: false, status: 502 }))).toBe(false)
+    expect(await serverReachable('https://a', 100, async () => { throw new TypeError('Load failed') })).toBe(false)
+  })
+  it('liveServer: the new address when it answers, else an old one that does', async () => {
+    const { liveServer, _resetLiveServer, LEGACY_SERVERS } = await import('./remote.js')
+    const { HABCORE_SERVER } = await import('./habcore-server.js')
+    _resetLiveServer()
+    expect(await liveServer(async url => { if (!url.startsWith(HABCORE_SERVER)) throw new TypeError('x'); return { ok: true, status: 200 } })).toBe(HABCORE_SERVER)
+    _resetLiveServer()
+    const old = LEGACY_SERVERS.find(b => b !== HABCORE_SERVER)
+    if (old) expect(await liveServer(async url => { if (!url.startsWith(old)) throw new TypeError('dns'); return { ok: true, status: 200 } })).toBe(old)
+    _resetLiveServer()
+    expect(await liveServer(async () => { throw new TypeError('dns') })).toBe(HABCORE_SERVER)
+    _resetLiveServer()
+  })
+})

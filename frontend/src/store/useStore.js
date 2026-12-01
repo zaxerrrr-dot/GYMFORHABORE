@@ -23,7 +23,7 @@ import { countChanges, syncFingerprint } from '../lib/sync-changes.js'
 import { saveWorkoutEdit, deleteEditedWorkout } from '../lib/session-edit.js'
 import { appBase } from '../lib/app-base.js'
 import { linkTokenFromSearch, stripLinkFromUrl } from '../lib/device-link.js'
-import { loadRemote, chooseLocal, forgetRemote, connect, connectWithProvider, normalizeServerUrl, renewToken, appServer, forgetAppToken, appPasswordLogin } from '../lib/remote.js'
+import { loadRemote, chooseLocal, forgetRemote, connect, connectWithProvider, normalizeServerUrl, renewToken, appServer, forgetAppToken, appPasswordLogin, liveServer } from '../lib/remote.js'
 import { takeOidcReturn } from '../lib/oidc.js'
 import { loadCfAccess } from '../lib/cf-access.js'
 import { loadCoachDevice, saveCoachDevice, coachDeviceSettings } from '../lib/coach-device.js'
@@ -2241,7 +2241,8 @@ export const useStore = create((set, get) => {
         // Habcore Gym (kl12): no token (never signed in, signed out, or a phone in local mode): the
         // gym's server all the same, unsigned, so the sign-in screen can reach it. What the phone
         // holds stays, and goes into the account at the first sign-in (adoptProfile asks).
-        const base = appServer(remote)
+        // habcore-21: with no address of its own yet, the one that answers (lib/remote.js liveServer).
+        const base = normalizeServerUrl(remote?.base) || await liveServer()
         setRemoteAuth(base, null)
         setPairedBase(base)
         setSync({ server: base })

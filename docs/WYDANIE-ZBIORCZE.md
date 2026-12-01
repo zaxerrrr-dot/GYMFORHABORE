@@ -1,6 +1,15 @@
-# Habcore Gym – następne wydanie: Dynamic Island i powiadomienia o aktywności (kl26), 29.11.2026 – NA `next`, BEZ WYDANIA
+# Habcore Gym – wydanie zbiorcze habcore-21 (kl26–kl30, nowy adres app.habcore.pl), 1.12.2026
 
-Czeka na polecenie „wydanie” (merge `next` → `main` → build-ios). Serwer jest już gotowy (obrazy -kl26).
+**Nowy adres serwera w aplikacji: `https://app.habcore.pl`** (przeprowadzka na Mikrusa). **Zainstaluj tę wersję dopiero po
+przeprowadzce, gdy https://app.habcore.pl/api/health odpowiada.** Zapas: dopóki nowy adres nie odpowiada (brak DNS, serwer
+jeszcze nie stoi), aplikacja zostaje przy starym `sv.metin2sp.pl/opengym` (albo na nim loguje nowego użytkownika) i sama
+przechodzi na nowy adres przy którymś kolejnym uruchomieniu, gdy ten zacznie odpowiadać. Telefony zalogowane wcześniej
+przechodzą razem z tokenem (bez ponownego logowania).
+
+Poza tym od habcore-20 (oprócz opisanych niżej kl26–kl29): **trening na żywo na stronie www** (kl28), **ulubione trenerów**
+i „Ulubione” = historia klienta, brak okna końca treningu przy zakończeniu z zegarka/telefonu tam, gdzie zbędne, automatyczne
+zakończenie zapomnianego treningu, trening z jednym ćwiczeniem, odrzucenie treningu przez trenera zamyka kanał na żywo,
+przycisk „Zakończ trening” liczy tylko ćwiczenia planu, bez kalendarza adwentowego (łatki 0032–0038).
 
 **Dlaczego dotąd nie działało**
 - Powiadomienia o polubieniu / komentarzu / notatce / zaproszeniu szły **tylko jako Web Push**. Aplikacja na iPhonie to
