@@ -1621,6 +1621,12 @@ final class SessionStore: NSObject, ObservableObject, WCSessionDelegate, UNUserN
         if session.isReachable { DispatchQueue.main.async { self.flush(reconnect: true) } }
     }
 
+    /// kl31: the rep counter's test files: one that failed says why on the settings screen.
+    func session(_ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: Error?) {
+        guard (fileTransfer.file.metadata?["kind"] as? String) == "repSamples" else { return }
+        DispatchQueue.main.async { RepSamples.lastError = error?.localizedDescription }
+    }
+
     func session(_ session: WCSession, didFinish userInfoTransfer: WCSessionUserInfoTransfer, error: Error?) {
         let id = (userInfoTransfer.userInfo["id"] as? String) ?? SessionStore.eventId(userInfoTransfer.userInfo["event"] as? String)
         if error == nil, let id = id {

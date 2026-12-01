@@ -13,6 +13,7 @@ import {
 } from '@simplewebauthn/server';
 import webpush from 'web-push';
 import { createNotices } from './app-notices.js';
+import { createRepSamples } from './rep-samples.js';
 import { createApns } from './apns.js';
 import * as coachConfig from './coach/config.js';
 import * as coachJobs from './coach/jobs.js';
@@ -451,6 +452,8 @@ async function sendPush(userId, payload, deviceId) {
 // over Apple's APNs to the phones that registered (api/apns.js). Rest timers, reminders and nudges
 // stay sendPush only: the phone plans those itself.
 const NOTICES = createNotices({ file: path.join(DATA, 'app-notices.json') });
+// Habcore Gym (kl31): the watch's rep counter test files, sent by the lifter for analysis (api/rep-samples.js).
+const REP_SAMPLES = createRepSamples({ dir: path.join(DATA, 'rep-samples') });
 const APNS = createApns({ env: process.env, dataDir: DATA, file: path.join(DATA, 'apns-tokens.json') });
 function notifyUser(userId, payload) {
   let n = null;
@@ -3576,6 +3579,17 @@ const routes = {
     db.subs = db.subs.filter(s => !(s.userId === user.id && s.endpoint === body.endpoint));
     saveDb();
     json(res, 200, { ok: true });
+  },
+
+  // Habcore Gym (kl31): one rep-counter test file from the phone, the person's own (never a client's
+  // while leading one: the file is the phone owner's motion).
+  'POST /api/rep-samples': async (req, res) => {
+    const sess = sessionOf(req);
+    const user = sess?.actor || sess?.user;
+    if (!user) return json(res, 401, { error: 'not signed in' });
+    const body = await readBody(req);
+    try { json(res, 200, REP_SAMPLES.save(user.id, body)); }
+    catch (e) { json(res, e.status || 400, { error: e.message, code: e.code || 'bad' }); }
   },
 
   // Habcore Gym (kl26): the phone app's notices (api/app-notices.js). A trainer leading a client

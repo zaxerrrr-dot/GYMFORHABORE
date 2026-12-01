@@ -156,22 +156,38 @@ Przed testem: Zdrowie włączone, w ustawieniach zegarka **Tryb testowy liczenia
   `reps-<data>-<ID>.csv`. Zegarek trzyma 30 najnowszych plików. W pierwszej linii są: ID, oś, ile
   zegarek policzył, ile potwierdziłeś, ręka i próg. Dalej są próbki 50 Hz: przyspieszenie w układzie
   świata, żyroskop, surowe `userAcceleration` i `gravity`, sygnał i licznik.
-- Wysyłka: ekran startowy zegarka → Licznik powtórzeń → **Wyślij próbki na iPhone’a**. iPhone musi
-  być w pobliżu, a Habcore Gym zainstalowany. Pliki trafiają do folderu aplikacji na iPhonie (`RepSamples`).
-- Pobranie z iPhone’a: podłącz iPhone do Maca kablem → **Finder** → iPhone → zakładka **Pliki** →
-  Habcore Gym → przeciągnij folder `RepSamples` na biurko. Spakuj go i przekaż do strojenia razem
-  z tabelą z testu.
+- Wysyłka: ekran startowy zegarka → Licznik powtórzeń → **Wyślij próbki na iPhone’a**. Zegarek pokazuje
+  stan (kl31): „Czeka na wysłanie: N”, potem „Na iPhonie: Ustawienia › Apple Watch › Próbki powtórzeń”,
+  przy błędzie „Nie wysłano: …”, bez połączenia „iPhone nie jest jeszcze połączony…”.
+- Na iPhonie (kl31): **Ustawienia → Apple Watch → Próbki powtórzeń** – lista (ćwiczenie, data, ile
+  policzył zegarek), pole „ile naprawdę zrobiłeś”, **Wyślij do analizy** (wgrywa plik na serwer, do
+  `data/rep-samples/<konto>/`, tylko własne, maks. 600 KB, 60/h, 300 plików na osobę) i ✕ (usuń).
+  Pliki są też w aplikacji **Pliki**: Na iPhonie › Habcore Gym › RepSamples (oraz przez Finder jak dawniej).
 - Strojenie z próbek (na serwerze, bez Maca):
   `node frontend/ios/App/WatchCore/port/replay.mjs RepSamples/*.csv` pokazuje, ile liczy obecny
   algorytm, a ile potwierdziłeś. Z `--lobes` wypisuje każdą połówkę ruchu.
 - Po testach wyłącz tryb testowy i usuń próbki (**Usuń próbki**).
 
+## Poprawki algorytmu (kl31, zgłoszenie: chwyt sztangi liczony jako powtórzenie, dodatkowe między powtórzeniami)
+
+- **Pierwsze powtórzenie jest warunkowe:** gdy drugie przyjdzie, a pierwsze było dużo mniejsze (< 60 % szczytu)
+  albo dużo szybsze (< 50 % czasu), pierwsze było chwytem / zdjęciem sztangi – znika, a jego druga połowa
+  łączy się z następną połową (seria nie „przeskakuje” o pół powtórzenia).
+- **Od drugiego powtórzenia seria ma rozmiar i tempo** (mediana 3 ostatnich powtórzeń): para mniejsza niż
+  50 % rozmiaru, krótsza niż 50 % albo dłuższa niż 200 % czasu nie jest powtórzeniem; mała pierwsza połowa
+  pary musi mieć ≥ 60 % typowej mniejszej połowy (drgnięcie w przerwie). Mała druga połowa zostaje
+  (wolne, ostatnie wypchnięcie przy upadku mięśniowym).
+- Syntetyczne próby po 60 serii (`port`, szum i drżenie): chwyt przed serią – źle 3/60 (było 23/60),
+  przysiad z przerwą 0/60 (3/60), martwy ciąg 0/60 (4/60), seria zwalniająca do upadku 0/60. Zdjęcie
+  sztangi w testach: przed kl31 liczone w 20/20 serii, teraz ≤ 2/20.
+- Korekta liczby na zegarku przed zapisem serii jest jak dotąd: koroną albo przyciskami −/+.
+
 ## Testy algorytmu (bez Maca)
 
 - Swift (XCTest): `cd frontend/ios/App/WatchCore && swift test --filter RepCounterTests`
-  (na Macu albo w Linuksie z obrazem `swift:5.10`). 22 testy.
+  (na Macu albo w Linuksie z obrazem `swift:5.10`). 25 testów.
 - JavaScript (ten sam algorytm krok po kroku, `WatchCore/port/rep-counter.mjs`):
-  `node --test "frontend/ios/App/WatchCore/port/*.test.mjs"`. Te same 22 testy na tych samych
+  `node --test "frontend/ios/App/WatchCore/port/*.test.mjs"`. Te same 25 testów na tych samych
   syntetycznych sygnałach: sinus/rampa z szumem, różne tempo, przerwy, drgania 9 Hz, przesunięcie
   czujnika, zdjęcie i odłożenie sztangi, niedokończone powtórzenie. Swift i JS dają identyczne wyniki
   (sprawdzone na 64 płatach do 6 miejsc po przecinku).
@@ -181,7 +197,7 @@ Przed testem: Zdrowie włączone, w ustawieniach zegarka **Tryb testowy liczenia
 
 ## Serwer
 
-Bez zmian po stronie serwera i aplikacji na iPhonie (poza odbiorem plików testowych z zegarka).
+Serwer: od kl31 tylko odbiór plików „Wyślij do analizy” (`POST /api/rep-samples`, api/rep-samples.js).
 Seria policzona automatycznie zapisuje się jak zwykła seria. W historii nie ma informacji, że
 policzył ją zegarek. Gdyby było to potrzebne (np. statystyka trafności), trzeba by:
 1. dodać pole `repsAuto: { counted, confirmed }` do zdarzenia `setDone` z zegarka (WatchCore SessionCore.tick);

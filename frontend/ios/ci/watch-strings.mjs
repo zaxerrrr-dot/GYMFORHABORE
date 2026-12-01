@@ -317,6 +317,19 @@ const CLEAN_BY = {
 }
 CLEAN_EN.forEach((k, i) => { OWN[k] = Object.fromEntries(Object.values(LANGS).map(l => [l, (CLEAN_BY[l] || CLEAN_EN)[i]])) })
 
+// kl31: what sending the rep samples says (Watch/RepCountView.swift). PL and DE by hand, others EN.
+const SEND_EN = [
+  'Waiting to send: %lld',
+  'On the iPhone: Settings › Apple Watch › Rep samples.',
+  'Not sent: %@',
+  'The iPhone is not connected yet. Open Habcore Gym on it and try again.',
+]
+const SEND_BY = {
+  pl: ['Czeka na wysłanie: %lld', 'Na iPhonie: Ustawienia › Apple Watch › Próbki powtórzeń.', 'Nie wysłano: %@', 'iPhone nie jest jeszcze połączony. Otwórz na nim Habcore Gym i spróbuj ponownie.'],
+  de: ['Wartet auf Senden: %lld', 'Auf dem iPhone: Einstellungen › Apple Watch › Wiederholungsproben.', 'Nicht gesendet: %@', 'Das iPhone ist noch nicht verbunden. Öffne dort Habcore Gym und versuche es erneut.'],
+}
+SEND_EN.forEach((k, i) => { OWN[k] = Object.fromEntries(Object.values(LANGS).map(l => [l, (SEND_BY[l] || SEND_EN)[i]])) })
+
 // Info.plist's own (the Apple Health permission prompts), into InfoPlist.strings.
 const PLIST = {
   NSHealthShareUsageDescription: {

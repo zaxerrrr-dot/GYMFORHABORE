@@ -1,4 +1,4 @@
-# The Apple Watch app on a branch, before it goes to main (where build-ios.yml builds and
+# (kl31: re-run after a runner outage.) The Apple Watch app on a branch, before it goes to main (where build-ios.yml builds and
 # Last full check before a collective release: habcore-21 (1 Dec 2026).
 # publishes everything): WatchCore's tests (`swift test`, the rep counter's among them) and the
 # watch app compiled for watchOS, unsigned. Nothing is published. Also the rep counter's

@@ -1,3 +1,18 @@
+# Habcore Gym – następne wydanie (habcore-23): licznik powtórzeń (kl31) – NA `next`, BEZ WYDANIA
+
+- **Licznik powtórzeń liczy mniej „na zapas”:** chwyt / zdjęcie sztangi nie jest już powtórzeniem, drgnięcie w przerwie
+  w połowie serii też nie; seria zwalniająca do upadku liczy się cała (szczegóły: docs/LICZENIE-POWTORZEN.md).
+- **Wysyłanie próbek działa widocznie:** zegarek pokazuje „Czeka na wysłanie / Na iPhonie / Nie wysłano / iPhone nie
+  połączony”; na iPhonie **Ustawienia → Apple Watch → Próbki powtórzeń** (lista, „ile naprawdę”, **Wyślij do analizy**,
+  usuń), pliki także w aplikacji **Pliki** (Na iPhonie › Habcore Gym › RepSamples).
+- Serwer: `POST /api/rep-samples` (tylko zalogowany, tylko własne, ≤ 600 KB, 60/h) – wchodzi z obrazami z `next`.
+
+**Test:** zegarek → Licznik powtórzeń → Tryb testowy wł. → 2–3 serie (z chwytem sztangi przed pierwszym powtórzeniem
+i krótką przerwą w środku) → wynik = zrobione → „Wyślij próbki na iPhone’a” → zegarek pisze „Na iPhonie: …” →
+iPhone: Ustawienia → Apple Watch → Próbki powtórzeń → wpisz liczbę → „Wyślij do analizy” → „Wysłano”.
+
+---
+
 # Habcore Gym – wydanie habcore-22 (zegarek i kalorie kl29, 0039–0041), 2.12.2026
 
 **Też w tym wydaniu (serwer już je ma):**

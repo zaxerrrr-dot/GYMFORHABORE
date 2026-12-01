@@ -14,6 +14,7 @@ import { fmtAgo } from '../lib/format.js'
 import { useStore } from '../store/useStore.js'
 import { isOn } from '../lib/modules.js'
 import Icon from '../components/Icon.jsx'
+import { RepSamplesSection } from '../components/RepSamples.jsx'
 
 // The two rest screens as the watch draws them (simulator screenshots of the effort screen from #1100, in public/watch/).
 const REST_LOOKS = [
@@ -139,6 +140,7 @@ export default function WatchSettingsPage() {
           <Switch checked={prefs.restHaptics} onChange={v => set({ restHaptics: v })} aria-label={t('Tap the wrist when a rest is over')} />
         </Row>
       </Section>
+      <RepSamplesSection />
     </>}
   </>
 }
