@@ -43,6 +43,7 @@ struct HomeView: View {
                     // A workout finished here with the phone away: its sets are still on their way.
                     SyncLine(showSynced: false).padding(.top, 4)
                     RepSettingsRow().padding(.top, 4)
+                    HealthCleanRow()
                     VersionLine()
                 }
                 .padding(.horizontal, 2)
@@ -63,6 +64,7 @@ struct HomeView: View {
                         .foregroundStyle(Theme.label2)
                         .multilineTextAlignment(.center)
                     RepSettingsRow().padding(.top, 4)
+                    HealthCleanRow()
                     VersionLine()
                 }
                 .padding(.horizontal, 6)
@@ -124,6 +126,53 @@ struct RepSettingsRow: View {
             }
         }
         .buttonStyle(RowButtonStyle())
+    }
+}
+
+/// kl29: "Empty workouts" – the empty workouts this app left in Apple Health, cleaned on request.
+struct HealthCleanRow: View {
+    var body: some View {
+        NavigationLink(destination: HealthCleanView()) {
+            HStack(spacing: 6) {
+                Image(systemName: "heart.text.square").foregroundStyle(Theme.label2)
+                Text("Empty workouts").lineLimit(1).minimumScaleFactor(0.7)
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right").font(.caption2).foregroundStyle(Theme.label3)
+            }
+        }
+        .buttonStyle(RowButtonStyle())
+    }
+}
+
+/// What it deletes, said first; one tap, asked once more; how many went. Never on its own.
+struct HealthCleanView: View {
+    @EnvironmentObject var store: SessionStore
+    @State private var asking = false
+    @State private var busy = false
+    @State private var result: Int?? = nil
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 10) {
+                Text("Deletes this app's workouts in Apple Health shorter than 2 minutes from the last 7 days. Other apps' workouts stay.")
+                    .font(.footnote).foregroundStyle(Theme.label2).multilineTextAlignment(.center)
+                if let r = result {
+                    if let n = r { Text("Deleted: \(n)").font(.headline) }
+                    else { Text("Apple Health could not be changed.").font(.footnote).foregroundStyle(.red) }
+                }
+                Button(role: .destructive) { asking = true } label: { Text("Delete empty workouts") }
+                    .disabled(busy)
+            }
+            .padding(.horizontal, 4)
+        }
+        .navigationTitle(Text("Empty workouts"))
+        .confirmationDialog(Text("Delete empty workouts"), isPresented: $asking) {
+            Button(role: .destructive) {
+                busy = true
+                store.health.deleteEmptyWorkouts { n in busy = false; result = .some(n) }
+            } label: { Text("Delete empty workouts") }
+            Button(role: .cancel) {} label: { Text("Cancel") }
+        }
     }
 }
 

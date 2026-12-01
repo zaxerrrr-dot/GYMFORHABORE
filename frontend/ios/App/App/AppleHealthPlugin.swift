@@ -40,6 +40,7 @@ public class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "readVitals", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readWorkouts", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "allowBirthDate", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "energy", returnType: CAPPluginReturnPromise),
     ]
 
     static let enabledKey = "healthEnabled"
@@ -48,10 +49,13 @@ public class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
 
     /// The estimated active energy of a workout logged on the phone (#724), lib/active-energy.js.
     private var activeEnergy: HKQuantityType? { HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned) }
+    /// Resting energy (kl29): Apple Health's "Total" is active plus resting, as in the Workout app.
+    private var basalEnergy: HKQuantityType? { HKQuantityType.quantityType(forIdentifier: .basalEnergyBurned) }
 
     private var shareTypes: Set<HKSampleType> {
         var types: Set<HKSampleType> = [HKObjectType.workoutType(), bodyMass]
         if let kcal = activeEnergy { types.insert(kcal) }
+        if let basal = basalEnergy { types.insert(basal) }
         return types
     }
     private var readTypes: Set<HKObjectType> {
@@ -59,6 +63,7 @@ public class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         if let hr = HKObjectType.quantityType(forIdentifier: .heartRate) { types.insert(hr) }
         // What a watch measured during a workout logged on the phone wins over the estimate.
         if let kcal = activeEnergy { types.insert(kcal) }
+        if let basal = basalEnergy { types.insert(basal) }
         return types
     }
 
@@ -99,7 +104,10 @@ public class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             // Sport (v1.4.5, gm-hooks, lib/activities.js): other apps' workouts, as activities.
             if read.contains("exercise") { types.insert(HKObjectType.workoutType()) }
             var share: Set<HKSampleType> = []
-            if let write = call.getArray("write") as? [String], write.contains("calories"), let kcal = activeEnergy { share.insert(kcal); types.insert(kcal) }
+            if let write = call.getArray("write") as? [String], write.contains("calories"), let kcal = activeEnergy {
+                share.insert(kcal); types.insert(kcal)
+                if let basal = basalEnergy { share.insert(basal); types.insert(basal) }
+            }
             store.requestAuthorization(toShare: share, read: types) { _, _ in
                 call.resolve(["granted": self.granted, "calories": self.caloriesGranted])
             }
@@ -479,6 +487,19 @@ public class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
                 }
             }
         }
+        // kl29: the resting energy a watch measured over the workout, so "Total" is active plus
+        // resting as for the Workout app. Only when allowed and only what another source measured.
+        if energyOk, let basal = basalEnergy, store.authorizationStatus(for: basal) == .sharingAuthorized,
+           AppleHealthPlugin.fits(basal, from: start, to: end),
+           let b = await measuredEnergy(basal, from: start, to: end), let kcal = HealthWriteCore.kcal(b) {
+            let sample = HKQuantitySample(type: basal, quantity: HKQuantity(unit: .kilocalorie(), doubleValue: kcal),
+                                          start: start, end: end, device: .local(), metadata: syncMetadata(id + "-basal"))
+            try? await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
+                builder.add([sample]) { _, error in
+                    if let error = error { cont.resume(throwing: error) } else { cont.resume() }
+                }
+            }
+        }
         try await builder.endCollection(at: end)
         _ = try await builder.finishWorkout()
         return true
@@ -487,18 +508,39 @@ public class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     /// Active energy other sources saved inside this stretch of time (kcal), or nil without any,
     /// or when reading it is not allowed (Apple Health then simply answers nothing).
     private func measuredEnergy(_ type: HKQuantityType, from start: Date, to end: Date) async -> Double? {
-        let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: [.strictStartDate, .strictEndDate])
-        let found: [HKSample] = await withCheckedContinuation { cont in
-            let q = HKSampleQuery(sampleType: type, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, found, _ in
-                cont.resume(returning: found ?? [])
+        // kl29: Apple Health's own sum over the stretch (HKStatisticsQuery .cumulativeSum), every
+        // source but this app (its own estimates): a watch's whole measurement, however many
+        // sessions or samples it came in, counted once (Health picks one source per moment), and
+        // a sample that runs over the start or the end counted for its part. It used to add up only
+        // samples wholly inside the workout, which with a watch that restarted its session kept a
+        // third of the calories (owner: 138 kcal where the Workout app had 438).
+        let mine = NSCompoundPredicate(notPredicateWithSubpredicate: HKQuery.predicateForObjects(from: [HKSource.default()]))
+        let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            HKQuery.predicateForSamples(withStart: start, end: end, options: []), mine,
+        ])
+        let sum: Double? = await withCheckedContinuation { cont in
+            let q = HKStatisticsQuery(quantityType: type, quantitySamplePredicate: predicate, options: .cumulativeSum) { _, stats, _ in
+                cont.resume(returning: stats?.sumQuantity()?.doubleValue(for: .kilocalorie()))
             }
             store.execute(q)
         }
-        let me = Bundle.main.bundleIdentifier ?? ""
-        let total = found.compactMap { $0 as? HKQuantitySample }
-            .filter { $0.sourceRevision.source.bundleIdentifier != me }
-            .reduce(0.0) { $0 + $1.quantity.doubleValue(for: .kilocalorie()) }
-        return total > 0 ? total.rounded() : nil
+        guard let total = sum, total > 0, total.isFinite else { return nil }
+        return total.rounded()
+    }
+
+    /// kl29: what Apple Health measured over a stretch, for the workout's calories in the app:
+    /// { active, basal } in kcal (each null without data), other sources than this app only.
+    @objc func energy(_ call: CAPPluginCall) {
+        guard HKHealthStore.isHealthDataAvailable(), let s = call.getDouble("start"), let e = call.getDouble("end"), e > s else {
+            call.resolve([:]); return
+        }
+        let start = Date(timeIntervalSince1970: s / 1000), end = Date(timeIntervalSince1970: e / 1000)
+        Task {
+            var out: [String: Any] = [:]
+            if let a = activeEnergy, let v = await measuredEnergy(a, from: start, to: end) { out["active"] = v }
+            if let b = basalEnergy, let v = await measuredEnergy(b, from: start, to: end) { out["basal"] = v }
+            call.resolve(out)
+        }
     }
 
     /// Whether another app of ours (the Apple Watch app) saved this session already.

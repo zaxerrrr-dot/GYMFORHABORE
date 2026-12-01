@@ -136,6 +136,12 @@ enum SessionCore {
         guard var next = snap.active, !(next.id.map { s.finishedHere.contains($0) } ?? false) else {
             // No workout on the phone, or one the watch has finished already.
             if unconfirmed { return s }
+            // kl29: the phone says which workouts it saved; one it does not name (nor discarded)
+            // has not ended there: this snapshot is simply older than it (a stale context).
+            if let w = s.workout?.id, let ended = snap.ended, !ended.contains(w), !discarded(w, in: snap),
+               !(snap.active?.id.map { s.finishedHere.contains($0) } ?? false) {
+                return s
+            }
             s.workout = nil
             s.pending = [:]
             s.restAt = nil
@@ -209,6 +215,11 @@ enum SessionCore {
         s.entryIndex = min(max(0, s.entryIndex), next.entries.count)   // the last page is Finish
         s.workout = next
         return s
+    }
+
+    /// The sets done in a workout (a side of a per-side set counts), for what is saved to Apple Health.
+    static func setsDone(_ w: ActiveWorkout) -> Int {
+        w.entries.reduce(0) { n, e in n + e.sets.filter { $0.done || $0.sides?.L.done == true || $0.sides?.R.done == true }.count }
     }
 
     /// Whether anything was logged in the watch's workout: a set done, a side of one, a tick on its way.

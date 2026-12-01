@@ -293,6 +293,39 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
         store.execute(q)
     }
 
+    /// Settings on the watch (kl29, asked for, never on its own): this app's own workouts in Apple
+    /// Health shorter than 2 minutes from the last 7 days (the empty ones habcore-21 saved at every
+    /// wake), with the calories saved along with them. Other apps' workouts are never touched: the
+    /// query asks for this app's source only. `done` gets how many went, or nil when Health refused.
+    func deleteEmptyWorkouts(done: @escaping (Int?) -> Void) {
+        guard HKHealthStore.isHealthDataAvailable() else { done(nil); return }
+        let now = Date()
+        let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            HKQuery.predicateForObjects(from: HKSource.default()),
+            HKQuery.predicateForSamples(withStart: now.addingTimeInterval(-7 * 86400), end: now, options: []),
+        ])
+        let q = HKSampleQuery(sampleType: HKObjectType.workoutType(), predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: nil) { [weak self] _, found, error in
+            guard let self = self, error == nil else { DispatchQueue.main.async { done(nil) }; return }
+            let me = Bundle.main.bundleIdentifier ?? ""
+            let empty = (found as? [HKWorkout] ?? []).filter {
+                $0.sourceRevision.source.bundleIdentifier == me &&
+                HealthKeep.isEmptyLeftover(duration: $0.duration, endedAgo: now.timeIntervalSince($0.endDate))
+            }
+            if empty.isEmpty { DispatchQueue.main.async { done(0) }; return }
+            let group = DispatchGroup()
+            if let kcal = HKObjectType.quantityType(forIdentifier: .activeEnergyBurned) {
+                for w in empty {
+                    group.enter()
+                    self.store.deleteObjects(of: kcal, predicate: HKQuery.predicateForObjects(from: w)) { _, _, _ in group.leave() }
+                }
+            }
+            group.notify(queue: .global()) {
+                self.store.delete(empty) { ok, _ in DispatchQueue.main.async { done(ok ? empty.count : nil) } }
+            }
+        }
+        store.execute(q)
+    }
+
     private func startQuery(from start: Date) {
         guard let type = HKQuantityType.quantityType(forIdentifier: .heartRate) else { return }
         let predicate = HKQuery.predicateForSamples(withStart: start, end: nil, options: .strictStartDate)
@@ -325,7 +358,7 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
         }
         guard let last = samples.last?.1 else { return }
         let now = Date()
-        if heartRate == nil || abs((heartRate ?? 0) - last) >= 5 || now.timeIntervalSince(shownAt) >= 4 {
+        if heartRate == nil || abs((heartRate ?? 0) - last) >= 3 || now.timeIntervalSince(shownAt) >= 2 {
             if heartRate != last { heartRate = last }
             shownAt = now
         }
@@ -341,7 +374,15 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
     /// The workout ended: saved to Apple Health, or dropped when `save` is false. `totals` gets the
     /// session's heart rate and calories (nothing when no session ran). `at`: when it really ended
     /// (a workout left running ends at its last set, not when the watch noticed), else now.
-    func end(save: Bool, at: Date? = nil, totals: ((Totals) -> Void)? = nil) {
+    /// `setsDone`: the sets done in the workout that ends (kl29): a session with none and under a
+    /// minute is discarded instead of saved (HealthKeep.worthSaving), so Apple Health never gets an
+    /// empty 0:00 workout.
+    func end(save save0: Bool, at: Date? = nil, setsDone: Int? = nil, totals: ((Totals) -> Void)? = nil) {
+        var save = save0
+        if save, let n = setsDone, let started = builder?.startDate,
+           !HealthKeep.worthSaving(elapsed: (at ?? Date()).timeIntervalSince(started), setsDone: n) {
+            save = false
+        }
         wanted = false
         workoutId = nil
         prepared = false
@@ -429,7 +470,23 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
 
     func workoutBuilderDidCollectEvent(_ workoutBuilder: HKLiveWorkoutBuilder) {}
 
-    /// Active calories so far, for the workout screen when it shows them (at most every 10 s).
+    /// The app back in front (kl29): heart rate and calories read from the builder of the session
+    /// that kept running meanwhile, so the screen shows them at once and never starts from 0.
+    func refreshNow() {
+        guard let b = builder else { return }
+        if let kcalType = HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned),
+           let kcal = b.statistics(for: kcalType)?.sumQuantity()?.doubleValue(for: .kilocalorie()) {
+            caloriesAt = Date()
+            let rounded = kcal.rounded()
+            if calories != rounded { calories = rounded }
+        }
+        if let hrType = HKQuantityType.quantityType(forIdentifier: .heartRate),
+           let stats = b.statistics(for: hrType), let value = stats.mostRecentQuantity()?.doubleValue(for: bpm) {
+            add([(stats.mostRecentQuantityDateInterval()?.end ?? Date(), value)])
+        }
+    }
+
+    /// Active calories so far, for the workout screen when it shows them (every few seconds).
     @Published private(set) var calories: Double?
     private var caloriesAt = Date.distantPast
 
@@ -438,7 +495,8 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
            let kcal = workoutBuilder.statistics(for: kcalType)?.sumQuantity()?.doubleValue(for: .kilocalorie()) {
             DispatchQueue.main.async {
                 let now = Date()
-                guard now.timeIntervalSince(self.caloriesAt) >= 10 || self.calories == nil else { return }
+                // kl29: every few seconds, as the Workout app counts them (was 10 s).
+                guard now.timeIntervalSince(self.caloriesAt) >= 3 || self.calories == nil else { return }
                 self.caloriesAt = now
                 let rounded = kcal.rounded()
                 if self.calories != rounded { self.calories = rounded }

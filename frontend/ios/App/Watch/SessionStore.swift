@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import HealthKit
 import SwiftUI
@@ -217,6 +218,7 @@ final class SessionStore: NSObject, ObservableObject, WCSessionDelegate, UNUserN
             }
         }
         health.onStatus = { [weak self] in self?.sendStatus() }
+        startLiveFeed()
         let center = UNUserNotificationCenter.current()
         center.delegate = self
         if !isDemo { center.requestAuthorization(options: [.alert, .sound]) { _, _ in } }
@@ -613,7 +615,7 @@ final class SessionStore: NSObject, ObservableObject, WCSessionDelegate, UNUserN
                                                            startedAt: self.workoutSeenAt.map { $0.timeIntervalSince1970 * 1000 }, endedOnPhone: true)
                     }
                     self.ran(ended.id)
-                    self.health.end(save: true) { totals in self.addTotals(totals); self.sendTotals(totals, wid: ended.id) }
+                    self.health.end(save: true, setsDone: SessionCore.setsDone(ended)) { totals in self.addTotals(totals); self.sendTotals(totals, wid: ended.id) }
                 }
                 self.dropClips()
                 self.stopHold()
@@ -1267,7 +1269,7 @@ final class SessionStore: NSObject, ObservableObject, WCSessionDelegate, UNUserN
         if let w = ended { summary = SessionCore.summary(w, end: now, startedAt: workoutSeenAt.map { $0.timeIntervalSince1970 * 1000 }) }
         ran(ended?.id)
         let endedId = ended?.id
-        health.end(save: true, at: end) { [weak self] totals in self?.addTotals(totals); self?.sendTotals(totals, wid: endedId) }
+        health.end(save: true, at: end, setsDone: ended.map { SessionCore.setsDone($0) }) { [weak self] totals in self?.addTotals(totals); self?.sendTotals(totals, wid: endedId) }
         stopHoldCount()
         stopHold()
         skipRest()
@@ -1562,13 +1564,54 @@ final class SessionStore: NSObject, ObservableObject, WCSessionDelegate, UNUserN
         guard !isDemo, WCSession.isSupported() else { return }
         let session = WCSession.default
         guard session.activationState == .activated else { return }
-        receive(session.receivedApplicationContext)
+        // The context the system holds again (kl29): only when it is not older than what this run
+        // already applied. Read at every wake, an hours-old one ended the running workout here.
+        let context = session.receivedApplicationContext
+        DispatchQueue.main.async {
+            if SnapshotOrder.acceptContext(SnapshotOrder.stamp(context), after: self.snapshotAt) { self.receive(context) }
+            // The numbers on screen at once from the session that kept running in the background.
+            self.health.refreshNow()
+        }
         guard session.isReachable else { return }
         session.sendMessage(["want": "snapshot"], replyHandler: { [weak self] reply in
             self?.receive(reply)
         }, errorHandler: { [weak self] _ in
             self?.log("the phone did not answer for its workout")
         })
+    }
+
+    /* ---------- heart rate and calories to the phone, live (kl29) ---------- */
+
+    /// The newest heart rate and active calories of the running workout go to the phone while it is
+    /// in reach, at most every 5 s and only when they changed: its workout screen, Live Activity and
+    /// Dynamic Island show them as they are on the wrist. A message only (nothing kept for later:
+    /// a reading that could not go is old by the next one); the calories are also saved with the
+    /// workout at its end (sessionTotals).
+    private var liveSentAt = Date.distantPast
+    private var liveSent: (Double?, Double?) = (nil, nil)
+    private var liveWatch: Any?
+
+    func startLiveFeed() {
+        guard !isDemo, liveWatch == nil else { return }
+        liveWatch = health.objectWillChange.sink { [weak self] _ in
+            DispatchQueue.main.async { self?.sendLive() }
+        }
+    }
+
+    private func sendLive() {
+        guard !isDemo, WCSession.isSupported(), let wid = workout?.id, health.running else { return }
+        let hr = health.heartRate, kcal = health.calories
+        guard hr != nil || kcal != nil, (hr, kcal) != liveSent else { return }
+        let now = Date()
+        guard now.timeIntervalSince(liveSentAt) >= 5 else { return }
+        let session = WCSession.default
+        guard session.activationState == .activated, session.isReachable else { return }
+        liveSentAt = now
+        liveSent = (hr, kcal)
+        var live: [String: Any] = ["wid": wid, "at": SessionStore.nowMs()]
+        if let hr = hr { live["hr"] = SafeNum.rounded(hr) }
+        if let kcal = kcal { live["kcal"] = SafeNum.rounded(kcal) }
+        session.sendMessage(["live": live], replyHandler: nil, errorHandler: nil)
     }
 
     func sessionReachabilityDidChange(_ session: WCSession) {

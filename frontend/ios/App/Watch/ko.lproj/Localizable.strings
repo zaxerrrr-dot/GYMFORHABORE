@@ -108,3 +108,8 @@
 "Nothing to send yet." = "아직 보낼 기록이 없어요.";
 "Keeps each set's motion as a file, to tune the counter." = "카운터를 다듬기 위해 세트마다 움직임을 파일로 저장해요.";
 "Forget corrections" = "보정 지우기";
+"Empty workouts" = "Empty workouts";
+"Deletes this app's workouts in Apple Health shorter than 2 minutes from the last 7 days. Other apps' workouts stay." = "Deletes this app's workouts in Apple Health shorter than 2 minutes from the last 7 days. Other apps' workouts stay.";
+"Delete empty workouts" = "Delete empty workouts";
+"Deleted: %lld" = "Deleted: %lld";
+"Apple Health could not be changed." = "Apple Health could not be changed.";

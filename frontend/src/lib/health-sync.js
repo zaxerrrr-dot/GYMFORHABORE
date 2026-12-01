@@ -243,7 +243,7 @@ export function initHealthSync(getState, apply = null) {
   import('@capacitor/app').then(({ App }) => {
     App.addListener('appStateChange', ({ isActive }) => {
       if (!isActive) return
-      syncHealth(getState()).catch(() => {})
+      fillMeasuredKcal(getState).finally(() => syncHealth(getState()).catch(() => {}))
       readHealth(getState, { force: true }).catch(() => {})
     })
   }).catch(() => {})
@@ -253,8 +253,22 @@ export function initHealthSync(getState, apply = null) {
     mirrorOn(h.on)
     h = await autoWeightRead(h)
     readHealth(getState, { force: true }).catch(() => {})
+    await fillMeasuredKcal(getState)
     return syncHealth(getState())
   }).catch(() => {}), 3000)
+}
+
+/**
+ * kl29: a workout finished lately without measured calories gets Apple Health's measured sum over
+ * it (lib/health-kcal.js), before it is written there. iPhone, Apple Health on, the app's update.
+ */
+async function fillMeasuredKcal (getState) {
+  try {
+    if (!applyRef || !cached?.on) return
+    const m = await import('./health-kcal.js')
+    const changes = await m.kcalChanges(getState(), m.readEnergy, { within: m.AUTO_MS, onlyMissing: true })
+    if (changes.length) applyRef(s => { m.applyKcalChanges(s, changes) })
+  } catch { /* the estimate stays */ }
 }
 
 /**

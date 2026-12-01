@@ -197,6 +197,21 @@ const tellLive = () => { for (const fn of liveListeners) { try { fn(latest) } ca
 /** The phone session's last reading (shown while it is under a minute old), or null. */
 export const liveHeartRate = (now = Date.now()) => (latest && now - latest.at < 60e3 ? latest : null)
 export function onLiveHeartRate (fn) { liveListeners.add(fn); return () => liveListeners.delete(fn) }
+/**
+ * kl29: the Apple Watch's live heart rate and active calories for the running workout `wid`
+ * (WatchBridge "watchLive", at most every 5 s): the same readout as the phone's own session gives
+ * (the workout header, the Live Activity / Dynamic Island), with the calories the watch counts.
+ */
+export function noteWatchLive (e, activeId = null, now = Date.now()) {
+  const bpm = Math.round(Number(e?.hr)), kcal = Math.round(Number(e?.kcal))
+  if (activeId != null && e?.wid != null && String(e.wid) !== String(activeId)) return false
+  const okBpm = bpm >= 25 && bpm <= 250, okKcal = kcal >= 0 && kcal < 5000
+  if (!okBpm && !okKcal) return false
+  const at = Math.min(Number(e?.at) || now, now)
+  latest = { bpm: okBpm ? bpm : latest?.bpm ?? null, at, src: 'watch', ...(okKcal ? { kcal } : {}) }
+  tellLive()
+  return true
+}
 
 const readRests = () => { try { const v = JSON.parse(localStorage.getItem(RESTS_KEY) || 'null'); return v && typeof v === 'object' ? v : null } catch { return null } }
 const writeRests = v => { try { localStorage.setItem(RESTS_KEY, JSON.stringify(v)) } catch { /* for this run */ } }

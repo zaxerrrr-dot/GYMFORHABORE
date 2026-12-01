@@ -25,6 +25,11 @@ struct Snapshot: Codable, Equatable {
     /// The phone's clock when it made this snapshot (ms, protocol 2): from a snapshot that came as
     /// a message, the watch works out how far its own clock is off the phone's (ClockOffset).
     var now: Double? = nil
+    /// The workouts the phone has saved lately (their ids, kl29 Habcore Gym). A snapshot without a
+    /// running workout ends the watch's only when it names it here (or in `discarded`): an empty
+    /// snapshot alone (an old application context read again at a wake) never ends a workout.
+    /// An older phone never sends it, and then the old rule holds (no workout there: it ended).
+    var ended: [String]? = nil
 }
 
 /// What the watch can start by itself: today's planned session and a few other routines.

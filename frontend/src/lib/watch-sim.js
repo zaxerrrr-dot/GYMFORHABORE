@@ -104,6 +104,8 @@ export const SessionCore = {
     const next = snap.active ? clone(snap.active) : null
     if (!next || (next.id != null && s.finishedHere.includes(next.id))) {
       if (unconfirmed) return s
+      // kl29: ended only when the phone names it (saved or discarded); an older phone sends no list.
+      if (wid != null && Array.isArray(snap.ended) && !snap.ended.includes(wid) && !droppedThere && !(next && s.finishedHere.includes(next.id))) return s
       s.workout = null
       s.pending = {}
       s.edits = []

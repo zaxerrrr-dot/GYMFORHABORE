@@ -302,6 +302,21 @@ const REPS = {
 }
 Object.assign(OWN, REPS)
 
+// kl29: cleaning the empty workouts out of Apple Health (Watch/HomeView.swift HealthCleanView).
+// Polish and German by hand, the other languages say it in English for now.
+const CLEAN_EN = [
+  'Empty workouts',
+  "Deletes this app's workouts in Apple Health shorter than 2 minutes from the last 7 days. Other apps' workouts stay.",
+  'Delete empty workouts',
+  'Deleted: %lld',
+  'Apple Health could not be changed.',
+]
+const CLEAN_BY = {
+  pl: ['Puste treningi', 'Usuwa z Apple Zdrowie treningi tej aplikacji krótsze niż 2 minuty z ostatnich 7 dni. Treningi innych aplikacji zostają.', 'Usuń puste treningi', 'Usunięto: %lld', 'Nie udało się zmienić Apple Zdrowie.'],
+  de: ['Leere Trainings', 'Löscht Trainings dieser App in Apple Health, die kürzer als 2 Minuten sind, aus den letzten 7 Tagen. Trainings anderer Apps bleiben.', 'Leere Trainings löschen', 'Gelöscht: %lld', 'Apple Health konnte nicht geändert werden.'],
+}
+CLEAN_EN.forEach((k, i) => { OWN[k] = Object.fromEntries(Object.values(LANGS).map(l => [l, (CLEAN_BY[l] || CLEAN_EN)[i]])) })
+
 // Info.plist's own (the Apple Health permission prompts), into InfoPlist.strings.
 const PLIST = {
   NSHealthShareUsageDescription: {
