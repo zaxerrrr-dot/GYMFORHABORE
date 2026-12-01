@@ -192,3 +192,27 @@ test('end to end: the server finishes a led workout by itself, once, into the cl
   assert.equal(r.body.live.ended, null);
   assert.ok(h.logOf('CLI').some(x => x.ev === 'live-auto-saved'));
 });
+
+test('kl30.6 (0039): "Zastąp" over the route: the running workout is saved by the server, a late change from its phone is told it ended', async t => {
+  const h = await startServer(t);
+  const now = Date.now();
+  const A = { id: 'w-phone', d: new Date(now).toISOString().slice(0, 10), start: now - 10 * MIN, name: 'Klient', routineIds: [],
+    entries: [{ lid: 'eA', id: '0025', sets: [{ sid: 's1', w: 40, r: 8, done: true, at: now - MIN }] }] };
+  assert.equal((await h.req('POST', '/api/live/ops', { jar: h.cli, body: { wid: A.id, dev: 'ph1', ops: opsFor(null, A, 'ph1', Date.now()), since: -1 } })).status, 200);
+  assert.equal((await h.req('POST', '/api/gymv2/act', { jar: h.tr, body: { id: 'CLI' } })).status, 200);
+  let r = await h.req('POST', '/api/live/end', { jar: h.tr, body: { wid: A.id, how: 'replaced', dev: 'web1' } });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.ended.how, 'saved');
+  const B = { ...A, id: 'w-trainer', entries: [{ lid: 'eB', id: '0828', sets: [{ sid: 't1', w: 10, r: 10, done: false }] }] };
+  assert.equal((await h.req('POST', '/api/live/ops', { jar: h.tr, body: { wid: B.id, dev: 'web1', ops: opsFor(null, B, 'web1', Date.now()), since: -1 } })).status, 200);
+  const S = (await h.req('GET', '/api/data', { jar: h.cli })).body.state;
+  const w = S.workouts.find(x => x.id === A.id);
+  assert.ok(w && /trening na żywo|live workout/.test(w.notes.at(-1).text));
+  r = await h.req('GET', `/api/live?wid=${A.id}&dev=ph1`, { jar: h.cli });
+  assert.equal(r.body.live.wid, A.id);
+  assert.equal(r.body.live.ended.via, 'replaced');
+  r = await h.req('POST', '/api/live/ops', { jar: h.cli, body: { wid: A.id, dev: 'ph1', ops: [{ k: 's:s1', f: 'w', v: 45, t: Date.now(), d: 'ph1' }] } });
+  assert.equal(r.status, 409);
+  assert.equal(r.body.code, 'ended');
+  assert.equal(h.logOf('CLI').filter(x => x.ev === 'live-replaced').length, 1);
+});

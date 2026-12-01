@@ -21,7 +21,7 @@ import { addedNotes, trainersOf, notePush, applyNote } from './notes.js';
 import { changePushes } from './sessions.js';
 import { sessionsOf, applySessionOp, sessionChanges, overlapping, validDay } from '../sessions-core.js';
 import { socialRoutes } from './social.js';
-import { sweepIdle } from './auto-finish.js';
+import { sweepIdle, replaceRunning } from './auto-finish.js';
 import { createTrainerFavs, backfill as trainerFavsBackfill, addedExercises, exIdsOf, customIdsOf, exOk } from './trainer-favs.js';
 
 export const ACT_TTL_MS = 12 * 3600 * 1000;
@@ -858,11 +858,21 @@ export function gymV2({
   };
 
   let autoMin = 0, autoSweep = () => [];   // kl30.2, set below when live training is on
+  // A workout the server finishes itself (auto finish, "Zastąp") into the client's document, once.
+  const saveFinished = (uid, w) => (writeStateAs ? writeStateAs(uid, (next, t) => {
+    if (!Array.isArray(next.workouts)) next.workouts = [];
+    if (next.workouts.some(x => x && String(x.id) === String(w.id))) return 'exists';
+    const x = JSON.parse(JSON.stringify(w));
+    stampEntry(null, x, t);
+    next.workouts.push(x);
+    return 'saved';
+  }, { skipIf: r => r === 'exists', create: true }) : 'exists');
   // Live joint training (patch 0006): for a gym client's own session, or a trainer leading them.
   if (live) {
     Object.assign(routes, liveRoutes({
       live, json, readBody, sessionOf, log,
       onTrainerEx: (uid, wid, ids) => trainerGave(uid, 'w:' + wid, ids),
+      onReplace: (uid, wid, by) => replaceRunning({ live, uid, wid, by, langOf: langOf || (() => 'pl'), save: (u, w) => saveFinished(u, w) }),
       resolve: (s, as) => {
         if (!s?.user) return null;
         // A trainer leading a client: that client.
@@ -884,14 +894,7 @@ export function gymV2({
   autoMin = Number(autoFinishMin) > 0 ? Number(autoFinishMin) : 0;
   autoSweep = () => sweepIdle({
     live, idleMin: autoMin, langOf: langOf || (() => 'pl'), log,
-    save: (uid, w) => writeStateAs(uid, (next, t) => {
-      if (!Array.isArray(next.workouts)) next.workouts = [];
-      if (next.workouts.some(x => x && String(x.id) === String(w.id))) return 'exists';
-      const x = JSON.parse(JSON.stringify(w));
-      stampEntry(null, x, t);
-      next.workouts.push(x);
-      return 'saved';
-    }, { skipIf: r => r === 'exists', create: true }),
+    save: (uid, w) => saveFinished(uid, w),
     after: uid => { const c = userById(uid); if (mergeOn && writeStateAs && c) { try { reconcile(c); } catch (e) { console.error('gymv2 merge', uid, e.message); } } }
   });
   if (autoMin && writeStateAs) setInterval(autoSweep, Math.max(1000, Math.min(60000, autoMin * 20000))).unref();

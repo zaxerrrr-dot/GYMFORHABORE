@@ -5,6 +5,8 @@ import { createLiveClient } from './gym-live.js'
 import { api, appBase } from './api.js'
 import { MOBILE } from './mobile.js'
 import { g } from './gymv2.js'
+import { createElement } from 'react'
+import { LiveConflict } from '../components/LiveConflict.jsx'
 
 let client = null
 
@@ -48,6 +50,8 @@ export function initGymLive({ useStore, useUI, finish, toWorkout, toHome }) {
         if (kind === 'other-live') toast(g('liveOther'))
         else if (kind === 'left') toast(g('liveLeft'))
         else if (kind === 'finish-sent') { toast(g('liveFinishSent')); toHome?.() }
+        else if (kind === 'joined-other') { toast(g('joinedOther')); toWorkout?.() }
+        else if (kind === 'unblocked') toast(g('unblocked'))
         void info
       },
       adopted: () => {
@@ -61,6 +65,8 @@ export function initGymLive({ useStore, useUI, finish, toWorkout, toHome }) {
         toast(e?.via === 'auto' ? g('liveEndedAuto', e.idleMin || 45, how) : g('liveEnded', how))
         toHome?.()
       },
+      // kl30.6 (0039): a new workout met one already running on the account: Dołącz / Zastąp / Później.
+      conflict: c => { try { useUI.getState().openSheet(close => createElement(LiveConflict, { conflict: c, close }), { kind: 'center' }) } catch { toast(g('liveOther')) } },
       // A trainer's Finish: this phone finishes the workout as if Finish was tapped here, so the
       // workout (and Apple Health, and the watch) is saved where it always is.
       finish: () => { try { finish?.() } catch (e) { console.error('live finish', e) } }

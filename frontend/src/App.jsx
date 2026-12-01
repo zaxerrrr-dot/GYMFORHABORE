@@ -61,6 +61,7 @@ import ActingBar from './components/ActingBar.jsx'
 import LiveBanner from './components/LiveBanner.jsx'
 import InstallHint from './components/InstallHint.jsx'
 import { initGymLive, liveStatus } from './lib/gym-live-app.js'
+import { api } from './lib/api.js'
 import { initBuddy } from './lib/buddy-app.js'
 import { BuddyInvites, buddyHooks } from './components/Buddy.jsx'
 import { actorLang } from './lib/gymv2.js'
@@ -188,7 +189,11 @@ function Shell() {
     if (!ready || !user?.acting) return
     let want = false
     try { want = sessionStorage.getItem('gymv2_start_after_switch') === '1'; sessionStorage.removeItem('gymv2_start_after_switch') } catch { /* none */ }
-    if (want && !useStore.getState().S.active) setTimeout(() => startPickerSheet(), 600)
+    // kl30.6 (0039): a client who is training already: the trainer joins that workout (gym-live adopts
+    // it and opens the workout screen) instead of being offered a second one.
+    if (want && !useStore.getState().S.active) {
+      api('/api/live').then(r => { if (!(r?.live && !r.live.ended)) setTimeout(() => startPickerSheet(), 400) }, () => setTimeout(() => startPickerSheet(), 400))
+    }
   }, [ready, !!user?.acting])
   // Live joint training (local patch 0006, lib/gym-live.js): a gym client's running workout shared
   // with the trainer leading them. Does nothing unless the server has it on for this account.

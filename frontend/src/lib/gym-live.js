@@ -188,7 +188,48 @@ export function createLiveClient({ get, update, request, storage = null, hooks =
   function block(wid, other) {
     st.blocked.add(wid)
     detach()
-    hooks.toast?.('other-live', other || null)
+    // kl30.6 (0039): one live workout per account. The person decides: join the running one (this
+    // device's rows go into it), or replace it (it is saved if anything was done, else dropped). Left
+    // alone, this workout goes live by itself as soon as the other one ends (receive → unblock).
+    if (hooks.conflict && other?.wid) {
+      hooks.conflict({ wid, other, acting: acting(), join: () => joinOther(wid, other.wid, other), replace: () => replaceOther(wid, other.wid) })
+    } else hooks.toast?.('other-live', other || null)
+  }
+  /** Joins the running workout `otherWid`: this device's own rows are added to it, nothing is lost. */
+  function joinOther(myWid, otherWid, other = null) {
+    const A = get().S?.active
+    st.blocked.delete(myWid)
+    noteEnded(myWid)
+    if (!A || String(A.id) !== myWid) { kick(); return false }
+    const mine = JSON.parse(JSON.stringify(A.entries || []))
+    // Fresh row ids: rows are matched by id, and these are this device's own, new to the other workout.
+    for (const e of mine) { delete e.lid; for (const x of e.sets || []) delete x.sid }
+    // The running workout as the server has it, this device's rows after its own.
+    const theirs = other?.el ? core.render(other.el, otherWid, null) : { ...JSON.parse(JSON.stringify(A)), entries: [] }
+    const merged = { ...theirs, id: otherWid, cur: (theirs.entries || []).length, entries: [...(theirs.entries || []), ...mine] }
+    ensureIds(merged)
+    setActive(merged)
+    hooks.toast?.('joined-other')
+    return true
+  }
+  /** Replaces the running workout `otherWid` with this one: the server saves it (if anything was done) or drops it. */
+  async function replaceOther(myWid, otherWid) {
+    try { await request('POST', '/api/live/end', { wid: otherWid, how: 'replaced', dev }) } catch (e) { hooks.toast?.('refused', { code: e?.data?.code }); return false }
+    st.blocked.delete(myWid)
+    const A = get().S?.active
+    if (A && String(A.id) === myWid) attach(A)
+    return true
+  }
+  /** A workout held back by another one: that one is over now, so this one goes live by itself. */
+  function unblockIfFree(l) {
+    if (l && !l.ended) return false
+    const A = get().S?.active
+    if (!A || !liveable(A) || !st.blocked.has(String(A.id)) || st.attached || st.attaching) return false
+    st.blocked.delete(String(A.id))
+    hooks.toast?.('unblocked')
+    st.attaching = String(A.id)
+    attach(A).finally(() => { if (st.attaching === String(A.id)) st.attaching = null })
+    return true
   }
 
   /* ---------- what comes back ---------- */
@@ -199,10 +240,10 @@ export function createLiveClient({ get, update, request, storage = null, hooks =
       // The server has no channel (it went stale, or was removed) while this device still runs the
       // workout: it is started again from what this device has.
       if (st.attached && st.el) { st.pending = core.opsOf(st.el); st.seq = -1; flush() }
-      else maybeAdopt(null)
+      else if (!unblockIfFree(null)) maybeAdopt(null)
       return
     }
-    if (!st.attached || l.wid !== st.wid) { maybeAdopt(l); return }
+    if (!st.attached || l.wid !== st.wid) { if (!unblockIfFree(l)) maybeAdopt(l); return }
     diffNow()
     if (l.el) {
       const el = JSON.parse(JSON.stringify(l.el))

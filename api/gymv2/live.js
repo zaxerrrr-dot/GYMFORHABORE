@@ -152,6 +152,8 @@ export function createLive({ dataDir, now = () => Date.now() }) {
     const d = load(uid);
     if (!visible(d)) return { live: null, now: now() };
     if (wid && wid === d.wid && Number.isInteger(s)) { const inc = since(d, s); if (inc) return { live: inc, now: now() }; }
+    // kl30.6 (0039): a device still on the workout this channel replaced learns that it has ended.
+    if (wid && wid !== d.wid && d.prev?.wid === wid) return { live: { wid, seq: 0, ended: d.prev.ended, v: LIVE_V }, now: now() };
     return { live: full(d), now: now() };
   }
 
@@ -166,13 +168,16 @@ export function createLive({ dataDir, now = () => Date.now() }) {
     }
     let d = load(uid);
     const t = now();
+    // kl30.6 (0039): changes for the workout this channel replaced: that one has ended.
+    if (d && d.wid !== wid && d.prev?.wid === wid) throw Object.assign(new Error('this workout has ended'), { status: 409, code: 'ended', extra: { live: { wid, seq: 0, ended: d.prev.ended, v: LIVE_V } } });
     if (!d || d.wid !== wid) {
       if (active(d)) {
         const e = Object.assign(new Error('another workout is live'), { status: 409, code: 'other-live' });
         e.extra = { live: { wid: d.wid, ...summaryOf(d.el, d.wid), updatedAt: d.updatedAt } };
         throw e;
       }
-      d = { v: LIVE_V, wid, uid, seq: 0, startedAt: t, updatedAt: t, by: actor ? { id: actor.id, name: String(actor.name || '').slice(0, 40) } : null, el: {}, ops: [], ended: null, finishReq: null, devs: {} };
+      const prev = d && d.ended ? { wid: d.wid, ended: d.ended } : null;
+      d = { v: LIVE_V, wid, uid, prev, seq: 0, startedAt: t, updatedAt: t, by: actor ? { id: actor.id, name: String(actor.name || '').slice(0, 40) } : null, el: {}, ops: [], ended: null, finishReq: null, devs: {} };
     } else if (d.ended) {
       const e = Object.assign(new Error('this workout has ended'), { status: 409, code: 'ended' });
       e.extra = { live: full(d) };
@@ -292,7 +297,7 @@ export function createLive({ dataDir, now = () => Date.now() }) {
  *     client, checked on every request (the trainer may lead that client right now).
  * → { uid, actor } or null.
  */
-export function liveRoutes({ live, json, readBody, sessionOf, resolve, log, onTrainerEx = null }) {
+export function liveRoutes({ live, json, readBody, sessionOf, resolve, log, onTrainerEx = null, onReplace = null }) {
   const who = u => ({ id: u.id, name: String(u.name || '').slice(0, 40) });
   function gate(req, res, as) {
     const s = sessionOf(req);
@@ -380,6 +385,14 @@ export function liveRoutes({ live, json, readBody, sessionOf, resolve, log, onTr
       const body = await readBody(req);
       const s = gate(req, res, str(body.as)); if (!s) return;
       const how = str(body.how);
+      // kl30.6 (0039): "Zastąp" - a new workout takes the place of the running one, which is saved
+      // (anything done) or dropped by the server (index.js, auto-finish.js).
+      if (how === 'replaced') {
+        if (!onReplace) return json(res, 409, { error: 'not live', code: 'bad-how' });
+        const out = onReplace(s.uid, str(body.wid), s.actor || s.self);
+        if (out && log) log(s.uid, { ev: 'live-replaced', by: who(s.actor || s.self), wid: str(body.wid), how: out });
+        return json(res, out ? 200 : 409, out ? { ok: true, ended: { how: out, via: 'replaced' } } : { error: 'not live', code: 'not-live' });
+      }
       const r = live.end(s.uid, { wid: str(body.wid), how, dev: str(body.dev), actor: s.actor || null });
       if (r.ok && log) log(s.uid, { ev: 'live-' + how, by: who(s.actor || s.self), wid: str(body.wid) });
       json(res, r.ok ? 200 : 409, r.ok ? { ok: true, ended: r.ended || null, finishReq: r.finishReq || null } : { error: 'not live', code: r.code });

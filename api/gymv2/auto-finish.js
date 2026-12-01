@@ -26,6 +26,27 @@ const COPY = {
   pl: 'Zakończony automatycznie po {0} min bez aktywności.',
   en: 'Finished automatically after {0} min without activity.'
 };
+const REPLACED = { pl: 'Zakończony, gdy {0} zaczął nowy trening na żywo.', en: 'Finished when {0} started a new live workout.' };
+export const replacedNoteText = (lang, name) => (String(lang || '').toLowerCase().startsWith('pl') ? REPLACED.pl : REPLACED.en).replace('{0}', String(name || '').slice(0, 40) || '?');
+
+/**
+ * kl30.6 (0039): the running workout `wid` of `uid` ends because someone started another one in its
+ * place ("Zastąp"): saved like an auto finish (at its last change) when a set was done, else dropped.
+ * Returns 'saved' | 'discarded' | null (no such running workout).
+ */
+export function replaceRunning({ live, uid, wid, by, save, langOf = () => 'pl', now = Date.now }) {
+  const d = live._load(uid);
+  if (!d || d.wid !== wid || d.ended) return null;
+  const A = live.render(d);
+  const end = num(d.updatedAt) || now();
+  if (!anyDone(A)) { live.endAuto(uid, wid, 'discarded', { via: 'replaced', endAt: end }); return 'discarded'; }
+  const t = trainerOf(d);
+  const w = autoFinished(A, { end, led: t ? { kind: d.by ? 'trainer' : 'live', id: t.id, name: t.name } : null, note: replacedNoteText(langOf(uid), by?.name), idleMin: 0, at: now() });
+  delete w.autoEnd;
+  save(uid, w);
+  live.endAuto(uid, wid, 'saved', { via: 'replaced', endAt: end });
+  return 'saved';
+}
 export const autoNoteText = (lang, min) => (String(lang || '').toLowerCase().startsWith('pl') ? COPY.pl : COPY.en).replace('{0}', String(Math.round(min * 10) / 10));
 
 function row(s) {

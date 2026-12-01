@@ -12,6 +12,8 @@ import os from 'node:os'
 import path from 'node:path'
 import { createLiveClient, ensureIds } from './gym-live.js'
 import { createLive } from '../../../api/gymv2/live.js'
+import { replaceRunning } from '../../../api/gymv2/auto-finish.js'
+const serverSaved = []
 import * as core from '../../../api/gymv2/live-core.js'
 import { patchSetIn } from './watch-sync.js'
 import { buildCompletedWorkout } from './finish-workout.js'
@@ -58,6 +60,11 @@ function device(server, { uid = 'CLI', actor = null, name, clock, from = null })
     if (method === 'POST' && u.pathname === '/api/live/ops') {
       try { return server.push(uid, { ...body, actor: act }) } catch (e) { const err = new Error(e.message); err.status = e.status; err.data = { code: e.code, ...(e.extra || {}) }; throw err }
     }
+    if (method === 'POST' && u.pathname === '/api/live/end' && body.how === 'replaced') {
+      const how = replaceRunning({ live: server, uid, wid: body.wid, by: act || { name: 'Sylwester' }, save: (u2, w) => { serverSaved.push(w); return 'saved' }, now: clock })
+      if (!how) { const err = new Error('not live'); err.status = 409; err.data = { code: 'not-live' }; throw err }
+      return { ok: true, ended: { how, via: 'replaced' } }
+    }
     if (method === 'POST' && u.pathname === '/api/live/end') return server.end(uid, { ...body, actor: act })
     if (method === 'GET' && u.pathname === '/api/live') {
       const q = u.searchParams
@@ -73,6 +80,7 @@ function device(server, { uid = 'CLI', actor = null, name, clock, from = null })
     hooks: {
       toast: k => events.push('toast:' + k), adopted: () => events.push('adopted'), ended: e => events.push('ended:' + e.how),
       finish: () => { events.push('finish'); dev.finishHere() },
+      conflict: c => { events.push('conflict'); dev.conflict = c },
     },
   })
   subs.push((s, p) => dev.client.onStore(s, p))
@@ -281,6 +289,65 @@ describe('live joint training (two app copies, the real channel)', () => {
     await trainer.sync()
     expect(trainer.events).toContain('ended:discarded')
     expect(trainer.A()).toBe(null)
+  })
+})
+
+describe('one live workout per account (kl30.6, 0039): Dołącz / Zastąp / later', () => {
+  const freshWorkout = (id, exId) => { const A = startedWorkout(); A.id = id; A.entries = [{ id: exId, target: { id: exId, mode: 'reps' }, sets: [{ w: 20, r: 10, done: false }] }]; ensureIds(A); return A }
+  it('client first, then the trainer starts another: conflict; Dołącz puts the trainer\'s rows into the client\'s workout, on the phone', async () => {
+    const phone = device(server, { name: 'phone', clock })
+    phone.update(S => { S.active = startedWorkout() })
+    await phone.sync()
+    const trainer = device(server, { name: 'web', actor: 'TR1', clock })
+    trainer.update(S => { S.active = freshWorkout('wT', '0828') })
+    await trainer.tick(); await trainer.sync()
+    expect(trainer.events).toContain('conflict')
+    expect(server._load('CLI').wid).toBe(phone.A().id)
+    later(); trainer.conflict.join()
+    await trainer.tick(); await trainer.sync(); await trainer.sync()
+    expect(trainer.A().id).toBe(phone.A().id)
+    await phone.sync()
+    expect(phone.A().entries.map(e => e.id)).toEqual(['0025', '0027', '0828'])
+    expect(trainer.events).toContain('toast:joined-other')
+  })
+  it('trainer first, then the phone starts its own: conflict on the phone; left alone it goes live by itself when the trainer\'s ends', async () => {
+    const trainer = device(server, { name: 'web', actor: 'TR1', clock })
+    trainer.update(S => { S.active = freshWorkout('wT', '0828') })
+    await trainer.tick(); await trainer.sync()
+    const phone = device(server, { name: 'phone', clock })
+    // the phone does not adopt (it already runs its own)
+    phone.update(S => { S.active = freshWorkout('wP', '0025') })
+    await phone.tick(); await phone.sync()
+    expect(phone.events).toContain('conflict')
+    expect(server._load('CLI').wid).toBe('wT')
+    // the trainer finishes theirs (saved)
+    later(); trainer.finishHere(); await trainer.tick(); await trainer.tick()
+    expect(server._load('CLI').ended.how).toBe('saved')
+    // the phone's next look: its own workout goes live without a reload
+    later(); await phone.sync(); await phone.tick(); await phone.sync()
+    expect(phone.events).toContain('toast:unblocked')
+    expect(server._load('CLI').wid).toBe('wP')
+    expect(server._load('CLI').ended).toBe(null)
+  })
+  it('Zastąp: the running workout is saved by the server (a set was done) and this one goes live; the phone takes it up', async () => {
+    serverSaved.length = 0
+    const phone = device(server, { name: 'phone', clock })
+    phone.update(S => { S.active = startedWorkout() })
+    await phone.sync()
+    later(); phone.update(S => { Object.assign(S.active.entries[0].sets[0], { done: true, at: now }) })
+    await phone.sync()
+    const trainer = device(server, { name: 'web', actor: 'TR1', clock })
+    trainer.update(S => { S.active = freshWorkout('wT', '0828') })
+    await trainer.tick(); await trainer.sync()
+    later(); await trainer.conflict.replace()
+    await trainer.tick(); await trainer.sync()
+    expect(serverSaved).toHaveLength(1)
+    expect(serverSaved[0].entries[0].sets.filter(s => s.done)).toHaveLength(1)
+    expect(server._load('CLI').wid).toBe('wT')
+    await phone.sync(); await phone.tick(); await phone.sync()
+    expect(phone.events).toContain('ended:saved')
+    expect(phone.A().id).toBe('wT')
+    expect(phone.A().entries.map(e => e.id)).toEqual(['0828'])
   })
 })
 
