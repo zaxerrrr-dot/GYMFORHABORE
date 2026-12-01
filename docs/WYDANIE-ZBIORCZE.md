@@ -1,4 +1,13 @@
-# Habcore Gym – następne wydanie (habcore-22): zegarek bez „Zakończony na iPhonie” po wybudzeniu, tętno i kcal na żywo (kl29) – NA `next`, BEZ WYDANIA
+# Habcore Gym – wydanie habcore-22 (zegarek i kalorie kl29, 0039–0041), 2.12.2026
+
+**Też w tym wydaniu (serwer już je ma):**
+- **0039 – jeden trening na żywo na konto:** „Trenuj jako klient” dołącza do treningu, który klient już prowadzi
+  (ćwiczenia trenera trafiają do klienta), bez gubienia pracy żadnej ze stron.
+- **0040 – trening grupowy:** ciężar i powtórzenia można wpisać z klawiatury, nie tylko przyciskami − / +.
+- **0041 – nazwy:** trening prowadzony przez trenera nazywa się wszędzie „Trening z trenerem – imię” (z planem:
+  „Nogi – Trening z trenerem – imię”, grupowy: „Trening grupowy z trenerem – imię”), także w Apple Zdrowie.
+- Adres serwera bez zmian: `https://app.habcore.pl`, z zapasem na stary adres (jak w habcore-21).
+
 
 **Co było źle (habcore-21):** przy każdym wybudzeniu zegarek czytał jeszcze raz ostatni kontekst od iPhone'a, jaki system
 miał – często sprzed treningu, kilka godzin stary. Zegarek brał go za telefon z cofniętym zegarem i „widział”, że na
