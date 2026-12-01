@@ -108,3 +108,8 @@
 "Nothing to send yet." = "Chưa có gì để gửi.";
 "Keeps each set's motion as a file, to tune the counter." = "Lưu chuyển động của mỗi hiệp thành tệp để tinh chỉnh bộ đếm.";
 "Forget corrections" = "Quên các chỉnh sửa";
+"Empty workouts" = "Empty workouts";
+"Deletes this app's workouts in Apple Health shorter than 2 minutes from the last 7 days. Other apps' workouts stay." = "Deletes this app's workouts in Apple Health shorter than 2 minutes from the last 7 days. Other apps' workouts stay.";
+"Delete empty workouts" = "Delete empty workouts";
+"Deleted: %lld" = "Deleted: %lld";
+"Apple Health could not be changed." = "Apple Health could not be changed.";

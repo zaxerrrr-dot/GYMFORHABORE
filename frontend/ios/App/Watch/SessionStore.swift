@@ -615,7 +615,7 @@ final class SessionStore: NSObject, ObservableObject, WCSessionDelegate, UNUserN
                                                            startedAt: self.workoutSeenAt.map { $0.timeIntervalSince1970 * 1000 }, endedOnPhone: true)
                     }
                     self.ran(ended.id)
-                    self.health.end(save: true) { totals in self.addTotals(totals); self.sendTotals(totals, wid: ended.id) }
+                    self.health.end(save: true, setsDone: SessionCore.setsDone(ended)) { totals in self.addTotals(totals); self.sendTotals(totals, wid: ended.id) }
                 }
                 self.dropClips()
                 self.stopHold()
@@ -1269,7 +1269,7 @@ final class SessionStore: NSObject, ObservableObject, WCSessionDelegate, UNUserN
         if let w = ended { summary = SessionCore.summary(w, end: now, startedAt: workoutSeenAt.map { $0.timeIntervalSince1970 * 1000 }) }
         ran(ended?.id)
         let endedId = ended?.id
-        health.end(save: true, at: end) { [weak self] totals in self?.addTotals(totals); self?.sendTotals(totals, wid: endedId) }
+        health.end(save: true, at: end, setsDone: ended.map { SessionCore.setsDone($0) }) { [weak self] totals in self?.addTotals(totals); self?.sendTotals(totals, wid: endedId) }
         stopHoldCount()
         stopHold()
         skipRest()

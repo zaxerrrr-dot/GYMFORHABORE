@@ -108,3 +108,8 @@
 "Nothing to send yet." = "ยังไม่มีอะไรให้ส่ง";
 "Keeps each set's motion as a file, to tune the counter." = "เก็บการเคลื่อนไหวของแต่ละเซ็ตเป็นไฟล์เพื่อปรับตัวนับ";
 "Forget corrections" = "ล้างการแก้ไข";
+"Empty workouts" = "Empty workouts";
+"Deletes this app's workouts in Apple Health shorter than 2 minutes from the last 7 days. Other apps' workouts stay." = "Deletes this app's workouts in Apple Health shorter than 2 minutes from the last 7 days. Other apps' workouts stay.";
+"Delete empty workouts" = "Delete empty workouts";
+"Deleted: %lld" = "Deleted: %lld";
+"Apple Health could not be changed." = "Apple Health could not be changed.";

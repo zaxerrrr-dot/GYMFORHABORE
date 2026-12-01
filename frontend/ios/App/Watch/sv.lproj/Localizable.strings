@@ -108,3 +108,8 @@
 "Nothing to send yet." = "Inget att skicka än.";
 "Keeps each set's motion as a file, to tune the counter." = "Sparar varje sets rörelse som en fil för att finjustera räknaren.";
 "Forget corrections" = "Glöm korrigeringar";
+"Empty workouts" = "Empty workouts";
+"Deletes this app's workouts in Apple Health shorter than 2 minutes from the last 7 days. Other apps' workouts stay." = "Deletes this app's workouts in Apple Health shorter than 2 minutes from the last 7 days. Other apps' workouts stay.";
+"Delete empty workouts" = "Delete empty workouts";
+"Deleted: %lld" = "Deleted: %lld";
+"Apple Health could not be changed." = "Apple Health could not be changed.";

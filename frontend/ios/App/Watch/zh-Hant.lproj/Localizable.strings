@@ -108,3 +108,8 @@
 "Nothing to send yet." = "還沒有可傳送的內容。";
 "Keeps each set's motion as a file, to tune the counter." = "把每組的動作存成檔案，用來調校計次。";
 "Forget corrections" = "清除校正";
+"Empty workouts" = "Empty workouts";
+"Deletes this app's workouts in Apple Health shorter than 2 minutes from the last 7 days. Other apps' workouts stay." = "Deletes this app's workouts in Apple Health shorter than 2 minutes from the last 7 days. Other apps' workouts stay.";
+"Delete empty workouts" = "Delete empty workouts";
+"Deleted: %lld" = "Deleted: %lld";
+"Apple Health could not be changed." = "Apple Health could not be changed.";

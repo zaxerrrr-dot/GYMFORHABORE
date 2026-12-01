@@ -108,3 +108,8 @@
 "Nothing to send yet." = "Na razie nie ma czego wysłać.";
 "Keeps each set's motion as a file, to tune the counter." = "Zapisuje ruch każdej serii do pliku, żeby dostroić licznik.";
 "Forget corrections" = "Zapomnij poprawki";
+"Empty workouts" = "Puste treningi";
+"Deletes this app's workouts in Apple Health shorter than 2 minutes from the last 7 days. Other apps' workouts stay." = "Usuwa z Apple Zdrowie treningi tej aplikacji krótsze niż 2 minuty z ostatnich 7 dni. Treningi innych aplikacji zostają.";
+"Delete empty workouts" = "Usuń puste treningi";
+"Deleted: %lld" = "Usunięto: %lld";
+"Apple Health could not be changed." = "Nie udało się zmienić Apple Zdrowie.";

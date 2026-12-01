@@ -108,3 +108,8 @@
 "Nothing to send yet." = "Még nincs mit küldeni.";
 "Keeps each set's motion as a file, to tune the counter." = "Minden sorozat mozgását fájlba menti a számláló hangolásához.";
 "Forget corrections" = "Javítások elfelejtése";
+"Empty workouts" = "Empty workouts";
+"Deletes this app's workouts in Apple Health shorter than 2 minutes from the last 7 days. Other apps' workouts stay." = "Deletes this app's workouts in Apple Health shorter than 2 minutes from the last 7 days. Other apps' workouts stay.";
+"Delete empty workouts" = "Delete empty workouts";
+"Deleted: %lld" = "Deleted: %lld";
+"Apple Health could not be changed." = "Apple Health could not be changed.";

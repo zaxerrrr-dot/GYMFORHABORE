@@ -217,6 +217,11 @@ enum SessionCore {
         return s
     }
 
+    /// The sets done in a workout (a side of a per-side set counts), for what is saved to Apple Health.
+    static func setsDone(_ w: ActiveWorkout) -> Int {
+        w.entries.reduce(0) { n, e in n + e.sets.filter { $0.done || $0.sides?.L.done == true || $0.sides?.R.done == true }.count }
+    }
+
     /// Whether anything was logged in the watch's workout: a set done, a side of one, a tick on its way.
     static func loggedHere(_ s: SessionState) -> Bool {
         if !s.pending.isEmpty { return true }

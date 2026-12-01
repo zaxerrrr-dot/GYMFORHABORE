@@ -136,6 +136,21 @@ public enum SafeNum {
 
 /// JSONSerialization.data raises an Objective-C exception (not a Swift error, so `try?` does not
 /// help) for anything that is not JSON: NaN, infinity, a Date, a Data. Checked first here.
+/// kl29 (Habcore Gym): what goes into Apple Health and what may be cleaned out of it.
+public enum HealthKeep {
+    /// A session ending is saved only when it was a workout: a set done in it, or a minute long.
+    /// Shorter and empty: discarded (owner, habcore-21: a dozen 0:00-0:02 workouts in Fitness).
+    public static func worthSaving(elapsed: Double, setsDone: Int) -> Bool {
+        setsDone > 0 || elapsed >= 60
+    }
+
+    /// An empty workout this app left in Apple Health: shorter than `maxSeconds`, in the last
+    /// `days` days. Only ever applied to this app's own workouts (the query asks for its source).
+    public static func isEmptyLeftover(duration: Double, endedAgo: Double, maxSeconds: Double = 120, days: Double = 7) -> Bool {
+        duration >= 0 && duration < maxSeconds && endedAgo >= 0 && endedAgo <= days * 86400
+    }
+}
+
 public enum SafeJSON {
     public static func data(_ object: Any) -> Data? {
         guard JSONSerialization.isValidJSONObject(object) else { return nil }

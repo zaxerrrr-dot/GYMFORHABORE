@@ -57,4 +57,30 @@ final class WakeTests: XCTestCase {
         let s = try JSONDecoder().decode(Snapshot.self, from: Data(#"{"v":1,"active":null,"ended":["a","b"]}"#.utf8))
         XCTAssertEqual(s.ended, ["a", "b"])
     }
+
+    /// N wakes with an old, empty snapshot each, then the real end: one end, so one save.
+    func testManyWakesEndTheWorkoutOnceAndSaveOnce() {
+        var s = SessionCore.applySnapshot(SessionState(), snap(workout("p1"), ended: []))
+        var ends = 0
+        for _ in 0..<12 {
+            let before = s.workout
+            s = SessionCore.applySnapshot(s, snap(nil, ended: []))       // a wake, an old context
+            if before != nil && s.workout == nil { ends += 1 }
+            s = SessionCore.applySnapshot(s, snap(workout("p1"), ended: []))   // the answer
+        }
+        XCTAssertEqual(ends, 0)
+        let before = s.workout
+        s = SessionCore.applySnapshot(s, snap(nil, ended: ["p1"]))
+        if before != nil && s.workout == nil { ends += 1 }
+        XCTAssertEqual(ends, 1)
+    }
+
+    func testOnlyARealWorkoutIsSavedAndOnlyEmptyLeftoversAreCleaned() {
+        XCTAssertFalse(HealthKeep.worthSaving(elapsed: 40, setsDone: 0))
+        XCTAssertTrue(HealthKeep.worthSaving(elapsed: 40, setsDone: 1))
+        XCTAssertTrue(HealthKeep.worthSaving(elapsed: 60, setsDone: 0))
+        XCTAssertTrue(HealthKeep.isEmptyLeftover(duration: 90, endedAgo: 3600))
+        XCTAssertFalse(HealthKeep.isEmptyLeftover(duration: 120, endedAgo: 3600))
+        XCTAssertFalse(HealthKeep.isEmptyLeftover(duration: 30, endedAgo: 8 * 86400))
+    }
 }

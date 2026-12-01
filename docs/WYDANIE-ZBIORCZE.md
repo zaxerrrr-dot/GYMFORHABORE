@@ -15,11 +15,23 @@ z ostatniego kawałka sesji, a w Apple Zdrowie było kilka krótkich treningów.
   cały trening); na iPhonie w nagłówku treningu „· ❤ 128 · 85 kcal” i tętno w Live Activity / Dynamic Island – zegarek wysyła
   je co ~5 s, gdy telefon jest w zasięgu. Na koniec zapis sumy kcal do treningu (jak dotąd).
 - Typ sesji bez zmian: trening siłowy (`traditionalStrengthTraining`), sesja treningowa z `HKLiveWorkoutDataSource`.
+- **Jedna sesja Apple Zdrowie na trening**, zapis tylko raz, przy prawdziwym końcu. Zabezpieczenie: sesja krótsza niż
+  1 min bez żadnej serii nie jest zapisywana (odrzucana), więc nie powstają puste treningi 0:00.
+- **Sprzątanie pustych treningów** (tylko na prośbę): na zegarku, ekran startowy (bez treningu) → na dole **„Puste
+  treningi”** → „Usuń puste treningi” → potwierdź. Usuwa wyłącznie treningi zapisane przez Habcore Gym na zegarku,
+  krótsze niż 2 min, z ostatnich 7 dni (z ich kcal). Treningów innych aplikacji nie dotyka; nic nie dzieje się samo.
+- Typ treningu w Zdrowiu (bez zmian, jak w openGym): liczony z ćwiczeń zaplanowanych w treningu – jeśli jest choć jedno
+  siłowe, „Trening siłowy”; tylko kardio – rodzaj tego kardio (np. marsz → „Chód w pomieszczeniu”). Typ ustala się przy
+  starcie sesji i potem się nie zmienia. „Indoor Walk” oznacza, że w chwili startu sesji trening miał tylko kardio
+  (np. marsz, a ćwiczenia siłowe doszły później) – przy ciągłym restartowaniu w habcore-21 powtarzało się to wiele razy.
+  Propozycja na później (decyzja właściciela): typ „Trening siłowy”, gdy w planie są jakiekolwiek ćwiczenia siłowe.
 - Trener w panelu na żywo nie widzi jeszcze tętna / kcal na bieżąco (tylko tętno serii) – na później.
 
 **Test:** trening na iPhonie → zegarek go pokazuje → opuść rękę na 1–2 min, podnieś (kilka razy) → nie ma „Zakończony na
 iPhonie”, kcal na zegarku rośnie i nie wraca do 0, tętno bez przerwy; na iPhonie w nagłówku treningu tętno i kcal zmieniają się
 co kilka sekund → zakończ → w Apple Zdrowie **jeden** trening z pełnym czasem i kcal, w aplikacji te same kcal.
+Potem: zegarek → „Puste treningi” → „Usuń puste treningi” → w Fitness znikają krótkie „Indoor Walk” z habcore-21
+(prawdziwe treningi zostają).
 
 **Budowa w Xcode – jak przy habcore-21** (ten sam identyfikator, trzy targety, Clean Build Folder, Run).
 

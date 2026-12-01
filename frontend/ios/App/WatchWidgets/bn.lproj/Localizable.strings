@@ -108,3 +108,8 @@
 "Nothing to send yet." = "এখনও পাঠানোর কিছু নেই।";
 "Keeps each set's motion as a file, to tune the counter." = "কাউন্টার টিউন করতে প্রতিটি সেটের নড়াচড়া ফাইলে রাখে।";
 "Forget corrections" = "সংশোধন ভুলে যান";
+"Empty workouts" = "Empty workouts";
+"Deletes this app's workouts in Apple Health shorter than 2 minutes from the last 7 days. Other apps' workouts stay." = "Deletes this app's workouts in Apple Health shorter than 2 minutes from the last 7 days. Other apps' workouts stay.";
+"Delete empty workouts" = "Delete empty workouts";
+"Deleted: %lld" = "Deleted: %lld";
+"Apple Health could not be changed." = "Apple Health could not be changed.";
