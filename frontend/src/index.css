@@ -4903,6 +4903,10 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .gg-step button{border:0;background:none;color:var(--label);font-size:20px;width:38px;min-height:44px;cursor:pointer}
 .gg-val{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
 .gg-val small{font-weight:500;font-size:11px;color:var(--label-2)}
+/* kl30.7: the number is a field (tap = number keyboard), looking like the bold figure it was. */
+.gg-val{display:flex;align-items:baseline;justify-content:center;min-width:0}
+.gg-val .gg-num{border:0;background:none;padding:0;margin:0;font:inherit;font-weight:700;font-size:17px;color:inherit;text-align:center;min-width:2.5ch;max-width:7ch;font-variant-numeric:tabular-nums}
+.gg-val .gg-num:focus{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 .gg-chk{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--label-3);background:none;color:transparent;display:grid;place-items:center;cursor:pointer}
 .gg-chk.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 .gg-x{flex:none;border:0;background:none;color:var(--label-2);font-size:22px;width:28px;min-height:44px;cursor:pointer}

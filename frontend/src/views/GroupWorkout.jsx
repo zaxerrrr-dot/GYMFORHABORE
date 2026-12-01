@@ -10,7 +10,7 @@ import { EXIDX } from '../lib/exercises.js'
 import { exerciseNameText } from '../lib/format.js'
 import { g, gErr, gymGroups, saveGroup } from '../lib/gymv2.js'
 import { sameMembers, groupNameOf, groupsChanged } from '../components/GymPicker.jsx'
-import { TextField } from '../components/ui.jsx'
+import { TextField, NumberField } from '../components/ui.jsx'
 import { theGroup } from '../lib/gym-group-app.js'
 import { savedGroup } from '../lib/gym-group.js'
 import { nav } from '../lib/nav.js'
@@ -22,10 +22,13 @@ const exName = id => (EXIDX[id] ? exerciseNameText(EXIDX[id]) : String(id))
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') }
 const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0)
 
-function Stepper({ label, value, step, min = 0, onSet, unit }) {
+// kl30.7 (owner's report: the weight could only be changed with − / +): the number is a field, like the
+// workout screen's - a tap opens the number keyboard, a comma or a dot both work (NumberField).
+export function Stepper({ label, value, step, min = 0, onSet, unit, decimal = true }) {
   return <span className="gg-step">
     <button type="button" aria-label={`${label}: ${g('less')}`} onClick={() => onSet(Math.max(min, Math.round((num(value) - step) * 100) / 100))}>−</button>
-    <span className="gg-val" aria-label={label}>{value == null ? '–' : value}{unit ? <small> {unit}</small> : null}</span>
+    <span className="gg-val"><NumberField className="gg-num" aria-label={label} value={value} nullable decimal={decimal} fit
+      onChange={v => onSet(v == null ? null : Math.max(min, v))} />{unit ? <small> {unit}</small> : null}</span>
     <button type="button" aria-label={`${label}: ${g('more')}`} onClick={() => onSet(Math.round((num(value) + step) * 100) / 100)}>+</button>
   </span>
 }
@@ -68,7 +71,7 @@ function MemberPanel({ G, m, members, onNext, now }) {
           return <div key={s.sid || j} className={'gg-set' + (s.done ? ' done' : '')}>
             <span className="gg-n">{j + 1}</span>
             <Stepper label={`${L}: ${g('weightL')}`} value={s.w} step={2.5} unit="kg" onSet={v => G.change(m.id, W => { W.entries[i].sets[j].w = v; if (W.entries[i].sets[j].done) W.entries[i].sets[j].eat = Date.now() })} />
-            <Stepper label={`${L}: ${g('repsL')}`} value={s.r} step={1} onSet={v => G.change(m.id, W => { W.entries[i].sets[j].r = v; if (W.entries[i].sets[j].done) W.entries[i].sets[j].eat = Date.now() })} />
+            <Stepper label={`${L}: ${g('repsL')}`} value={s.r} step={1} decimal={false} onSet={v => G.change(m.id, W => { W.entries[i].sets[j].r = v; if (W.entries[i].sets[j].done) W.entries[i].sets[j].eat = Date.now() })} />
             <button type="button" className={'gg-chk' + (s.done ? ' on' : '')} aria-label={`${L} ${g('doneL')}`} aria-pressed={!!s.done} onClick={() => tick(i, j)}><Icon name="check" /></button>
             <button type="button" className="gg-x" aria-label={`${L}: ${g('remove')}`} onClick={() => G.change(m.id, W => { W.entries[i].sets.splice(j, 1) })}>×</button>
           </div>
