@@ -3,6 +3,7 @@
 // that day's workouts, and each workout's summary with its notes thread, written through
 // /api/gymv2/client/note (api/gymv2/index.js) so the client gets a push.
 import { useEffect, useMemo, useState } from 'react'
+import { workoutTitle } from '../lib/led-title.js'
 import { useStore, DEF } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { api } from '../lib/api.js'
@@ -136,7 +137,7 @@ function ClientWorkoutSheet({ c, w: w0, S, nameOf, close, onSaved }) {
     finally { setBusy(false) }
   }
   return <>
-    <h3>{w.name || t('Workout')}</h3>
+    <h3>{workoutTitle(w)}</h3>
     <div className="muted small">{[fmtDate(f.day, true), f.ms >= 60000 ? fmtDur(f.ms) : null, f.vol > 0 ? fmtVol(f.vol, S.unit) : null, tn('{0} set', '{0} sets', f.sets)].filter(Boolean).join(' · ')}</div>
     {f.led && <div className="wf-led small" style={{ marginTop: 4 }}><Icon name="person" />{ledLabel(f.led)}</div>}
     <div className="list" style={{ margin: '12px 0' }}>{(w.entries || []).map((e, i) => <div key={i} className="item">

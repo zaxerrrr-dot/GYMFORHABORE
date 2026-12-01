@@ -1,4 +1,5 @@
 import TrainerNotice from '../components/TrainerNotice.jsx'
+import { workoutTitle } from '../lib/led-title.js'
 import GymHomeCard from '../components/GymHomeCard.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -216,7 +217,7 @@ export default function Home() {
           <div style={{ minWidth: 0 }}>
             <div className="lbl2">{t('Today')}</div>
             <div className="ttl">{S.active ? (editingSaved ? S.active.name : t('{0} (in progress)', S.active.name))
-              : doneToday ? (doneToday.name ? t('{0} (done)', doneToday.name) : t('Workout done'))
+              : doneToday ? (doneToday.name || doneToday.led ? t('{0} (done)', workoutTitle(doneToday)) : t('Workout done'))
               : routine ? todayName : t('Rest day')}</div>
             {todayNote && routine && !doneToday && !S.active && <div className="ss" data-testid="today-choice">{todayNote}</div>}
             {next && !doneToday && <div className="ss">{t('Next session: {0}, {1}', t(DAYN[next.weekday]), next.routine.name)}</div>}

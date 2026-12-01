@@ -3,6 +3,7 @@
 // the consent screen, the privacy settings, reports and the staff's moderation list.
 // Everything is read from the server when shown (lib/social.js); nothing of other people is stored.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { workoutTitle } from '../lib/led-title.js'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t, tn, getLang, dateLocale } from '../lib/i18n.js'
@@ -87,10 +88,10 @@ export function SocialCard({ c, names, body, onOpen, onProfile, onLike, onLikes 
       <span className="soc-who-t"><span><Name who={c.o} /></span>
         <span className="small dim">{timeAgo(c.at)}{w.d ? ' · ' + fmtDate(w.d, true) : ''}</span></span>
     </button>
-    <button type="button" className="soc-open" onClick={() => onOpen(c)} aria-label={(w.name || t('Workout')) + ', ' + c.o.name}>
+    <button type="button" className="soc-open" onClick={() => onOpen(c)} aria-label={workoutTitle(w) + ', ' + c.o.name}>
       <div className="wf-head">
         <div className="grow">
-          <div className="wf-name">{w.name || t('Workout')}</div>
+          <div className="wf-name">{workoutTitle(w)}</div>
           {w.led && <div className="wf-led small"><Icon name="person" />{ledLabel(w.led)}</div>}
         </div>
         {hasMap && <span className="wf-map" aria-hidden="true"><BodyMap className="bm-mini" load={load} body={body} /></span>}
@@ -201,7 +202,7 @@ function WorkoutSheet({ oid, wid, focus = false, close, onChange }) {
       <Face who={c.o} />
       <span className="soc-who-t"><span><Name who={c.o} /></span><span className="small dim">{fmtDate(w.d, true)} · {timeAgo(c.at)}</span></span>
     </button>
-    <h3 style={{ margin: '10px 0 2px' }}>{w.name || t('Workout')}</h3>
+    <h3 style={{ margin: '10px 0 2px' }}>{workoutTitle(w)}</h3>
     {w.led && <div className="wf-led small"><Icon name="person" />{ledLabel(w.led)}</div>}
     <div className="wf-stats">{[
       f.ms >= 60000 && [t('Time'), fmtDur(f.ms)], f.vol > 0 && [t('Volume'), fmtVol(f.vol, c.unit || 'kg')],
@@ -216,7 +217,7 @@ function WorkoutSheet({ oid, wid, focus = false, close, onChange }) {
       <button type="button" className={'soc-like' + (c.liked ? ' on' : '')} aria-pressed={!!c.liked} onClick={like} aria-label={c.liked ? t('Unlike') : t('Like')}><Icon name="heart" /></button>
       <button type="button" className="soc-count" disabled={!c.likes} onClick={() => likesSheet(c)}>{tn('{0} like', '{0} likes', c.likes)}</button>
       <span className="grow" />
-      {!c.mine && <button type="button" className="wf-link small" onClick={() => reportSheet({ kind: 'workout', id: oid, wid }, c.o.name + ': ' + (w.name || t('Workout')))}>{t('Report')}</button>}
+      {!c.mine && <button type="button" className="wf-link small" onClick={() => reportSheet({ kind: 'workout', id: oid, wid }, c.o.name + ': ' + workoutTitle(w))}>{t('Report')}</button>}
     </div>
     <h4 className="sec" style={{ marginTop: 10 }}>{t('Comments')}{thread.length ? ` (${thread.length})` : ''}</h4>
     {thread.length === 0 && <p className="small dim" style={{ margin: '0 0 8px' }}>{t('No comments yet. Be the first to say something nice.')}</p>}

@@ -164,7 +164,8 @@ describe('Day sheet lists the workouts of the day', () => {
     const host = renderTop()
     const box = host.querySelector('[data-testid="day-workouts"]')
     expect(box.querySelector('h4').textContent).toBe('Workouts this day')
-    expect(box.textContent.indexOf('LOWER')).toBeLessThan(box.textContent.indexOf('Trening z trenerem'))
+    // kl30.8: the old group name reads as a trainer's group workout (lib/led-title.js).
+    expect(box.textContent.indexOf('LOWER')).toBeLessThan(box.textContent.indexOf('Group workout with trainer'))
     expect(rowOf(host, 'Rest / skip this day').querySelector('.accent')).toBeNull()
   })
   it('a past day without a workout offers to add one on that day; Rest is checked when nothing is planned', () => {

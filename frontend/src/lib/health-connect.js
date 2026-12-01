@@ -6,6 +6,7 @@
 // carries a client id of its own (a workout's id, a weigh-in's day), so writing it again replaces
 // it instead of adding a second one, and anything Habcore Gym wrote can be found and removed again.
 import { workoutText } from './workout-text.js'
+import { workoutTitle } from './led-title.js'
 import { modeForEntry, hasCompletedWork } from './workout-model.js'
 import { isoOf } from './format.js'
 import { readingsOf, readingAt, cleanTime } from './weigh-ins.js'
@@ -144,7 +145,7 @@ export function sessionRecord(w, { unit, nameOf, speedUnit, kg = null, segments 
     id: 'opengym-w-' + w.id,
     start, end,
     type: sessionType(w),
-    title: clip(String(w.name || '').trim()),
+    title: clip(String(w.name || w.led ? workoutTitle(w) : '').trim()),
     notes: sessionNotes(w, { unit, nameOf, speedUnit }),
   }
   // The estimated active energy (lib/active-energy.js), only when the hub lets Habcore Gym write it:

@@ -7,6 +7,7 @@ import Icon from './Icon.jsx'
 import BodyMap from './BodyMap.jsx'
 import { Button, SearchField, MenuButton, Segmented } from './ui.jsx'
 import { t, tn, dateLocale } from '../lib/i18n.js'
+import { workoutTitle } from '../lib/led-title.js'
 import { fmtDate, fmtDur, fmtVol, fmtNum, exerciseNameText } from '../lib/format.js'
 import { EXIDX } from '../lib/exercises.js'
 import { loadOfWorkouts } from '../lib/muscles.js'
@@ -42,11 +43,11 @@ export function WorkoutCard({ w, S, nameOf, onOpen, body }) {
     f.kcal && [t('Calories'), (f.kcalEst ? t('approx.') + ' ' : '') + f.kcal + ' kcal'],
   ].filter(Boolean)
   return <article className="card wf-card" data-testid="wf-card" data-id={w.id}>
-    <button type="button" className="wf-open" onClick={() => onOpen(w)} aria-label={(w.name || t('Workout')) + ', ' + fmtDate(f.day, true)}>
+    <button type="button" className="wf-open" onClick={() => onOpen(w)} aria-label={workoutTitle(w) + ', ' + fmtDate(f.day, true)}>
       <div className="wf-head">
         <div className="grow">
           <div className="wf-when small dim">{fmtDate(f.day, true)}{w.start ? ' · ' + timeOf(w.start) : ''}</div>
-          <div className="wf-name">{w.name || t('Workout')}</div>
+          <div className="wf-name">{workoutTitle(w)}</div>
           {f.led && <div className="wf-led small"><Icon name="person" />{ledLabel(f.led)}</div>}
         </div>
         {hasMap && <span className="wf-map" aria-hidden="true"><BodyMap className="bm-mini" load={load} body={body} /></span>}

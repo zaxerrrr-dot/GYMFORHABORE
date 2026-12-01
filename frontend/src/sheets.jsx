@@ -119,6 +119,7 @@ import { useSheetKeyboard, useRevealActiveChip, tappable } from './lib/use-sheet
 import { useAutoMore } from './lib/use-auto-more.js'
 import { isFav, toggleFav, sortFavouritesFirst, sortYoursFirst, historyOf, favouritesWithHistory } from './lib/favourites.js'
 import { trainerFavsOn, useTrainerFavs, loadTrainerFavs, setTrainerFav, sortTrainerFavs } from './lib/trainer-favs.js'
+import { workoutTitle } from './lib/led-title.js'
 import { buildSessionEntries, buildPlannedEntry, buildSessionEntry, plannedConfigOf } from './lib/session-start.js'
 import { finishCompare, finishCardio } from './lib/finish-compare.js'
 import { workoutFit, fitFileName } from './lib/fit-export.js'
@@ -3864,7 +3865,7 @@ function WorkoutDetail({ w, close }) {
   const openOptions = () => {
     flushNote()
     menuSheet({
-      title: w.name,
+      title: workoutTitle(w),
       sections: [
         { items: [
           { icon: 'calendar', label: t('Change date & time'), onClick: () => workoutDateSheet(w, close) },
@@ -3892,7 +3893,7 @@ function WorkoutDetail({ w, close }) {
   const wLoad = loadOfWorkouts([rec0])
   const prNames = (rec0.prs || []).map(id => (EXIDX[id] ? exerciseNameFor(EXIDX[id]) : id))
   return <>
-    <h3>{w.name}</h3>
+    <h3>{workoutTitle(w)}</h3>
     <div className="muted small" style={{ marginBottom: led ? 4 : 12 }}>{[fmtDate(w.d, true) + (w.start ? ' ' + new Date(w.start).toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' }) : ''), ...durPart(w.end - w.start), fmtVol(sessionVolume(w, st), st.unit), tn('{0} set', '{0} sets', setsDone(rec0)), ...(w.bw ? [fmtWeight(w.bw, st.unit)] : []), ...(rec0.hr?.avg ? [Math.round(rec0.hr.avg) + ' bpm'] : [])].join(' · ')}</div>
     {led && <div className="wf-led small" style={{ marginBottom: 12 }} data-testid="wd-led"><Icon name="person" />{ledLabel(led)}</div>}
     {(Object.values(wLoad).some(v => v > 0) || prNames.length > 0) && <div className="row" style={{ gap: 12, alignItems: 'center', marginBottom: 12 }}>
@@ -4084,7 +4085,7 @@ export function WorkoutRow({ w, onClick, tour }) {
   const mediaN = workoutMediaCount(w)
   return <div className="item" data-tour={tour} {...tappable(onClick)}>
     <span className="lrow-i" style={{ width: 34, height: 34, borderRadius: 8, fontSize: 19 }}><Icon name={glyph} /></span>
-    <div className="grow"><div className="tt">{w.name}</div>
+    <div className="grow"><div className="tt">{workoutTitle(w)}</div>
       <div className="ss">{[fmtDate(w.d, true), ...durPart(w.end - w.start), tn('{0} set', '{0} sets', setsDone(w)), fmtVol(sessionVolume(w, st), st.unit)].join(' · ')}</div></div>
     {mediaN > 0 && <span className="wrow-media" title={tn('{0} photo or video', '{0} photos or videos', mediaN)} aria-label={tn('{0} photo or video', '{0} photos or videos', mediaN)}><Icon name="image" />{mediaN}</span>}
     {w.prs && w.prs.length > 0 && <span className="pr"><Icon name="trophy" />{w.prs.length} PR</span>}
@@ -4807,6 +4808,7 @@ function FinishSummary({ w, prs, e1prs = [], additions = [], close }) {
     <div className="fin-x"><button type="button" className="iconbtn" aria-label={t('Close')} onClick={() => closeThenNav(close, '/home')}><Icon name="xmark" /></button></div>
     <div style={{ fontSize: '2.75rem', display: 'flex', justifyContent: 'center', color: 'var(--acc-ink)', position: 'relative' }}><Icon name="trophy" /><SeasonDeco spot="finish" workout /></div>
     <h3 style={{ margin: '8px 0' }}>{t('Workout complete!')}</h3>
+    {w.led && w.led.kind !== 'buddy' && <div className="small dim" data-testid="fin-title" style={{ textAlign: 'center', margin: '-4px 0 8px' }}>{workoutTitle(w)}</div>}
     {w.led?.kind === 'buddy' && <div className="wf-led small" data-testid="fin-buddy" style={{ justifyContent: 'center' }}><Icon name="people" />{ledLabel(w.led)}</div>}
     <AutoEndedNote w={w} />
     <div className="tiles fin" style={{ textAlign: 'start' }}>

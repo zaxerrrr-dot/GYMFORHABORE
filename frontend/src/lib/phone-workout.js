@@ -23,6 +23,7 @@
 // its own post-hoc write for it); discarded, it is dropped (also a session iOS handed back after a
 // crash, whose workout is gone by then). AirPods taken out only pause readings.
 import { MOBILE, nativePlatform } from './mobile.js'
+import { workoutTitle } from './led-title.js'
 import { sanitizeHr, cleanSamples } from './heart-rate.js'
 import { isSideSet } from './workout-model.js'
 import { plannedType } from './health-connect.js'
@@ -259,7 +260,7 @@ export async function startPhoneWorkout ({ useStore, useUI, apply, watch }) {
     if (w) await measure(r, w, Number(w.end) || Date.now())
     writeRests(null)
     rests = {}
-    const how = w ? { save: true, ...(Number(w.end) > 0 ? { at: Number(w.end) } : {}), ...(w.name ? { title: String(w.name) } : {}) }
+    const how = w ? { save: true, ...(Number(w.end) > 0 ? { at: Number(w.end) } : {}), ...(w.name || w.led ? { title: workoutTitle(w) } : {}) }
       : save ? { save: false, discarded: true } : { save: false }
     try { await p.PW.end({ wid: r.wid, ...how }) } catch { /* the session ends with the app */ }
   }
