@@ -152,6 +152,9 @@ enum RepSamples {
         return list.filter { $0.pathExtension == "csv" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
     }
 
+    /// The last transfer that failed (kl31, SessionStore's delegate), for the settings screen.
+    static var lastError: String?
+
     static func deleteAll() {
         for f in files() { try? FileManager.default.removeItem(at: f) }
     }

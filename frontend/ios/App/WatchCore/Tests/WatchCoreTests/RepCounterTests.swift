@@ -366,4 +366,45 @@ final class RepCounterTests: XCTestCase {
         XCTAssertGreaterThan(slowMax, 0.95)
         XCTAssertLessThan(fastMax, 0.08)
     }
+
+    // kl31 (owner): the grip / unrack counted as a rep, and one more between reps. The port runs the
+    // same sets (rep-counter.test.mjs): before kl31 the grip was a rep in 16 of 20, the unrack in 20 of 20.
+    func wrongOf(_ p: RepProfile, want: Int, _ build: (inout RepSynth) -> Void) -> [Int] {
+        var wrong: [Int] = []
+        for seed in 1...20 {
+            var s = RepSynth(seed: UInt64(seed))
+            build(&s)
+            if s.count(p).reps != want { wrong.append(seed) }
+        }
+        return wrong
+    }
+
+    func testTheGripOrTheUnrackBeforeTheSetIsNoRep() {
+        XCTAssertLessThanOrEqual(wrongOf(bench, want: 8) { s in
+            s.hold(0.8); s.move(to: 0.08, secs: 0.35); s.move(to: 0.02, secs: 0.35); s.hold(1.2)
+            s.reps(8, range: 0.4, up: 0.8, down: 1.2); s.hold(4)
+        }.count, 2)
+        XCTAssertLessThanOrEqual(wrongOf(bench, want: 8) { s in
+            s.hold(0.8); s.move(to: 0.12, secs: 0.5); s.hold(0.6); s.move(to: 0.04, secs: 0.5); s.hold(1.0)
+            s.reps(8, range: 0.4, up: 0.8, down: 1.2); s.hold(4)
+        }.count, 2)
+    }
+
+    func testAPauseWithASmallWobbleAddsNoRep() {
+        XCTAssertEqual(wrongOf(bench, want: 8) { s in
+            s.hold(1); s.reps(4, range: 0.4, up: 0.8, down: 1.2); s.hold(1.5)
+            s.move(to: 0.06, secs: 0.4); s.move(to: 0, secs: 0.4); s.hold(1.5)
+            s.reps(4, range: 0.4, up: 0.8, down: 1.2); s.hold(4)
+        }, [])
+    }
+
+    func testASetThatSlowsDownToFailureCountsEveryRep() {
+        XCTAssertEqual(wrongOf(bench, want: 8) { s in
+            s.noise = 0.03; s.tremor = 0.04
+            s.hold(1.5)
+            for i in 0..<8 { s.reps(1, range: 0.4, up: 0.9 + Double(i) * 0.25, down: 1.3, eccentricFirst: true) }
+            s.hold(3)
+        }, [])
+    }
 }
+

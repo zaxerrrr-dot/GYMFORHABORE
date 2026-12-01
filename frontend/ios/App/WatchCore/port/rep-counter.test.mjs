@@ -221,3 +221,23 @@ test('the low-pass passes slow and stops fast', () => {
   assert.ok(peak(0.5) > 0.95)
   assert.ok(peak(12) < 0.08)
 })
+
+// kl31 (owner): the grip / unrack counted as a rep, and one more between reps. RepCounterTests the same.
+// 20 sets each. Before kl31 the grip was a rep in 16 of 20 sets and the unrack in 20 of 20; now at most 2.
+const sets = (build, profile, want) => {
+  const wrong = []
+  for (let seed = 1; seed <= 20; seed++) { const s = synth(seed); build(s); const n = s.count(profile).reps; if (n !== want) wrong.push(`${seed}: ${n}`) }
+  return wrong
+}
+test('the grip or the unrack before the set is no rep', () => {
+  assert.ok(sets(s => { s.hold(0.8); s.move(0.08, 0.35); s.move(0.02, 0.35); s.hold(1.2); s.reps(8, { range: 0.4, up: 0.8, down: 1.2 }); s.hold(4) }, bench, 8).length <= 2)
+  assert.ok(sets(s => { s.hold(0.8); s.move(0.12, 0.5); s.hold(0.6); s.move(0.04, 0.5); s.hold(1.0); s.reps(8, { range: 0.4, up: 0.8, down: 1.2 }); s.hold(4) }, bench, 8).length <= 2)
+})
+
+test('a pause with a small wobble halfway adds no rep', () => {
+  assert.deepEqual(sets(s => { s.hold(1); s.reps(4, { range: 0.4, up: 0.8, down: 1.2 }); s.hold(1.5); s.move(0.06, 0.4); s.move(0, 0.4); s.hold(1.5); s.reps(4, { range: 0.4, up: 0.8, down: 1.2 }); s.hold(4) }, bench, 8), [])
+})
+
+test('a set that slows down to failure counts every rep', () => {
+  assert.deepEqual(sets(s => { s.noise = 0.03; s.tremor = 0.04; s.hold(1.5); for (let i = 0; i < 8; i++) s.reps(1, { range: 0.4, up: 0.9 + i * 0.25, down: 1.3, eccentricFirst: true }); s.hold(3) }, bench, 8), [])
+})

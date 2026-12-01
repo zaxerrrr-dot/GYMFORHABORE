@@ -69,6 +69,9 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "garminStatus", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "garminPick", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "garminStore", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "repSamples", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "repSampleText", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "repSampleDelete", returnType: CAPPluginReturnPromise),
     ]
 
     override public func load() {
@@ -96,6 +99,51 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin {
             "reachable": s.isReachable || GarminLink.onMain { g.anyReachable() },
             "garmin": garmin,
         ])
+    }
+
+    /* ---------- the rep counter's test files (kl31, Settings → Apple Watch → Rep samples) ---------- */
+
+    static var repDir: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("RepSamples")
+    }
+
+    /// The files the watch sent, newest first: { name, size, at, header } (`header`: the "# key=value" line).
+    @objc func repSamples(_ call: CAPPluginCall) {
+        let fm = FileManager.default
+        let keys: [URLResourceKey] = [.fileSizeKey, .contentModificationDateKey]
+        let files = ((try? fm.contentsOfDirectory(at: WatchBridgePlugin.repDir, includingPropertiesForKeys: keys)) ?? [])
+            .filter { $0.pathExtension == "csv" }
+        var out: [[String: Any]] = []
+        for f in files {
+            let v = try? f.resourceValues(forKeys: Set(keys))
+            var header = ""
+            if let h = try? FileHandle(forReadingFrom: f) {
+                let data = h.readData(ofLength: 400)
+                try? h.close()
+                header = String(decoding: data, as: UTF8.self).components(separatedBy: "\n").first ?? ""
+            }
+            out.append(["name": f.lastPathComponent, "size": v?.fileSize ?? 0,
+                        "at": ((v?.contentModificationDate ?? Date()).timeIntervalSince1970 * 1000).rounded(), "header": header])
+        }
+        out.sort { ($0["name"] as? String ?? "") > ($1["name"] as? String ?? "") }
+        call.resolve(["files": out])
+    }
+
+    private static func repFile(_ call: CAPPluginCall) -> URL? {
+        guard let name = call.getString("name"), name.hasSuffix(".csv"), !name.contains("/"), !name.contains("..") else { return nil }
+        return repDir.appendingPathComponent(name)
+    }
+
+    @objc func repSampleText(_ call: CAPPluginCall) {
+        guard let f = WatchBridgePlugin.repFile(call), let data = try? Data(contentsOf: f), data.count <= 2_000_000 else {
+            call.reject("no such sample"); return
+        }
+        call.resolve(["text": String(decoding: data, as: UTF8.self)])
+    }
+
+    @objc func repSampleDelete(_ call: CAPPluginCall) {
+        if let f = WatchBridgePlugin.repFile(call) { try? FileManager.default.removeItem(at: f) }
+        call.resolve()
     }
 
     /* ---------- the Garmin (Settings → Garmin, views/GarminSettings.jsx) ---------- */
@@ -507,6 +555,8 @@ final class WatchLink: NSObject, WCSessionDelegate {
         try? fm.removeItem(at: dest)
         // The file is gone once this returns: moved now.
         try? fm.moveItem(at: file.fileURL, to: dest)
+        // Settings → Apple Watch → Rep samples, when it is open (kl31).
+        tell("repSamples", ["name": name])
     }
 
     /// The page asked for the status before the session was up (right after launch): it is told now.

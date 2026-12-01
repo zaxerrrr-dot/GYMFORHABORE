@@ -1585,6 +1585,20 @@ export async function wearStatus () {
   } catch { return none }
 }
 
+/** kl31: the rep counter's test files on this iPhone ({ files }), one file's text, deleting one. */
+export async function repSampleCall (method, args = {}) {
+  const p = await watchPlugin()
+  if (!p) return null
+  return p.WatchBridge[method](args)
+}
+
+/** kl31: told when the watch sent a new rep sample (Settings open). Resolves the listener handle. */
+export async function onRepSamples (cb) {
+  const p = await watchPlugin()
+  if (!p) return null
+  return p.WatchBridge.addListener('repSamples', () => cb())
+}
+
 export async function watchStatus () {
   const p = await watchPlugin()
   if (!p) return { paired: false, installed: false }

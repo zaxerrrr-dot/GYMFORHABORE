@@ -225,6 +225,15 @@ struct RepCounter {
     static let warmUp = 0.6
     static let otherHalf = 0.2
     static let stillFor = 1.5
+    /// kl31: a rep smaller than this share of the set's usual size (its last three reps), or quicker
+    /// / slower than these shares of its usual time, is none; a first rep under FIRST_SIZE of the
+    /// second was the grip. port/rep-counter.mjs MIN_SIZE, MIN_TEMPO, MAX_TEMPO, FIRST_SIZE.
+    static let minSize = 0.5
+    static let minTempo = 0.5
+    static let maxTempo = 2.0
+    static let firstSize = 0.6
+    /// The halves of the first rep, until the second one says whether it was a rep.
+    private var firstRep: (RepLobe, RepLobe)?
 
     private var lpAcc: Biquad3
     private var lpGyro: Biquad3
@@ -382,10 +391,24 @@ struct RepCounter {
         if repDurations.count >= 3, let d = RepCounter.median(repDurations) {
             guard whole >= d / 3, whole <= d * 3 else { return false }
         }
+        // kl31: with two reps in, the set has a size and a tempo (its last three reps, so a set that
+        // slows down towards failure keeps counting): a pair far smaller or far quicker is a wobble
+        // between reps (a pause at the top, re-gripping), not a rep. A first half that is the smaller
+        // one must be like the set's smaller halves (a wobble paired with the next real half would
+        // put every pair after it half a rep out of step); a small second half stays a rep (the slow
+        // last push of a set to failure).
+        if repPeaks.count >= 2,
+           let peak = RepCounter.median(Array(repPeaks.suffix(3))),
+           let small = RepCounter.median(Array(repSmall.suffix(3))),
+           let dur = RepCounter.median(Array(repDurations.suffix(3))) {
+            if max(a.peak, b.peak) < peak * RepCounter.minSize { return false }
+            if a.peak < b.peak && a.peak < small * RepCounter.firstSize { return false }
+            if whole < dur * RepCounter.minTempo || whole > dur * RepCounter.maxTempo { return false }
+        }
         return true
     }
 
-    private mutating func count(_ a: RepLobe, _ b: RepLobe) {
+    private mutating func record(_ a: RepLobe, _ b: RepLobe) {
         reps += 1
         repEnds.append(b.end)
         repDurations.append(b.end - a.start)
@@ -394,6 +417,24 @@ struct RepCounter {
         lastRepAt = b.end
         let recent = Array(repSmall.suffix(6))
         threshold = max(base, (RepCounter.median(recent) ?? 0) * RepCounter.follow)
+    }
+
+    /// kl31: the first rep stands only when the second looks like it. A first "rep" far smaller or
+    /// far quicker than the second was the grip, the unrack or the walk-in: it goes, and its second
+    /// half is paired again with the next half when they make a rep (the set's real first rep,
+    /// which the grip had put half a rep out of step).
+    private mutating func count(_ a: RepLobe, _ b: RepLobe) {
+        if reps == 1, let first = firstRep {
+            let peak = max(a.peak, b.peak), dur = b.end - a.start
+            if repPeaks[0] < peak * RepCounter.firstSize || repDurations[0] < dur * RepCounter.minTempo {
+                let late = first.1
+                reps = 0; repEnds = []; repDurations = []; repPeaks = []; repSmall = []
+                firstRep = nil
+                if pairs(late, a) { record(late, a); firstRep = (late, a); pending = b; return }
+            }
+        }
+        record(a, b)
+        if reps == 1 { firstRep = (a, b) }
     }
 }
 

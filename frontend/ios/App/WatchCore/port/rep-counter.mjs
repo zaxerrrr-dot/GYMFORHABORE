@@ -130,6 +130,8 @@ export const median = a => {
   return s.length % 2 === 1 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2
 }
 
+// kl31: a rep smaller than this share of the set's usual size, or quicker than this share of its usual time, is none.
+export const MIN_SIZE = 0.5, MIN_TEMPO = 0.5, MAX_TEMPO = 2.0, FIRST_SIZE = 0.6
 export const HYSTERESIS = 0.35, FOLLOW = 0.35, MAX_QUIET = 15, GIVE_UP = 90, WARM_UP = 0.6, OTHER_HALF = 0.2, STILL_FOR = 1.5
 
 /**
@@ -159,9 +161,22 @@ export function repCounter (profile, { scale = 1, typicalPeak = null, fs = 50 } 
       const d = median(c.repDurations)
       if (!(whole >= d / 3 && whole <= d * 3)) return false
     }
+    // kl31: with two reps in, the set has a size and a tempo (its last three reps, so a set that slows
+    // down towards failure keeps counting): a pair far smaller or far quicker is
+    // a wobble between reps (a pause at the top, re-gripping), not a rep.
+    if (c.repPeaks.length >= 2) {
+      if (Math.max(a.peak, b.peak) < median(c.repPeaks.slice(-3)) * MIN_SIZE) return false
+      // and a first half that is the smaller one like the set's smaller halves: a wobble paired with
+      // the next real half (which then shifts every pair after it by half a rep) is none. A small
+      // second half stays a rep: the slow last push of a set to failure.
+      if (a.peak < b.peak && a.peak < median(c.repSmall.slice(-3)) * FIRST_SIZE) return false
+      if (whole < median(c.repDurations.slice(-3)) * MIN_TEMPO || whole > median(c.repDurations.slice(-3)) * MAX_TEMPO) return false
+    }
     return true
   }
-  const count = (a, b) => {
+  // The halves of the first rep, kept until the second one says whether it was a rep (kl31).
+  let firstRep = null
+  const record = (a, b) => {
     c.reps += 1
     c.repEnds.push(b.end)
     c.repDurations.push(b.end - a.start)
@@ -169,6 +184,23 @@ export function repCounter (profile, { scale = 1, typicalPeak = null, fs = 50 } 
     c.repSmall.push(Math.min(a.peak, b.peak))
     lastRepAt = b.end
     c.threshold = Math.max(base, (median(c.repSmall.slice(-6)) || 0) * FOLLOW)
+  }
+  const count = (a, b) => {
+    // kl31: the first rep stands only when the second looks like it. A first "rep" far smaller or
+    // far quicker than the second was the grip, the unrack or the walk-in: it goes, and its second
+    // half is paired again with the next half when they make a rep (the set's real first rep,
+    // which the grip had put half a rep out of step).
+    if (c.reps === 1 && firstRep) {
+      const peak = Math.max(a.peak, b.peak), dur = b.end - a.start
+      if (c.repPeaks[0] < peak * FIRST_SIZE || c.repDurations[0] < dur * MIN_TEMPO) {
+        const late = firstRep[1]
+        c.reps = 0; c.repEnds = []; c.repDurations = []; c.repPeaks = []; c.repSmall = []
+        firstRep = null
+        if (pairs(late, a)) { record(late, a); firstRep = [late, a]; pending = b; return }
+      }
+    }
+    record(a, b)
+    if (c.reps === 1) firstRep = [a, b]
   }
   // After half a rep, its other half (often the slow eccentric) needs less: down to 20 % of the first.
   const thresholdFor = sgn => (!pending || pending.sign === sgn) ? c.threshold : Math.max(base * 0.5, Math.min(c.threshold, pending.peak * OTHER_HALF))

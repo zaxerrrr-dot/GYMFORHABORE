@@ -113,3 +113,7 @@
 "Delete empty workouts" = "Leere Trainings löschen";
 "Deleted: %lld" = "Gelöscht: %lld";
 "Apple Health could not be changed." = "Apple Health konnte nicht geändert werden.";
+"Waiting to send: %lld" = "Wartet auf Senden: %lld";
+"On the iPhone: Settings › Apple Watch › Rep samples." = "Auf dem iPhone: Einstellungen › Apple Watch › Wiederholungsproben.";
+"Not sent: %@" = "Nicht gesendet: %@";
+"The iPhone is not connected yet. Open Habcore Gym on it and try again." = "Das iPhone ist noch nicht verbunden. Öffne dort Habcore Gym und versuche es erneut.";
