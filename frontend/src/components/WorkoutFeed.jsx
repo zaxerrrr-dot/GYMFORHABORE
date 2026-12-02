@@ -50,7 +50,7 @@ export function WorkoutCard({ w, S, nameOf, onOpen, body }) {
           <div className="wf-name">{workoutTitle(w)}</div>
           {f.led && <div className="wf-led small"><Icon name="person" />{ledLabel(f.led)}</div>}
         </div>
-        {hasMap && <span className="wf-map" aria-hidden="true"><BodyMap className="bm-mini" load={load} body={body} /></span>}
+        {hasMap && <span className="wf-map" aria-hidden="true"><BodyMap aria-hidden="true" className="bm-mini" load={load} body={body} /></span>}
       </div>
       <div className="wf-stats">{stats.map(([k, v]) => <div key={k}><span className="wf-k">{k}</span><span className="wf-v">{v}</span></div>)}</div>
       {top.ids.length > 0 && <div className="wf-ex small muted">{top.ids.map(nameOf).join(' · ')}{top.more > 0 ? ' ' + t('+{0}', top.more) : ''}</div>}

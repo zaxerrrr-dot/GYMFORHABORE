@@ -94,7 +94,7 @@ export function SocialCard({ c, names, body, onOpen, onProfile, onLike, onLikes 
           <div className="wf-name">{workoutTitle(w)}</div>
           {w.led && <div className="wf-led small"><Icon name="person" />{ledLabel(w.led)}</div>}
         </div>
-        {hasMap && <span className="wf-map" aria-hidden="true"><BodyMap className="bm-mini" load={load} body={body} /></span>}
+        {hasMap && <span className="wf-map" aria-hidden="true"><BodyMap aria-hidden="true" className="bm-mini" load={load} body={body} /></span>}
       </div>
       <div className="wf-stats">{stats.map(([k, v]) => <div key={k}><span className="wf-k">{k}</span><span className="wf-v">{v}</span></div>)}</div>
       {top.ids.length > 0 && <div className="wf-ex small muted">{top.ids.map(nameOf).join(' · ')}{top.more > 0 ? ' ' + t('+{0}', top.more) : ''}</div>}
@@ -208,7 +208,7 @@ function WorkoutSheet({ oid, wid, focus = false, close, onChange }) {
       f.ms >= 60000 && [t('Time'), fmtDur(f.ms)], f.vol > 0 && [t('Volume'), fmtVol(f.vol, c.unit || 'kg')],
       [t('Sets / reps'), f.sets + ' / ' + fmtNum(f.reps)], [t('Exercises'), String(f.exercises)],
     ].filter(Boolean).map(([k, v]) => <div key={k}><span className="wf-k">{k}</span><span className="wf-v">{v}</span></div>)}</div>
-    {Object.values(load2).some(v => v > 0) && <div className="soc-map" aria-hidden="true"><BodyMap load={load2} body={body} /></div>}
+    {Object.values(load2).some(v => v > 0) && <div className="soc-map" aria-hidden="true"><BodyMap aria-hidden="true" load={load2} body={body} /></div>}
     <div className="list" style={{ margin: '12px 0' }}>{w.entries.map((e, i) => <div key={i} className="item">
       <div className="grow"><div className="tt">{nameOf(e.id)}{w.prs.includes(e.id) && <span className="pr" style={{ marginInlineStart: 6 }}><Icon name="trophy" />PR</span>}</div>
         <div className="ss">{(e.sets || []).filter(hasCompletedWork).map(s => setLabel(e.id, s, e.target)).join(' · ') || t('no sets')}</div></div>

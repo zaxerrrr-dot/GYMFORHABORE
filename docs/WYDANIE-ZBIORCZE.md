@@ -1,3 +1,42 @@
+# Habcore Gym – wydanie habcore-24: zmiany z wersji źródłowej 1.4.6 (zegarek, własny układ Start i Statystyk), 2.12.2026
+
+Wersja źródłowa 1.4.6 scalona w całości, a potem dopasowana do Habcore. Wszystkie nasze opcje zegarka zostają
+(wybudzanie, tętno i kcal na żywo, jeden zapis do Zdrowia, kcal z Apple Zdrowie, „Puste treningi”, „Przelicz kalorie”,
+licznik powtórzeń i próbki, Dynamic Island, trening z trenerem, auto-koniec 45 min, trening z kumplem).
+
+**Zegarek i iPhone**
+- Zapomniany trening: sesja tętna na iPhonie kończy się sama, gdy nikt nie odpowie na „Jeszcze trenujesz?” (nie trwa całą noc).
+  Trening z trenerem dalej kończy serwer po 45 min (bez pytania na telefonie).
+- „Jeszcze trenujesz?” nie przychodzi po zakończeniu treningu na zegarku (nasza poprawka kl27 + poprawka źródłowa).
+- Wszystkie plany trafiają na zegarek (osobny plik), w folderach jak w zakładce Plan; zarchiwizowane zostają na iPhonie.
+- Podsumowanie na zegarku jako medal (czas z przodu, obrót koroną: serie, objętość, rekordy, tętno, kcal).
+- Na ekranie startowym zegarka znak iPhone'a: zielony – telefon w zasięgu, pomarańczowy przekreślony – „Phone away”.
+- W przerwie: kółko z sumą zmian +15/−15 („+30”), „Następny: Wyciskanie, seria 2/4”, 3 stuknięcia w nadgarstek przed końcem.
+- Pokrętło ciężaru maks. 1,25 kg na ząbek; ✓ na klawiaturze zamyka ją bez wpisu; przyciski nie chowają się w rogach Ultra.
+- Notatka treningu z zegarka (Przegląd → pod Zakończ); gdy w międzyczasie zmienisz ją na iPhonie, wygrywa iPhone.
+- Wstrzymany trening nie kończy się jako zapomniany. +15/−15/Pomiń na zegarku przesuwa alarm przerwy i Live Activity na zablokowanym iPhonie.
+- Codzienne samopoczucie (sen, energia, zakwasy) na zegarku przy starcie treningu – raz dziennie, wyłącznik: Ustawienia → Trening → „Pytaj też na zegarku”.
+- Licznik kalorii na żywo: z zegarka, gdy zegarek prowadzi trening; bez zegarka – ten sam szacunek co zapisany trening.
+
+**Aplikacja**
+- Start i Statystyki: „Dostosuj” na końcu strony – pokaż / zwiń / ukryj kartę, przytrzymaj i przeciągnij. Na Starcie także karty
+  Habcore: „Zaplanowane z trenerem”, „Ostatni trening”, „Społeczność” (domyślnie na górze, jak dotąd).
+- Przeciąganie wszędzie tak samo (plany, kolejność rotacji, ćwiczenia w planie, gumy, drabinka; w treningu w widoku listy).
+- Dwa treningi jednego dnia – na Starcie dwa wiersze; dotknięcie zrobionego dzisiaj otwiera trening, „Zacznij kolejny trening” jest tam.
+- Kalendarz (ICS) szybszy przy dużym profilu.
+- Własny schemat rozgrzewki (Ustawienia → Trening), „Wolę wpisać” – trening z notatki, ważenie o >15% inne pyta przed zapisem,
+  tydzień od soboty, rozciąganie jako 3×30 s, rest-pause: pierwsza seria robocza, zmiana ciężaru jednej serii nie psuje piramidy,
+  jednostronna seria z jedną stroną = pół serii, masa ciała w danym dniu jedną regułą, wiele filtrów sprzętu w wyszukiwarce,
+  synchronizacja gzipem, szybsze wyszukiwanie i zapis profilu, import Strava activities.csv i Anneal, poprawki dostępności.
+
+**Celowo pominięte / wyłączone:** kalendarz adwentowy (dalej wyłączony; świąteczna ikona jak dotąd w grudniu dla wszystkich),
+okno „Co nowego” i „Zgłoś problem” (prowadziły do wersji źródłowej), aktualizator APK z GitHuba źródła, język japoński,
+Trener AI (wyłączony), webhooki i MCP (wyłączone w Habcore – poprawki są w kodzie, ale niewidoczne), Garmin/Zepp/Wear OS (nieużywane).
+
+**Test na zegarku:** zob. raport wdrożenia (lista „co sprawdzić”). Budowa w Xcode – jak przy habcore-23.
+
+---
+
 # Habcore Gym – wydanie habcore-23: licznik powtórzeń i próbki (kl31), 2.12.2026
 
 - **Licznik powtórzeń liczy mniej „na zapas”:** chwyt / zdjęcie sztangi nie jest już powtórzeniem, drgnięcie w przerwie

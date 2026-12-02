@@ -234,7 +234,7 @@ export default function Body() {
       {/* kl17 (owner): a segmented control inside the card, like the app's other switches; it scrolls
           sideways when more charts are offered than fit. */}
       <div className="body-seg-wrap"><Segmented className="body-seg" value={metric} onChange={setMetric} options={metrics.map(k => ({ value: k, label: metricLabel(k) }))} /></div>
-      <div className="chart" style={{ marginTop: 8 }}><LineChart points={pts} h={160} unit={metric === 'bmi' ? '' : pts.length ? '' : ''} /></div>
+      <div className="chart" style={{ marginTop: 8 }}><LineChart points={pts} h={160} ariaLabel={metricLabel(metric)} unit={metric === 'bmi' ? '' : pts.length ? '' : ''} /></div>
     </Section>}
 
     <Section title={t('History')}>

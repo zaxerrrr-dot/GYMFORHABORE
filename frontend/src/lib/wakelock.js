@@ -3,7 +3,7 @@
 //
 // The browser drops the lock on its own whenever the document stops being visible (tab
 // switch, app backgrounded, screen locked by hand). A one-shot request therefore works
-// exactly once and then silently dies, which is why `wanted` is kept as our own intent
+// exactly once and then silently dies, which is why our own intent is kept (`holders`)
 // and the lock is re-acquired on every visibilitychange for as long as it holds.
 //
 // Habcore Gym (kl29, "Nie wygaszaj ekranu podczas treningu"): the phone apps do it natively
@@ -12,6 +12,9 @@
 // browser and the PWA keep the Screen Wake Lock, asked again whenever the page is shown again
 // (visibilitychange, pageshow, focus). No hidden-video fallback (battery, sound): an old browser
 // without the API simply leaves the screen to the phone's own auto-lock.
+// Two places hold it, each on its own: the running workout (App.jsx) and the circuit player's
+// clock. One letting go must not switch the screen off under the other, so every
+// requestWakeLock() is one hold and needs its own releaseWakeLock().
 import { useEffect } from 'react'
 import { MOBILE } from './mobile.js'
 
@@ -29,17 +32,17 @@ function setNative(on) {
 }
 
 let sentinel = null       // the live WakeLockSentinel, null when we hold nothing
-let wanted = false        // do we currently want the screen to stay on?
+let holders = 0           // how many holds want the screen on right now
 let pending = false       // a request() is in flight — don't stack a second one
 
 async function acquire() {
-  if (MOBILE) { if (wanted) setNative(true); return }
-  if (!wanted || sentinel || pending || !webLock()) return
+  if (MOBILE) { if (holders) setNative(true); return }
+  if (!holders || sentinel || pending || !webLock()) return
   if (document.visibilityState !== 'visible') return   // request() rejects on a hidden document
   pending = true
   try {
     const s = await navigator.wakeLock.request('screen')
-    if (!wanted) { s.release().catch(() => {}); return }   // released while we were awaiting
+    if (!holders) { s.release().catch(() => {}); return }   // released while we were awaiting
     sentinel = s
     s.addEventListener('release', () => { if (sentinel === s) sentinel = null })
   } catch (e) {
@@ -53,16 +56,16 @@ async function acquire() {
 const onVisible = () => { if (document.visibilityState === 'visible') { if (MOBILE) nativeOn = null; acquire() } }
 
 export function requestWakeLock() {
-  if (wanted) return
-  wanted = true
-  document.addEventListener('visibilitychange', onVisible)
-  globalThis.addEventListener?.('pageshow', onVisible)
-  globalThis.addEventListener?.('focus', onVisible)
-  acquire()
+  if (!holders++) {
+    document.addEventListener('visibilitychange', onVisible)
+    globalThis.addEventListener?.('pageshow', onVisible)
+    globalThis.addEventListener?.('focus', onVisible)
+  }
+  acquire()   // a new hold tries again even when the browser refused the last request
 }
 
 export function releaseWakeLock() {
-  wanted = false
+  if (!holders || --holders) return
   document.removeEventListener('visibilitychange', onVisible)
   globalThis.removeEventListener?.('pageshow', onVisible)
   globalThis.removeEventListener?.('focus', onVisible)

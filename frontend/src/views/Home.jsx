@@ -1,6 +1,7 @@
 import TrainerNotice from '../components/TrainerNotice.jsx'
 import { workoutTitle } from '../lib/led-title.js'
 import GymHomeCard from '../components/GymHomeCard.jsx'
+import { lookOnStart } from '../components/WhatsNew.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
@@ -43,6 +44,7 @@ import RecoveryHint from '../components/RecoveryHint.jsx'
 import { FastingLine } from '../components/SisterApps.jsx'
 import { ChallengesCard } from '../components/Challenges.jsx'
 import { isOn } from '../lib/modules.js'
+import { Arranged, CustomizeLink } from '../components/PageLayout.jsx'
 import { UpcomingSessions } from '../components/Sessions.jsx'
 import { plannedSessionDays } from '../lib/sessions-core.js'
 import { SocialHomeCard } from '../components/Social.jsx'
@@ -52,6 +54,13 @@ export default function Home() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
+  // The banner switched off and the sync stuck: a dot on the gear (Settings → Show connection status).
+  const trouble = useConnectionTrouble()
+  const [weekOffset, setWeekOffset] = useState(0)
+  // Once per app start: What's new after an update, or that a newer APK is out (components/WhatsNew.jsx).
+  // Only once the profile is in: before that an upgrade looks like a fresh install and its notes are lost.
+  const ready = useStore(s => s.ready)
+  useEffect(() => { if (ready) lookOnStart(useStore.getState().S, () => nav('/settings/about')) }, [ready])
   const lastW = useMemo(() => feedSorted(S.workouts)[0] || null, [S.workouts])
   // The gym panel's "lead and open this day" (kl14): #/home?day=YYYY-MM-DD opens that day's sheet.
   useEffect(() => {
@@ -60,9 +69,6 @@ export default function Home() {
     try { history.replaceState(null, '', location.pathname + location.search + '#/home') } catch { /* fine */ }
     dayOverrideSheet(m[1])
   }, [])
-  // The banner switched off and the sync stuck: a dot on the gear (Settings → Show connection status).
-  const trouble = useConnectionTrouble()
-  const [weekOffset, setWeekOffset] = useState(0)
 
   const today = new Date()
   // A weekday can hold several routines. `todayRoutines` is the whole day; `routine` is the
@@ -70,7 +76,6 @@ export default function Home() {
   const todayRoutines = effectiveRoutines(S, todayISO())
   const routine = todayRoutines[0] || null
   const todayName = todayRoutines.map(r => r.name).join(' + ')
-  // A fulfilled pin (a coach session pinned to today and since done) reads as no override.
   // Habcore Gym (kl15.1, lib/today-label.js): a session picked for today is just today's session;
   // only one moved from an earlier day says so (and from when), a pick over a planned one says what it replaced.
   const todayNote = dayChoiceText(S)
@@ -87,7 +92,6 @@ export default function Home() {
   const wkStart = new Date(today)
   wkStart.setDate(today.getDate() - weekDayOffset(today.getDay(), ws) + weekOffset * 7)
   const doneDays = new Set(S.workouts.map(w => w.d))
-  const sessDays = plannedSessionDays(S)
   // The last session logged for today, if any — what the row below reports instead of asking
   // you to start the one you already did. Last wins, so a second session names itself. Only once
   // today's plan is covered, though: a freestyle session on a planned day, or the rotation's
@@ -98,6 +102,7 @@ export default function Home() {
   const queueIds = queueOf(S)?.ids || []
   const coveredToday = id => !queueIds.includes(id) && loggedToday.some(w => (Array.isArray(w.routineIds) ? w.routineIds : [w.routineId]).includes(id))
   const doneToday = (todayRoutines.every(r => coveredToday(r.id)) && loggedToday.at(-1)) || null
+  const sessDays = plannedSessionDays(S)
   const strip = []
   for (let i = 0; i < 7; i++) {
     const d = new Date(wkStart); d.setDate(wkStart.getDate() + i)
@@ -145,7 +150,15 @@ export default function Home() {
   const bwPoints = S.bodyweight.slice(-30).map(b => ({ t: weighInAt(b), y: b.w, d: b.d }))
 
   // today's session shown right under the week strip
-  const onToday = () => { if (S.active) nav('/workout'); else if (todayRoutines.length) startOrPreview(effectiveRoutineIds(S, todayISO())); else dayOverrideSheet(todayISO()) }
+  // Once today is done, a tap opens what you did (Discord), and a second session is one more
+  // tap from there (Start another session) instead of starting the routine over by accident.
+  const againOpts = () => todayRoutines.length ? { again: () => startOrPreview(effectiveRoutineIds(useStore.getState().S, todayISO())) } : {}
+  const onToday = () => {
+    if (S.active) nav('/workout')
+    else if (doneToday) workoutDetailSheet(doneToday, againOpts())
+    else if (todayRoutines.length) startOrPreview(effectiveRoutineIds(S, todayISO()))
+    else dayOverrideSheet(todayISO())
+  }
   // A chip on the coach week's progress row starts that one routine, in any order. A session
   // already in progress wins, as on the today row — starting another would overwrite it.
   const progChip = programmeChip(S)
@@ -154,6 +167,10 @@ export default function Home() {
   // its own Start and its own Done. Only while nothing runs; a running one is the row above.
   const apartSessions = S.active ? [] : daySessionsStatus(S, todayISO()).filter(x => x.routines.length)
   const splitDay = apartSessions.length > 1
+  // Two or more sessions done today (#1538): each gets its row, in the order you did them, and
+  // opens its own workout. The row used to name only the last one, so the first looked lost.
+  const doneRows = !S.active && !splitDay && doneToday && loggedToday.length > 1
+    ? [...loggedToday].sort((a, b) => (a.start || 0) - (b.start || 0)) : null
 
   return <div className="narrow">
     <div className="hdr">
@@ -189,8 +206,8 @@ export default function Home() {
       {/* Once today's session is logged the row stops asking for it. The week strip already
           knew (its dot goes 'done'); this row did not, so a finished day kept showing the
           routine name behind a green Start tag and read as still outstanding (issue #4).
-          An in-progress session still wins — that one is happening right now. Tapping the
-          row keeps working, so a second session in one day is a tap away, just not urged. */}
+          An in-progress session still wins — that one is happening right now. Tapping a done
+          row opens that workout, with Start another session there for a second one. */}
       {splitDay ? apartSessions.map((x, i) => {
         const name = deriveSessionName(x.routines.map(r => r.name))
         return <div key={x.ids.join('+')} className="today-row today-split" data-tour={i ? undefined : 'today'} {...tappable(() => startOrPreview(x.ids))}>
@@ -206,7 +223,16 @@ export default function Home() {
           {x.done ? <span className="tag" style={{ color: 'var(--green)', background: 'color-mix(in srgb,var(--green) 16%,transparent)' }}>{t('Done')}</span>
             : <span className="row" style={{ gap: 8 }}><MiniBodyMap routines={x.routines} body={S.body} /><span className="tag acc">{t('Start')}</span></span>}
         </div>
-      }) : <div className="today-row" data-tour="today" {...tappable(onToday)}>
+      }) : doneRows ? doneRows.map((w, i) => <div key={w.id} className="today-row today-split" data-tour={i ? undefined : 'today'} {...tappable(() => workoutDetailSheet(w, againOpts()))}>
+          <div className="row" style={{ gap: 9, minWidth: 0 }}>
+            <span className="lrow-i" style={{ background: 'var(--surface-3)' }}><Icon name="checkCircle" style={{ color: 'var(--green)' }} /></span>
+            <div style={{ minWidth: 0 }}>
+              <div className="lbl2">{t('Today')} · {t('{0} of {1}', String(i + 1), String(doneRows.length))}</div>
+              <div className="ttl">{w.name || w.led ? t('{0} (done)', workoutTitle(w)) : t('Workout done')}</div>
+            </div>
+          </div>
+          <span className="tag" style={{ color: 'var(--green)', background: 'color-mix(in srgb,var(--green) 16%,transparent)' }}>{t('Done')}</span>
+        </div>) : <div className="today-row" data-tour="today" {...tappable(onToday)}>
         <div className="row" style={{ gap: 9, minWidth: 0 }}>
           <span className="lrow-i" style={{ background: S.active ? 'var(--orange)' : doneToday ? 'var(--surface-3)' : routine ? 'var(--acc)' : 'var(--surface-3)',
             // the rest day's moon on the grey square: white on #e3e3e8 vanished in the light theme
@@ -244,48 +270,11 @@ export default function Home() {
       <SeasonDeco spot="home-hero" />
     </div>
 
-    {/* Habcore Gym (kl16): sessions the trainer planned at a time of day (components/Sessions.jsx). */}
-    <UpcomingSessions S={S} />
-
-    {/* Habcore Gym (kl14): the last workout as its feed card, one tap to its details; "All workouts"
-        opens the feed (views/Workouts.jsx). */}
-    {lastW && <div className="wf-home" data-testid="home-last-workout">
-      <div className="row between" style={{ alignItems: 'baseline', margin: '4px 2px 6px' }}>
-        <h2 style={{ margin: 0 }}>{t('Last workout')}</h2>
-        <button type="button" className="wf-link small" onClick={() => nav('/treningi')}>{t('All workouts')}</button>
-      </div>
-      <WorkoutCard w={lastW} S={S} nameOf={feedNameOf} body={S.body} onOpen={x => workoutDetailSheet(x)} />
-    </div>}
-
-    {/* Habcore Gym (kl20): the way into the gym's Community (views/Social.jsx). */}
-    <SocialHomeCard onOpen={() => nav('/spolecznosc')} />
-
-    {/* Monday: Your week; the 1st: Your month (lib/recap.js). Off in Settings → Look & Home. */}
-    <RecapHomeCard S={S} />
-
     {/* Christmas (lib/seasonal.js): the advent calendar's card, 1 to 24 December, from the theme's chunk. */}
     <SeasonDeco spot="home-advent" />
 
     {/* December and January: the year in Habcore Gym is ready (lib/wrapped.js homeCardYear). */}
     {on('motivation') && <WrappedHomeCard S={S} />}
-
-    {/* What has rested and what is still recovering, kindly (lib/recovery-hint.js). */}
-    {on('health') && <RecoveryHint S={S} />}
-
-    {/* A deload week now or next, or a lighter week suggested (lib/deload-cycle.js). */}
-    <DeloadCard S={S} />
-
-    {/* This month's three challenges and how far you are (lib/challenges.js). */}
-    <ChallengesCard S={S} />
-
-    {/* Jump to the gym check-in cards (QR membership codes). Shown here as a quick tap on
-        arrival at the gym; folds away per user via the "Gym check-in" switch in Settings. */}
-    {on('checkin') && (
-      <div className="card tap-host checkin-card">
-        <CardHead icon="qr" eyebrow={t('At the gym')} title={t('Check in')} open={{ onClick: () => nav('/checkin') }}
-          action={<Icon name="chevronRight" className="chev" />} />
-      </div>
-    )}
 
     {!S.routines.length && !S.active && (
       <div className="card">
@@ -300,7 +289,41 @@ export default function Home() {
         full form between the plan and everything else. Until then the default rule applies. */}
     {on('motivation') && S.streakRuleAsk === true && !S.streakRule && S.workouts.length > 0 && <StreakRuleWelcome />}
 
-    {on('body') && S.showWeightCard !== false && <div className="card">
+    {/* The streak opens its calendar from its text (CardHead open); the weekly-sets line and the
+        party banner are buttons of their own beside it, not inside a card that is a button. */}
+    {/* The cards below the plan are yours to arrange: Customize at the end of the page
+        (components/PageLayout.jsx). Each keeps its own rule for when it has something to say. */}
+    <Arranged page="home" S={S} items={[
+      // Habcore Gym (kl16): sessions the trainer planned at a time of day (components/Sessions.jsx).
+      { id: 'sessions', node: <UpcomingSessions S={S} /> },
+      // Habcore Gym (kl14): the last workout as its feed card, one tap to its details; "All workouts"
+      // opens the feed (views/Workouts.jsx).
+      { id: 'lastWorkout', node: lastW && <div className="wf-home" data-testid="home-last-workout">
+        <div className="row between" style={{ alignItems: 'baseline', margin: '4px 2px 6px' }}>
+          <h2 style={{ margin: 0 }}>{t('Last workout')}</h2>
+          <button type="button" className="wf-link small" onClick={() => nav('/treningi')}>{t('All workouts')}</button>
+        </div>
+        <WorkoutCard w={lastW} S={S} nameOf={feedNameOf} body={S.body} onOpen={x => workoutDetailSheet(x)} />
+      </div> },
+      // Habcore Gym (kl20): the way into the gym's Community (views/Social.jsx).
+      { id: 'social', node: <SocialHomeCard onOpen={() => nav('/spolecznosc')} /> },
+      // Monday: Your week; the 1st: Your month (lib/recap.js). Off in Settings → Look & Home.
+      { id: 'recap', node: <RecapHomeCard S={S} /> },
+      // What has rested and what is still recovering, kindly (lib/recovery-hint.js).
+      { id: 'recovery', node: on('health') && <RecoveryHint S={S} /> },
+      // A deload week now or next, or a lighter week suggested (lib/deload-cycle.js).
+      { id: 'deload', node: <DeloadCard S={S} /> },
+      // This month's three challenges and how far you are (lib/challenges.js).
+      { id: 'challenges', node: <ChallengesCard S={S} /> },
+      // Jump to the gym check-in cards (QR membership codes). Shown here as a quick tap on
+      // arrival at the gym; folds away per user via the "Gym check-in" switch in Settings.
+      { id: 'checkin', node: on('checkin') && (
+        <div className="card tap-host checkin-card">
+          <CardHead icon="qr" eyebrow={t('At the gym')} title={t('Check in')} open={{ onClick: () => nav('/checkin') }}
+            action={<Icon name="chevronRight" className="chev" />} />
+        </div>
+      ) },
+      { id: 'bodyweight', node: on('body') && <div className="card">
       {/* one trailing action, Log; the goal lives with the goal line and the weigh-ins below (P2) */}
       <CardHead icon="scale" title={t('Body weight')} className="bw-head"
         action={<span className="row" style={{ gap: 4 }}>
@@ -325,7 +348,7 @@ export default function Home() {
             <span>{t('Goal')} {fmtNum(S.targetW)} {S.unit} · {Math.abs(S.targetW - bw.w) < 0.05 ? t('reached!') : t(S.targetW > bw.w ? '{0} to gain' : '{0} to lose', fmtNum(Math.abs(S.targetW - bw.w)) + ' ' + S.unit)}</span>
           </div>
         )}
-        <div className="chart" style={{ marginTop: 8 }}><LineChart points={bwPoints} h={130} unit={S.unit} goal={S.targetW} /></div>
+        <div className="chart" style={{ marginTop: 8 }}><LineChart points={bwPoints} h={130} unit={S.unit} goal={S.targetW} ariaLabel={t('Body weight')} /></div>
         {/* the weekly rate and, with one set, how it sits in its corridor (#759) */}
         <WeightRate S={S} />
         {/* every weigh-in, week by week with its average (Discord 'Weight') */}
@@ -339,18 +362,19 @@ export default function Home() {
           : t("No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).")}</div>
         <Button size="sm" variant="ghost" icon="target" className="bw-goal" style={{ marginTop: 6, ...(S.targetW ? { color: 'var(--gold-ink)' } : {}) }} onClick={goalSheet}>{S.targetW ? fmtNum(S.targetW) : t('Goal')}</Button>
       </>}
-    </div>}
-
-    {/* Habcore Gym (kl12): the streak as the "Passa" card (components/Passa.jsx); a tap opens its
-        details, from where the calendar is one more tap. The party banner and the weekly-sets
-        line stay buttons of their own under it. */}
-    {on('motivation') ? <PassaCard S={S} tally={tally} onOpen={() => passaSheet(S, { onCalendar: () => calendarSheet(), onHelp: () => calendarSheet(undefined, { help: true }) })}>
+    </div> },
+      // Habcore Gym (kl12): the streak as the "Passa" card (components/Passa.jsx); a tap opens its
+      // details, from where the calendar is one more tap. The party banner and the weekly-sets
+      // line stay buttons of their own under it.
+      { id: 'streak', node: on('motivation') ? <PassaCard S={S} tally={tally} onOpen={() => passaSheet(S, { onCalendar: () => calendarSheet(), onHelp: () => calendarSheet(undefined, { help: true }) })}>
       <StreakParty S={S} info={streak} tally={tally} />
       {/* Settings → Look & Home → Weekly sets on Home (lib/muscle-targets.js): the muscle with
           the most room this week, one tap from the Stats card (Stats → Lifts, P5 deep link). */}
       {S.homeMuscleSets === true && <WeeklySetsHomeLine S={S} onOpen={() => nav('/stats?section=lifts')} />}
     </PassaCard>
       // Motivation off: no streak card, but the weekly sets line it carried keeps a card of its own.
-      : S.homeMuscleSets === true && <div className="card wsets-solo"><WeeklySetsHomeLine S={S} onOpen={() => nav('/stats?section=lifts')} /></div>}
+      : S.homeMuscleSets === true && <div className="card wsets-solo"><WeeklySetsHomeLine S={S} onOpen={() => nav('/stats?section=lifts')} /></div> },
+    ]} />
+    <CustomizeLink page="home" />
   </div>
 }

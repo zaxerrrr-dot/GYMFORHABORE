@@ -31,6 +31,10 @@ export const SELF_HOST_COPY = INTEGRATIONS_FULL
 //   Screen orientation (kl26): the phone apps are portrait only (Info.plist, AndroidManifest, manifest.json),
 //                 so Android's Settings → Screen orientation (#821) is not offered and the app always locks upright.
 export const ORIENTATION_CHOICE = INTEGRATIONS_FULL
+//   Upstream's own news (1.4.6): the "What's new" sheet lists upstream's release notes (advent calendar,
+//                 Coach, Garmin…), and "Report a problem" opens upstream's GitHub bug form. Neither is
+//                 Habcore Gym's: no sheet after an update, no update toast, no rows in Settings → About.
+export const UPSTREAM_NEWS = INTEGRATIONS_FULL
 /** Settings search rows of the parts above (views/settings-pages.js SEARCH titles). */
 export const HABCORE_OFF_SEARCH = [...(INTEGRATIONS_FULL ? [] : ['Back up to WebDAV', 'WebDAV backup', 'Webhooks', 'MCP server', 'Strava', 'openNutrition']), ...(AI_BUILT ? [] : ['AI Coach'])]
 /** Modules (lib/modules.js) this build does not have at all. */

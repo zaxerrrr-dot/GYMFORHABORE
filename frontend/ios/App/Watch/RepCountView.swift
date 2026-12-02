@@ -147,7 +147,7 @@ struct RepConfirmView: View {
                 .glass(Circle(), fill: dimmed ? Color.clear : Theme.surface2, dimmed: dimmed)
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressStyle())
         .accessibilityLabel(label)
     }
 }
@@ -169,7 +169,7 @@ struct CountRepsButton: View {
                 .frame(minHeight: 24)
                 .glass(Capsule(), tint: accent.opacity(0.35), fill: accent.opacity(0.18), dimmed: dimmed)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressStyle())
     }
 }
 

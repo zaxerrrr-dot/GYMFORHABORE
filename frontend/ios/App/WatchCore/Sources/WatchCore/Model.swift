@@ -30,6 +30,15 @@ struct Snapshot: Codable, Equatable {
     /// snapshot alone (an old application context read again at a wake) never ends a workout.
     /// An older phone never sends it, and then the old rule holds (no workout there: it ended).
     var ended: [String]? = nil
+    /// The routines file this snapshot goes with (lib/watch-routines-file.js): `ready.others` is only
+    /// what fitted the size limit, the file has all of them. None from an older phone.
+    var routinesHash: String? = nil
+}
+
+/// The file the phone sends with every routine the watch can start (not archived, by folder).
+struct RoutinesFile: Codable, Equatable {
+    var h: String
+    var others: [ReadySession]
 }
 
 /// What the watch can start by itself: today's planned session and a few other routines.
@@ -46,6 +55,8 @@ struct ReadySession: Codable, Equatable {
     var healthType: String?
     /// Each muscle's name in the app's language, carried into the workout it starts. Older phones never send it.
     var muscleNames: [String: String]? = nil
+    /// The phone's folder for it (Plan, lib/routine-folders.js); none from an older phone or for a routine in no folder.
+    var folder: String? = nil
 }
 
 struct ActiveWorkout: Codable, Equatable {
@@ -79,6 +90,8 @@ struct ActiveWorkout: Codable, Equatable {
     var restLeft: Double? = nil
     /// Each muscle's name in the app's language, for the Muscles page. Older phones never send it.
     var muscleNames: [String: String]? = nil
+    /// The workout's own note (the phone's session note, cut at 280), for the Overview's "Add note".
+    var note: String? = nil
 }
 
 struct RestInfo: Codable, Equatable {
@@ -199,6 +212,13 @@ struct WatchSettings: Codable, Equatable {
     var onAccent: String?
     /// The phone's Settings → Workout → Forgotten workouts (1.4.5); nil from an older phone.
     var forgotten: ForgottenSettings?
+    /// The Overview may offer "Add note" (the phone applies workoutNote); nil from an older phone.
+    var workoutNote: Bool?
+    /// A workout started here asks the daily check-in first (#1535, the phone's "Ask on the watch
+    /// too"); nil from an older phone, which never asks.
+    var checkin: Bool? = nil
+    /// The newest day answered on the phone (YYYY-MM-DD): today's answered, nothing to ask.
+    var checkinDay: String? = nil
 }
 
 /// When "Still training?" comes and how long it waits for an answer (lib/forgotten-workout.js).
