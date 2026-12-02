@@ -76,6 +76,12 @@ export function autoFinished(A, { end, led = null, note = '', idleMin = 45, at =
   const w = {};
   for (const k of Object.keys(A || {})) if (k !== 'entries' && k !== 'cur' && !LOCAL_FIELDS.has(k)) w[k] = A[k];
   w.id = String(A.id);
+  // kl32: the day it was trained, when the channel never carried one (a device that sent no "d"):
+  // without it the workout is on no day (Home's week, the calendars). The gym's clock.
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(w.d || ''))) {
+    const t = num(A.start) || end;
+    try { w.d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t)); } catch { w.d = new Date(t).toISOString().slice(0, 10); }
+  }
   w.end = Math.max(num(A.start) || end, end);
   const routineIds = [].concat(A.routineIds ?? (A.routineId ? [A.routineId] : []));
   w.routineIds = routineIds;
