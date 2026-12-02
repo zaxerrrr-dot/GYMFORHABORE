@@ -4197,6 +4197,15 @@ server.listen(PORT, () => console.log(`gym-api on :${server.address().port} (rpI
 const CLI_REQ = { headers: {}, socket: {} };
 startAdminSocket({
   handle: async msg => {
+    // Habcore Gym (kl32): the trainer role for a TEMPORARY test account only (name "Test …", made in
+    // the last 12 hours), so a test on production needs nobody's admin password. Root in the container only.
+    if (msg && msg.cmd === 'test-trainer') {
+      const u = db.users.find(x => x.id === msg.id);
+      if (!u) return { error: 'no profile with that id' };
+      if (!/^Test /.test(String(u.name || '')) || !(Date.now() - Date.parse(u.created || 0) < 12 * 3600e3)) return { error: 'only a test account made in the last 12 hours ("Test …")' };
+      if (!gym) return { error: 'gym mode off' };
+      return { id: u.id, trainer: gym.setTrainerRole(u, msg.on === true) };
+    }
     if (!msg || msg.cmd !== 'recover') return { error: 'unknown command' };
     const id = typeof msg.id === 'string' ? msg.id : null;
     const k = nameKey(typeof msg.name === 'string' ? msg.name : '');

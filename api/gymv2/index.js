@@ -1226,6 +1226,18 @@ export function gymV2({
     on: !!on,
     live,
     routes,
+    // Habcore Gym (kl32, test accounts only): the trainer role of an account, from the admin socket
+    // (server.js, cmd "test-trainer"), so tests on production need nobody's admin password.
+    setTrainerRole(u, yes) {
+      if (!on || !u) return false;
+      const d = store.get();
+      if (yes) {
+        if (!store.isTrainerId(u.id)) d.trainers.push({ userId: u.id, since: nowIso(), by: 'admin-socket:test' });
+        if (removeMember(u.id)) log(u.id, { ev: 'left', why: 'became-trainer' });
+      } else d.trainers = d.trainers.filter(t => t.userId !== u.id);
+      store.save();
+      return store.isTrainerId(u.id);
+    },
     trainerSessions: (u, o) => trainerSessions(u, o),
     actOf,
     actAllowed,
