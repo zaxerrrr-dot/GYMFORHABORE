@@ -332,3 +332,19 @@ test('kl24: a workout started on the Apple Watch ("watch-" + UUID, 42 characters
   r = await h.req('POST', '/api/live/ops', { jar: h.cli, body: { wid: 'x'.repeat(65), dev: 'phone1', ops: opsFor(null, A, 'phone1'), since: -1 } });
   assert.equal(r.status, 400);
 });
+
+// kl32: a deleted account leaves nothing in the live index (wid -> uid) either.
+test('drop: the channel file and the account\'s rows in the index go, other accounts\' stay', async () => {
+  const fsm = await import('node:fs'), pathm = await import('node:path'), osm = await import('node:os')
+  const { createLive } = await import('../gymv2/live.js')
+  const dir = fsm.mkdtempSync(pathm.join(osm.tmpdir(), 'live-drop-'))
+  const L = createLive({ dataDir: dir })
+  L.push('u1', { wid: 'w1', dev: 'devA', ops: [{ k: 'h', f: 'name', v: 'x', t: 1, d: 'devA' }] })
+  L.push('u2', { wid: 'w2', dev: 'devB', ops: [{ k: 'h', f: 'name', v: 'y', t: 1, d: 'devB' }] })
+  const ix = () => JSON.parse(fsm.readFileSync(pathm.join(dir, 'gymv2-live', 'index.json'), 'utf8'))
+  assert.deepEqual(Object.keys(ix()).sort(), ['w1', 'w2'])
+  L.drop('u1')
+  assert.deepEqual(Object.keys(ix()), ['w2'])
+  assert.equal(fsm.existsSync(pathm.join(dir, 'gymv2-live', 'u1.json')), false)
+  fsm.rmSync(dir, { recursive: true, force: true })
+})

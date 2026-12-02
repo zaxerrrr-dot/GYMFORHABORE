@@ -284,7 +284,15 @@ export function createLive({ dataDir, now = () => Date.now() }) {
     notify(uid);
     return true;
   }
-  function drop(uid) { cache.delete(uid); try { fs.rmSync(file(uid), { force: true }); } catch { /* gone */ } notify(uid); }
+  // A deleted account (server.js removeAccount): its channel and, kl32, its rows in the index (wid -> uid),
+  // which otherwise stayed for INDEX_DAYS after the account was gone.
+  function drop(uid) {
+    cache.delete(uid); try { fs.rmSync(file(uid), { force: true }); } catch { /* gone */ }
+    const ix = readIndex(); let n = 0;
+    for (const k of Object.keys(ix)) if (ix[k]?.uid === uid) { delete ix[k]; n++; }
+    if (n) { try { write(indexFile, ix); } catch (e) { console.error('gymv2-live index', e.message); } }
+    notify(uid);
+  }
 
   return { answer, push, end, seen, wait, notify, savedInState, liveOf, liveShared, drop, idleLed, endAuto, render: d => render(d.el, d.wid), active: uid => active(load(uid)), _load: load };
 }
