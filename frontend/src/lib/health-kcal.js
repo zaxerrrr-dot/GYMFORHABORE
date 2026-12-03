@@ -31,9 +31,11 @@ export async function kcalChanges (S, read, { now = Date.now(), within = RECOUNT
     try { e = await read(start, end) } catch { e = null }
     const to = Math.round(num(e?.active))
     if (!(to > 0) || to >= 5000) continue
+    // Apple Health's resting energy over the workout too: the app shows active + resting (kcal łącznie).
+    const rest = Math.round(num(e?.basal))
     const from = shownKcal(w)
-    if (from && Math.abs(to - from) < Math.max(5, from * 0.05)) continue
-    out.push({ id: String(w.id), from, to })
+    if (from && Math.abs(to - from) < Math.max(5, from * 0.05) && !(rest > 0 && !(num(w.kcalRest) > 0))) continue
+    out.push({ id: String(w.id), from, to, ...(rest > 0 && rest < 5000 && { rest }) })
   }
   return out
 }
@@ -45,6 +47,7 @@ export function applyKcalChanges (S, changes, { now = Date.now(), rewrite = fals
     const w = (S?.workouts || []).find(x => x && String(x.id) === c.id)
     if (!w) continue
     w.kcal = c.to
+    if (c.rest > 0) w.kcalRest = c.rest
     delete w.kcalEst
     if (rewrite) w.healthRev = num(w.healthRev) + 1
     w._ts = now

@@ -100,13 +100,51 @@ export function estimateKcal(S, w) {
   return Number.isFinite(m) && m > 0 ? Math.round(m) : null
 }
 
-/** What to show: { kcal, est } (est = an estimate, "ok."), or null. */
+// Habcore Gym (kcal łącznie, 3 Dec 2026): the app shows a workout's TOTAL calories, active + resting,
+// as Apple's workout summary does ("Łącznie kcal"). A watch measurement that covers only part of the
+// workout (the watch app not running the whole time: 3 kcal over 67 min, 214 over 76 min of lifting)
+// is not taken over the estimate: below MIN_MEASURED_SHARE of the MET estimate, the estimate is shown.
+export const MIN_MEASURED_SHARE = 0.6
+// Resting energy per kg per hour when Apple Health gave none (1 MET, as lib/health-connect.js).
+const REST_KCAL_PER_KG_H = 1
+
+const hoursOf = w => Math.max(0, Math.min(3, (num(w?.end) - num(w?.start)) / 3600e3))
+const lifted = w => (w?.entries || []).some(e => (e?.sets || []).some(s => s && s.done && !isWarmupRow(s) && !(num(s.min) > 0)))
+
+/** Resting kcal over the workout: Apple Health's measured `w.kcalRest`, else 1 kcal/kg/h; 0 without a weight. */
+export function restKcal(S, w) {
+  const m = Math.round(num(w?.kcalRest))
+  if (m > 0) return m
+  const kg = S ? realKg(S, w) : null
+  return kg ? Math.round(kg * REST_KCAL_PER_KG_H * hoursOf(w)) : 0
+}
+
+/** The total estimate (active + resting): Keytel (already total) for cardio only, else MET active + resting. */
+export function estimateTotal(S, w) {
+  const kg = realKg(S, w)
+  if (!kg) return null
+  if (!lifted(w)) {
+    const hr = sessionHr(w)
+    const k = hr ? keytelKcal({ hr: hr.avg, kg, age: ageOf(S, w?.d || undefined), sex: S?.sex, minutes: hoursOf(w) * 60 }) : null
+    if (k) return k
+  }
+  const a = activeKcal(w, kg)
+  return Number.isFinite(a) && a > 0 ? Math.round(a) + restKcal(S, w) : null
+}
+
+/** What to show: { kcal, est } (est = an estimate, "ok."), total calories, or null. */
 export function kcalOf(w, S = null) {
   const measured = Math.round(num(w?.kcal ?? w?.calories))
-  if (measured > 0) return { kcal: measured, est: false }
+  let fresh = null
+  try { fresh = S ? estimateTotal(S, w) : null } catch { fresh = null }   // never a broken card over an estimate
+  if (measured > 0) {
+    const rest = restKcal(S, w)
+    const kg = S ? realKg(S, w) : null
+    const metActive = kg ? activeKcal(w, kg) : null
+    if (!(metActive > 0) || measured >= MIN_MEASURED_SHARE * metActive || !fresh) return { kcal: measured + rest, est: false }
+  }
+  if (fresh) return { kcal: fresh, est: true }
   const stored = Math.round(num(w?.kcalEst))
   if (stored > 0) return { kcal: stored, est: true }
-  let k = null
-  try { k = S ? estimateKcal(S, w) : null } catch { k = null }   // never a broken card over an estimate
-  return k ? { kcal: k, est: true } : null
+  return null
 }

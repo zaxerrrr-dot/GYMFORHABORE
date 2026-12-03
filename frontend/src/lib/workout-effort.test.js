@@ -1,6 +1,6 @@
 // Habcore Gym (kl25): heart-rate series, per-set beats, zones and the calories shown/estimated.
 import { describe, expect, it } from 'vitest'
-import { packSeries, seriesOf, setBeats, sessionHr, zonesFor, keytelKcal, estimateKcal, kcalOf, hasHeart } from './workout-effort.js'
+import { packSeries, seriesOf, setBeats, sessionHr, zonesFor, keytelKcal, estimateKcal, kcalOf, hasHeart, restKcal } from './workout-effort.js'
 import { mergeHeartRate } from './health-read.js'
 
 const T0 = Date.UTC(2026, 10, 29, 17, 0, 0)
@@ -44,8 +44,24 @@ describe('calories', () => {
     const S = { sex: 'male', birthDate: '1996-01-01', bodyweight: { '2026-11-28': 80 }, unit: 'kg' }
     const k = kcalOf(W({ bw: 80 }), S)
     expect(k.est).toBe(true); expect(k.kcal).toBeGreaterThan(100)
-    expect(kcalOf(W({ kcal: 412 }), S)).toEqual({ kcal: 412, est: false })
+    expect(kcalOf(W({ kcal: 412, bw: 80 }), S)).toEqual({ kcal: 412 + 80, est: false })   // + resting 80 kg × 1 h
     expect(kcalOf(W({ kcalEst: 300 }))).toEqual({ kcal: 300, est: true })
     expect(kcalOf(W(), null)).toBe(null)
+  })
+  it('total = active + resting; a partial watch measurement does not win over the estimate', () => {
+    const S = { sex: 'male', birthDate: '1996-01-01', bodyweight: [{ d: '2026-11-28', w: 80 }], unit: 'kg' }
+    // Apple Health's measured resting energy wins over 1 kcal/kg/h.
+    expect(restKcal(S, W({ kcalRest: 95 }))).toBe(95)
+    expect(restKcal(S, W())).toBe(80)
+    expect(kcalOf(W({ kcal: 300, kcalRest: 95 }), S)).toEqual({ kcal: 395, est: false })
+    // Lifting 1 h at 80 kg: MET 5 → 320 active. 3 kcal measured is a watch that was not running: estimate.
+    expect(kcalOf(W({ kcal: 3 }), S)).toEqual({ kcal: 320 + 80, est: true })
+    // 60% of 320 = 192: 191 is not taken, 192 is.
+    expect(kcalOf(W({ kcal: 191 }), S).est).toBe(true)
+    expect(kcalOf(W({ kcal: 192 }), S)).toEqual({ kcal: 192 + 80, est: false })
+    // Lifting: the estimate is MET (Keytel overshoots strength training), not Keytel.
+    expect(kcalOf(W({ bw: 80 }), S)).toEqual({ kcal: 400, est: true })
+    // No profile on hand (server copies): the measured number as stored.
+    expect(kcalOf(W({ kcal: 3 }))).toEqual({ kcal: 3, est: false })
   })
 })
